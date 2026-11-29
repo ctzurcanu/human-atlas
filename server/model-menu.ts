@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import type {Atlas} from '../app/anatomy';
@@ -24,7 +25,12 @@ export async function menuItemCounts(root:string, dev:boolean, maleDirectory:str
   if (!count) {
    let bytes;
    try { bytes = await readFile(file,'utf8'); }
-   catch (error) { if ((error as NodeJS.ErrnoException).code==='ENOENT') continue; throw error; }
+   catch (error) {
+    if ((error as NodeJS.ErrnoException).code!=='ENOENT') throw error;
+    // The Pages build gzips the female atlas before building; its menu count is read from that copy.
+    try { bytes = gunzipSync(await readFile(file+'.gz')).toString('utf8'); }
+    catch (inner) { if ((inner as NodeJS.ErrnoException).code==='ENOENT') continue; throw inner; }
+   }
    let atlas:Atlas = withPreferredSourceRepresentations(withSystemGeometry(JSON.parse(bytes)));
    if (combinedTa98(model)) atlas=withHiddenReviewAlternatives(atlas);
    count={total:atlas.parts.length,selectable:atlas.parts.filter(p=>!p.suppressed).length};
