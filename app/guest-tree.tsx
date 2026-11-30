@@ -18,7 +18,7 @@ import {anatomicalReferenceChoices as liverReferenceChoices,anatomicalReferenceA
 type Update=SceneState|((state:SceneState)=>SceneState);
 type Props={choice?:HierarchyChoice;dermatomeReference?:boolean;atlas:Atlas;hierarchy:GuestHierarchy;state:SceneState;setState:(update:Update)=>void;onChoose:(concept:HierarchyChoice,toggle?:boolean)=>void;onNavigate?:(link:GuestLink)=>void;onLoadExtension?:(id:string)=>Promise<void>};
 const style=(depth:number)=>({'--tree-depth':depth} as CSSProperties);
-const hierarchyNames:Record<string,string>={genes:'Genes','cell-types':'Cell Types',physiology:'Physiology','dermatomes-myotomes':'Dermatomes and Myotomes',drugs:'Drugs','physical-exercise':'Physical Exercise',chakras:'Chakras'};
+const hierarchyNames:Record<string,string>={genes:'Genes','cell-types':'Cell Types',physiology:'Physiology','dermatomes-myotomes':'Dermatomes and Myotomes',drugs:'Drugs','physical-exercise':'Physical Exercise',chakras:'Chakras',tracts:'Tracts'};
 
 export default function GuestTree({atlas,hierarchy,state,setState,onChoose,onNavigate,onLoadExtension,dermatomeReference,choice}:Props){
  const nodes=useMemo(()=>resolveGuestHierarchy(atlas,hierarchy),[atlas,hierarchy]);

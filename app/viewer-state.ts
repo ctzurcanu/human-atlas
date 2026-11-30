@@ -133,6 +133,7 @@ export function viewUrl(base:string,model:string,s:SceneState,camera?:number[],a
  const delivery=viewParameters(base).get('delivery');
  const url=new URL(base);url.search='';url.hash='';const q=url.searchParams;q.set('model',model);if(s.view!=='three-quarter')q.set('view',s.view);if(s.guestView)q.set('bioView',s.guestView);if(s.guestExtensions?.length)q.set('bioExpand',s.guestExtensions.join(','));if(s.guestQuery)q.set('bio',s.guestQuery);if(s.dermatomeHidden?.length)q.set('dermHide',s.dermatomeHidden.join(','));if(s.dermatomeSelected?.length)q.set('dermSelect',s.dermatomeSelected.join(','));
  if((model==='local-ta98'||model==='local-female-ta98')&&(delivery==='0'||delivery==='1'))q.set('delivery',delivery);
+ const host=viewParameters(base).get('host');if(model==='brain-ta98'&&(host==='male-ta98'||host==='female-ta98'))q.set('host',host);
  if(model==='local-female-ta98'&&atlas?.hepaticBoundaryPreview?.localReviewOnly&&!atlas.hepaticBoundaryPreview.ordinaryAtlasInstalled)q.set('hepatic',atlas.hepaticBoundaryPreview.variant??'repair');
  // Suppressed source defaults cannot affect the rendered view. Persisting
  // them as explicit hides would hide their replacements on the next load.

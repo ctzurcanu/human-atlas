@@ -7,7 +7,7 @@ import {Check,ChevronDown,ChevronRight,Minus} from 'lucide-react';
 import {SYSTEMS,type Atlas,type Part,type SceneState} from './anatomy';
 import {depthLayerFor} from './depth-layers';
 import {partLayerOpacity} from './depth-control';
-import {REGION_ORDER,MAJOR_SYSTEMS,buildAnatomyNodes,entryLabel,hierarchyEntries,majorSystemFor,regionPathFor,systemPathFor,type AnatomyEntry,type AnatomyNode} from './anatomy-hierarchy';
+import {REGION_ORDER,MAJOR_SYSTEMS,buildAnatomyNodes,entryLabel,hierarchyEntries,majorSystemFor,regionPathFor,systemPathFor,type AnatomyEntry,type AnatomyNode,regionCategory} from './anatomy-hierarchy';
 import {terminologyForGroup,terminologyTitle,type Terminology} from './anatomical-terminology';
 import {anatomyNodeChoice,hierarchyChoice,type HierarchyChoice} from './hierarchy-choice';
 import {displayLaterality,lateralityClass} from './laterality';
@@ -32,7 +32,7 @@ export function buildSystemTree(entries:AnatomyEntry[],mode:Hierarchy,atlas:Atla
  const categories=mode==='systems'?(scope==='cell'?SYSTEMS:MAJOR_SYSTEMS.map(system=>({...system,color:SYSTEMS.find(source=>source.id===system.source)?.color})))
   :(scope==='cell'?CELL_COMPARTMENTS:REGION_ORDER).map(name=>({id:name,name,color:undefined}));
  return categories.map(category=>{
-  const children=scopedEntries.filter(entry=>mode==='systems'?(scope==='cell'?entry.system===category.id:majorSystemFor(entry)===category.id):entry.region===category.id);
+  const children=scopedEntries.filter(entry=>mode==='systems'?(scope==='cell'?entry.system===category.id:majorSystemFor(entry)===category.id):regionCategory(entry)===category.id);
   const path=(entry:AnatomyEntry)=>mode==='systems'?systemPathFor(entry,scope):regionPathFor(entry);
   const initialNodes=buildAnatomyNodes(children,path),eyeAssembly=mode==='systems'&&category.id==='nervous';
   const nodes=eyeAssembly?withEyeSystem(atlas,withSpinalCordSystem(atlas,initialNodes)):initialNodes;

@@ -4,8 +4,8 @@ import {assetUrl} from './asset-url';
 import {fetchAsset} from './asset-cache';
 import {viewParameters} from './view-url';
 import {parseGuestHierarchy,type GuestHierarchy} from './guest-hierarchy';
-export const BUILT_IN_GUESTS=['ta98','genes','cell-types','physiology','dermatomes-myotomes','drugs','physical-exercise','chakras'] as const;
-const names=['TA98','Genes','Cell Types','Physiology','Dermatomes and Myotomes','Drugs','Physical Exercise','Chakras'];
+export const BUILT_IN_GUESTS=['ta98','genes','cell-types','physiology','dermatomes-myotomes','drugs','physical-exercise','chakras','tracts'] as const;
+const names=['TA98','Genes','Cell Types','Physiology','Dermatomes and Myotomes','Drugs','Physical Exercise','Chakras','Tracts'];
 const builtIns=BUILT_IN_GUESTS.map(id=>assetUrl(`/assets/${id}.json`));
 const canonical=(input:string)=>{const url=new URL(input,viewerHref());if(!['http:','https:'].includes(url.protocol))throw new Error('Use an HTTP or HTTPS hierarchy URL.');return url.href;};
 export function useGuestHierarchies(){

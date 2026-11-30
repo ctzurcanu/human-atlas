@@ -6,6 +6,7 @@ const published = [
  {value:'male-detail',label:'Male · detailed'},
  {value:'male',label:'Male · standard'},
  {value:'female-ta98',label:'Female · TA98'},
+ {value:'brain-ta98',label:'Brain · TA98 detailed'},
  {value:'embryo',label:'Embryo 3month'},
  {value:'cell',label:'Human eukaryotic cell'},
 ] as const;
@@ -29,6 +30,7 @@ export function modelCataloguePath(model:Model, query:URLSearchParams, dev:boole
  if (review) return review;
  switch (model) {
   case 'male-ta98': return maleTa98Path;
+  case 'brain-ta98': return query.get('host')==='male-ta98' ? '/models/brain-ta98/atlas-male.json' : '/models/brain-ta98/atlas.json';
   case 'female-ta98': return dev ? '/local-models/female-ta98-pages-by-system-preview/atlas-local.json' : '/models/female-ta98/atlas.json';
   case 'local-spinal-cord': return '/local-models/organ-models/spinal-cord/atlas.json';
   case 'liver-unit': return '/local-models/geometry-workbench/liver-completion/completion-v155/microscopic-atlas.json';

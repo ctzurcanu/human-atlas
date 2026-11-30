@@ -98,6 +98,7 @@ h1 .edition{font-family:inherit;font-weight:500;font-size:10px;letter-spacing:.0
 .skin-control{padding:12px 4px 8px;border-top:1px solid var(--border);flex-shrink:0;font-size:11px}
 .skin-control label{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--foreground)}
 .skin-control output{font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+
 .skin-control [data-slot=slider]{padding-block:8px}
 /* Follow system appearance; light styles above remain the default. */
 @media(prefers-color-scheme:dark){

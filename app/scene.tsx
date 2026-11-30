@@ -87,7 +87,7 @@ import {validCamera} from '../shared/camera-frame.mjs';
 import {captureRawSceneCamera,restoreRawSceneCamera,rememberSceneCamera,resumeSceneCamera,sceneCameraIntent} from './scene-camera-persistence';
 import {captureSceneWorldPose,restoreSceneWorldPose} from './scene-world-pose';
 interface Props {cameraNavigation?:number;labelChoice?:HierarchyChoice;onSelectLabel?:(choice:HierarchyChoice)=>void;componentsExpanded?:boolean;onShowLabelComponents?:(ids:string[],choice?:HierarchyChoice)=>void;visitProgressRef?:{current:number};visitPoints?:[number,number,number][];visitSegments?:AlimentaryVisit['segments'];visit?:VisitState;onVisitEnd?:()=>void;atlas:Atlas;vrModelUrl:string;state:SceneState;hierarchy:ExplodeHierarchy;guestHierarchy?:GuestHierarchy;remotePoseRef?:{current:ScenePose|null};comparisonPoseRef?:{current:ScenePose|null};savedPoseRef?:{current:ScenePose|null};remoteModel?:string;onPose?:(pose:Omit<ScenePose,'model'>)=>void;cameraTransition?:{id:number;from:number[]};sectionTool?:boolean;onSectionPosition?:(position:number)=>void;onSelect:(id:string,toggle?:boolean)=>void;onHidePart:(id:string,peel?:boolean)=>void;onCamera?:(camera:number[])=>void;onCovering?:(ids:string[])=>void;onExplosionSteps?:(steps:number)=>void;onCapture?:(capture:SceneCapture|null)=>void;onFrameCapture?:(capture:SceneFrameCapture|null)=>void;onProgress:(n:number)=>void;onError:(s:string)=>void}
-type SceneMaterial={geometryInstance?:{rotation:[number,number,number,number];scale:number};pairedNormalSigns?:boolean;hepaticSurface?:boolean;nativeMaleEye?:boolean;skinLips?:boolean;fiberAppearance?:boolean;alphaDither?:boolean;alphaTest?:number;ocularSurface?:boolean;skinToneGain?:[number,number,number];skinToneNeckGain?:[number,number,number];skinEyes?:SkinEyeAppearance;skinDetail?:SkinDetail;polygonOffset?:boolean;polygonOffsetFactor?:number;polygonOffsetUnits?:number;gastricRelief?:{heightMap:string;scale:number};geometryOrigin?:[number,number,number];tissueAppearance?:TissueAppearance;appearance?:EmbryoSurface;color:number[];map?:string;surfaceMapping?:'object-triplanar';normalMap?:string;normalScale?:number;roughness?:number;metalness?:number;opacity?:number;vertexColors?:boolean};
+type SceneMaterial={geometryInstance?:{rotation:[number,number,number,number];scale:number};pairedNormalSigns?:boolean;hepaticSurface?:boolean;nativeMaleEye?:boolean;skinLips?:boolean;fiberAppearance?:boolean;alphaDither?:boolean;alphaTest?:number;ocularSurface?:boolean;skinToneGain?:[number,number,number];skinToneNeckGain?:[number,number,number];skinEyes?:SkinEyeAppearance;skinDetail?:SkinDetail;polygonOffset?:boolean;polygonOffsetFactor?:number;polygonOffsetUnits?:number;gastricRelief?:{heightMap:string;scale:number};geometryOrigin?:[number,number,number];tissueAppearance?:TissueAppearance;appearance?:EmbryoSurface;color:number[];map?:string;surfaceMapping?:'object-triplanar';normalMap?:string;roughnessMap?:string;normalScale?:number;roughness?:number;metalness?:number;opacity?:number;vertexColors?:boolean};
 export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLabel,componentsExpanded=false,onShowLabelComponents,visitProgressRef,visitPoints,visitSegments,visit,onVisitEnd,atlas,vrModelUrl,state,hierarchy,guestHierarchy,remotePoseRef,comparisonPoseRef,savedPoseRef,remoteModel,onPose,cameraTransition,sectionTool=false,onSectionPosition,onSelect,onHidePart,onCamera,onCovering,onExplosionSteps,onCapture,onFrameCapture,onProgress,onError}:Props){
  const labelItems=useMemo(()=>selectedAnatomyLabels(atlas,state.selected,labelChoice,componentsExpanded||state.explode>0),[atlas,state.selected,labelChoice?.id,labelChoice?.name,labelChoice?.elements.join('|'),labelChoice?.children,componentsExpanded,state.explode>0]);
  const labelTargets=useMemo(()=>layerLabelTargets(labelItems,atlas.parts,atlas.concepts),[labelItems,atlas]);
@@ -313,7 +313,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
   };
   const materialFor=(system:string,ghost=false,source?:SceneMaterial,skinSensitive=system==='integumentary'||system==='regions'||system==='cell-boundary',innerFace?:InnerFace,pose?:OrganRenderPose)=>{
    const color=source?.color?`#${source.color.map(value=>Math.round(Math.max(0,Math.min(255,value))).toString(16).padStart(2,'0')).join('')}`:system==='tendon'?'#d6c8b0':system==='cartilage'?'#afc0cb':SYSTEMS.find(s=>s.id===system)?.color??'#aebbb8';
-   const m=new T.MeshStandardMaterial({alphaTest:source?.alphaDither?0:source?.alphaTest??0,polygonOffset:source?.polygonOffset??false,polygonOffsetFactor:source?.polygonOffsetFactor??0,polygonOffsetUnits:source?.polygonOffsetUnits??0,color,map:source?.map?textureFor(source.map):null,normalMap:source?.normalMap?textureFor(source.normalMap,true):null,normalScale:new T.Vector2(source?.normalScale??1,source?.normalScale??1),vertexColors:!!source?.vertexColors,metalness:referenceModel?Math.min(.08,source?.metalness??.02):source?.metalness??.02,roughness:referenceModel?Math.max(.63,source?.roughness??.76):source?.roughness??.76,side:T.DoubleSide,transparent:ghost,opacity:1,depthWrite:!ghost,clippingPlanes:clipPlanes});
+   const m=new T.MeshStandardMaterial({alphaTest:source?.alphaDither?0:source?.alphaTest??0,polygonOffset:source?.polygonOffset??false,polygonOffsetFactor:source?.polygonOffsetFactor??0,polygonOffsetUnits:source?.polygonOffsetUnits??0,color,map:source?.map?textureFor(source.map):null,normalMap:source?.normalMap?textureFor(source.normalMap,true):null,roughnessMap:source?.roughnessMap?textureFor(source.roughnessMap,true):null,normalScale:new T.Vector2(source?.normalScale??1,source?.normalScale??1),vertexColors:!!source?.vertexColors,metalness:referenceModel?Math.min(.08,source?.metalness??.02):source?.metalness??.02,roughness:referenceModel?Math.max(.63,source?.roughness??.76):source?.roughness??.76,side:T.DoubleSide,transparent:ghost,opacity:1,depthWrite:!ghost,clippingPlanes:clipPlanes});
    const muscleSurface=system==='muscular'&&!source?.tissueAppearance&&!source?.map&&atlas.scope!=='embryo';
    const projectedSurface=source?.map&&source.surfaceMapping==='object-triplanar';
    const embryoSurface=atlas.scope==='embryo'&&source?.appearance?embryoSurfaceShader(source.appearance):null;
@@ -566,7 +566,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
   for(const size of chunkSizes){chunkOffsets.push(chunkTotal);chunkTotal+=size;}
   const onDemand=atlas.delivery?.mode==='on-demand';
   // The merged display geometry is only ever drawn (picking, sections and VR read the per-part geometry), so its CPU copy is dropped once the GPU has it.
-  const releaseAfterUpload=(geometry:T.BufferGeometry)=>{for(const attribute of [...Object.values(geometry.attributes),geometry.index])if(attribute&&!(attribute instanceof T.InterleavedBufferAttribute))attribute.onUpload(function(this:T.BufferAttribute){(this as {array:unknown}).array=null;});};
+  const releaseAfterUpload=(geometry:T.BufferGeometry)=>{geometry.computeBoundingBox();geometry.computeBoundingSphere();for(const attribute of [...Object.values(geometry.attributes),geometry.index])if(attribute&&!(attribute instanceof T.InterleavedBufferAttribute))attribute.onUpload(function(this:T.BufferAttribute){(this as {array:unknown}).array=null;});};
   const demandMeshes:Array<{chunk:number;mesh:T.Mesh;ghost:T.Mesh;preview:T.Mesh;indices:number[]}>=[];
   const chunkGeometry=new Map<number,T.BufferGeometry[]>(),chunkArrayBytes=new Map<number,number>();
   const useBundle=!onDemand&&!questVr&&chunkTotal<=256*1024*1024&&chunkOffsets.every(offset=>offset%4===0);
@@ -662,7 +662,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     let material=previewMaterials.get(key);
     if(!material){const spec=materialSpecs.get(key),source=spec?.source,system=spec?.system??key;
      const color=source?.color?new T.Color().setRGB(source.color[0]/255,source.color[1]/255,source.color[2]/255):new T.Color(SYSTEMS.find(item=>item.id===system)?.color??(atlas.scope==='cell'?'#e6a8cf':'#d8c3b2'));
-     material=new T.MeshStandardMaterial({alphaTest:source?.alphaDither?0:source?.alphaTest??0,color,map:source?.map?textureFor(source.map):null,normalMap:source?.normalMap?textureFor(source.normalMap,true):null,normalScale:new T.Vector2(source?.normalScale??1,source?.normalScale??1),vertexColors:!!source?.vertexColors,roughness:source?.roughness??.8,metalness:source?.metalness??0,side:T.DoubleSide,transparent:false,opacity:1,depthWrite:true});
+     material=new T.MeshStandardMaterial({alphaTest:source?.alphaDither?0:source?.alphaTest??0,color,map:source?.map?textureFor(source.map):null,normalMap:source?.normalMap?textureFor(source.normalMap,true):null,roughnessMap:source?.roughnessMap?textureFor(source.roughnessMap,true):null,normalScale:new T.Vector2(source?.normalScale??1,source?.normalScale??1),vertexColors:!!source?.vertexColors,roughness:source?.roughness??.8,metalness:source?.metalness??0,side:T.DoubleSide,transparent:false,opacity:1,depthWrite:true});
      material.customProgramCacheKey=()=>`section-preview-${key}`;
      material.onBeforeCompile=shader=>{
       shader.uniforms.previewState={value:previewTexture};shader.uniforms.previewWidth={value:width};
@@ -1014,13 +1014,16 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    const items=labelItemsRef.current,targets=labelTargetsRef.current;
    // Only build anchors for the rows the label layout can actually display.
    const rowBudget=2*(Math.floor(Math.max(0,currentLabelArea.bottom-currentLabelArea.top)/18)+1);
-   for(const item of items.slice(0,rowBudget)){
+   let freshAnchors=0,pendingAnchors=false;
+   for(const item of items.slice(0,Math.max(rowBudget,700))){
     let chosen=item.anchor??labelPointCache.get(item.id);
     if(chosen){const i=partIndices.get(chosen.partId)??-1,mesh=pickers[i];if(!mesh||data[i*4+3]<.5)chosen=undefined;else{const world=organGeometryPoint(atlas.parts[i],new T.Vector3(...chosen.point)).applyMatrix4(mesh.matrixWorld),point=world.clone().project(camera);if(point.z< -1||point.z>1||Math.abs(point.x)>1||Math.abs(point.y)>1||item.anchor&&!keptBySections(world))chosen=undefined;}}
     // A clipped landmark has no alternative anatomical location. Ordinary
     // layer labels may still choose another retained source surface sample.
     if(item.anchor&&!chosen)continue;
     if(!chosen){
+    // Sampling a structure's surface is costly: spread it over frames so a large selection stays interactive.
+    if(freshAnchors>=6){pendingAnchors=true;continue;}freshAnchors++;
     const samples:LabelSurfacePoint[]=[],center=new T.Box3();
     for(const id of item.members){const part=atlas.parts[partIndices.get(id)??-1];if(part)center.union(organBounds(part));}
     const middle=center.getCenter(new T.Vector3()),target=targets.get(item.id),desired=middle.clone();if(target)desired.setComponent(target.axis,target.coordinate);
@@ -1056,6 +1059,25 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    const labelBounds=currentLabelArea;
    const measure=(text:string)=>{const context=labelMeasure.getContext('2d');if(!context)return text.length*6.8;context.font='12px Arial';return context.measureText(text).width;};
    const placements=layoutAnatomyLabels(anchors,labelBounds,measure);
+   const placedIds=new Set(placements.map(placement=>placement.id)),taken=placements.map(placement=>({left:placement.left,right:placement.right,top:placement.top,bottom:placement.bottom}));
+   const inline=document.createElementNS('http://www.w3.org/2000/svg','g');inline.setAttribute('class','selected-anatomy-label');labelLayer.appendChild(inline);
+   // Structures that do not fit the margin columns are named beside their own surface, largest first, wherever the view leaves room.
+   for(const anchor of anchors){
+    if(placedIds.has(anchor.id)||anchor.x<labelBounds.left||anchor.x>labelBounds.right||anchor.y<labelBounds.top+10||anchor.y>labelBounds.bottom)continue;
+    const text=anchor.text.length>28?`${anchor.text.slice(0,27)}…`:anchor.text,width=measure(text)+10;
+    const box={left:anchor.x+4,right:anchor.x+4+width,top:anchor.y-8,bottom:anchor.y+8};
+    if(box.right>labelBounds.right||taken.some(other=>box.left<other.right+2&&box.right>other.left-2&&box.top<other.bottom+1&&box.bottom>other.top-1))continue;
+    taken.push(box);
+    const item=document.createElementNS('http://www.w3.org/2000/svg','g');item.setAttribute('class',`anatomy-label-item ${lateralityClass(anchor.laterality??null)}`);item.setAttribute('role','button');item.setAttribute('tabindex','0');item.setAttribute('aria-label',`Select ${anchor.fullText??anchor.text}`);
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',String(anchor.x));dot.setAttribute('cy',String(anchor.y));dot.setAttribute('r','2.5');item.appendChild(dot);
+    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');rect.setAttribute('x',String(box.left));rect.setAttribute('y',String(box.top));rect.setAttribute('width',String(width));rect.setAttribute('height','16');rect.setAttribute('rx','4');item.appendChild(rect);
+    const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x',String(box.left+5));label.setAttribute('y',String(anchor.y+4));label.textContent=text;item.appendChild(label);
+    const title=document.createElementNS('http://www.w3.org/2000/svg','title');title.textContent=anchor.fullText??anchor.text;item.appendChild(title);
+    const activate=(event:Event)=>{event.preventDefault();event.stopPropagation();const found=items.find(entry=>entry.id===anchor.id);if(found)selectLabelRef.current?.(anatomyLabelChoice(found));};
+    item.addEventListener('pointerdown',event=>event.stopPropagation());item.addEventListener('click',activate);item.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')activate(event);});
+    inline.appendChild(item);
+   }
+   if(pendingAnchors)drawnLabelFrame='';
    appendAnatomyLabelCallouts(labelLayer,placements,(id,components)=>showLabelComponentsRef.current?.(components,items.find(item=>item.id===id)?.choice),id=>{const item=items.find(item=>item.id===id);if(item)selectLabelRef.current?.(anatomyLabelChoice(item));});
   };
   const clock=new T.Clock();let lastExtent=-1,lastCamera:number[]|undefined=restart?latest.current.camera:undefined,lastFocus=restart?latest.current.focus??0:0,lastRotationKey='',selectionStencil=false,lastRemotePose:ScenePose|null=null,lastComparisonPose:ScenePose|null=null,panelsAnimating=false;

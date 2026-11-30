@@ -1,0 +1,483 @@
+{
+  "schema": "human-atlas-hierarchy/v1",
+  "id": "tracts",
+  "name": "Tracts",
+  "source": "https://doi.org/10.1016/j.neuroimage.2018.07.070",
+  "nodes": [
+    {
+      "name": "Association fibres",
+      "children": [
+        {
+          "name": "Long association fibres",
+          "children": [
+            {
+              "name": "Superior longitudinal fasciculus I",
+              "matchBases": [
+                "Superior longitudinal fasciculus I"
+              ]
+            },
+            {
+              "name": "Superior longitudinal fasciculus II",
+              "matchBases": [
+                "Superior longitudinal fasciculus II"
+              ]
+            },
+            {
+              "name": "Superior longitudinal fasciculus III",
+              "matchBases": [
+                "Superior longitudinal fasciculus III"
+              ]
+            },
+            {
+              "name": "Arcuate fasciculus",
+              "matchBases": [
+                "Arcuate fasciculus"
+              ]
+            },
+            {
+              "name": "Middle longitudinal fasciculus",
+              "matchBases": [
+                "Middle longitudinal fasciculus"
+              ]
+            },
+            {
+              "name": "Inferior longitudinal fasciculus",
+              "matchBases": [
+                "Inferior longitudinal fasciculus"
+              ]
+            },
+            {
+              "name": "Inferior occipitofrontal fasciculus",
+              "matchBases": [
+                "Inferior occipitofrontal fasciculus"
+              ]
+            },
+            {
+              "name": "Uncinate fasciculus",
+              "matchBases": [
+                "Uncinate fasciculus"
+              ]
+            },
+            {
+              "name": "Frontal aslant tract",
+              "matchBases": [
+                "Frontal aslant tract"
+              ]
+            },
+            {
+              "name": "Ventral visual stream fibres",
+              "matchBases": [
+                "Ventral visual stream fibres"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cingulum",
+          "children": [
+            {
+              "name": "Cingulum",
+              "matchBases": [
+                "Cingulum"
+              ]
+            },
+            {
+              "name": "Dorsal cingulum",
+              "matchBases": [
+                "Dorsal cingulum"
+              ]
+            },
+            {
+              "name": "Parahippocampal cingulum",
+              "matchBases": [
+                "Parahippocampal cingulum"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commissural fibres",
+      "children": [
+        {
+          "name": "Corpus callosum",
+          "children": [
+            {
+              "name": "Rostrum of corpus callosum",
+              "matchBases": [
+                "Rostrum of corpus callosum"
+              ]
+            },
+            {
+              "name": "Genu of corpus callosum",
+              "matchBases": [
+                "Genu of corpus callosum"
+              ]
+            },
+            {
+              "name": "Rostral trunk of corpus callosum",
+              "matchBases": [
+                "Rostral trunk of corpus callosum"
+              ]
+            },
+            {
+              "name": "Anterior midbody of corpus callosum",
+              "matchBases": [
+                "Anterior midbody of corpus callosum"
+              ]
+            },
+            {
+              "name": "Posterior midbody of corpus callosum",
+              "matchBases": [
+                "Posterior midbody of corpus callosum"
+              ]
+            },
+            {
+              "name": "Isthmus of corpus callosum",
+              "matchBases": [
+                "Isthmus of corpus callosum"
+              ]
+            },
+            {
+              "name": "Splenium of corpus callosum",
+              "matchBases": [
+                "Splenium of corpus callosum"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Anterior commissure",
+          "matchBases": [
+            "Anterior commissure"
+          ]
+        },
+        {
+          "name": "Posterior commissure",
+          "matchBases": [
+            "Posterior commissure"
+          ]
+        },
+        {
+          "name": "Hippocampal commissure",
+          "matchBases": [
+            "Hippocampal commissure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Projection fibres",
+      "children": [
+        {
+          "name": "Corticofugal fibres",
+          "children": [
+            {
+              "name": "Corticospinal fibres",
+              "matchBases": [
+                "Corticospinal fibres"
+              ]
+            },
+            {
+              "name": "Frontopontine fibres",
+              "matchBases": [
+                "Frontopontine fibres"
+              ]
+            },
+            {
+              "name": "Parieto-occipito-pontine tract",
+              "matchBases": [
+                "Parieto-occipito-pontine tract"
+              ]
+            },
+            {
+              "name": "Base of peduncle",
+              "matchBases": [
+                "Base of peduncle"
+              ]
+            },
+            {
+              "name": "Pyramid",
+              "matchBases": [
+                "Pyramid",
+                "Pyramid of medulla oblongata"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Thalamic radiations",
+          "children": [
+            {
+              "name": "Anterior thalamic radiation",
+              "matchBases": [
+                "Anterior thalamic radiation"
+              ]
+            },
+            {
+              "name": "Central thalamic radiation",
+              "matchBases": [
+                "Central thalamic radiation"
+              ]
+            },
+            {
+              "name": "Thalamo-prefrontal tract",
+              "matchBases": [
+                "Thalamo-prefrontal tract"
+              ]
+            },
+            {
+              "name": "Thalamo-premotor tract",
+              "matchBases": [
+                "Thalamo-premotor tract"
+              ]
+            },
+            {
+              "name": "Thalamo-precentral tract",
+              "matchBases": [
+                "Thalamo-precentral tract"
+              ]
+            },
+            {
+              "name": "Thalamo-postcentral tract",
+              "matchBases": [
+                "Thalamo-postcentral tract"
+              ]
+            },
+            {
+              "name": "Thalamoparietal fibres",
+              "matchBases": [
+                "Thalamoparietal fibres"
+              ]
+            },
+            {
+              "name": "Thalamo-occipital fibres",
+              "matchBases": [
+                "Thalamo-occipital fibres"
+              ]
+            },
+            {
+              "name": "Optic radiation",
+              "matchBases": [
+                "Optic radiation"
+              ]
+            },
+            {
+              "name": "Inferior thalamic peduncle",
+              "matchBases": [
+                "Inferior thalamic peduncle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Striatal fibres",
+          "children": [
+            {
+              "name": "Striato-prefrontal fibres",
+              "matchBases": [
+                "Striato-prefrontal fibres"
+              ]
+            },
+            {
+              "name": "Striato-premotor fibres",
+              "matchBases": [
+                "Striato-premotor fibres"
+              ]
+            },
+            {
+              "name": "Striato-precentral fibres",
+              "matchBases": [
+                "Striato-precentral fibres"
+              ]
+            },
+            {
+              "name": "Striato-postcentral fibres",
+              "matchBases": [
+                "Striato-postcentral fibres"
+              ]
+            },
+            {
+              "name": "Striato-parietal fibres",
+              "matchBases": [
+                "Striato-parietal fibres"
+              ]
+            },
+            {
+              "name": "Striato-occipital fibres",
+              "matchBases": [
+                "Striato-occipital fibres"
+              ]
+            },
+            {
+              "name": "Striato-fronto-orbital fibres",
+              "matchBases": [
+                "Striato-fronto-orbital fibres"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sensory pathways",
+      "children": [
+        {
+          "name": "Visual pathway",
+          "children": [
+            {
+              "name": "Optic chiasm",
+              "matchBases": [
+                "Optic chiasm"
+              ]
+            },
+            {
+              "name": "Optic tract",
+              "matchBases": [
+                "Optic tract"
+              ]
+            },
+            {
+              "name": "Brachium of superior colliculus",
+              "matches": [
+                "Brachium of left superior colliculus",
+                "Brachium of right superior colliculus"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Auditory pathway",
+          "children": [
+            {
+              "name": "Brachium of inferior colliculus",
+              "matches": [
+                "Brachium of left inferior colliculus",
+                "Brachium of right inferior colliculus"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Olfactory pathway",
+          "children": [
+            {
+              "name": "Olfactory bulb",
+              "matchBases": [
+                "Olfactory bulb"
+              ]
+            },
+            {
+              "name": "Olfactory tract",
+              "matchBases": [
+                "Olfactory tract"
+              ]
+            },
+            {
+              "name": "Olfactory striae",
+              "matchBases": [
+                "Olfactory striae, lateral",
+                "Olfactory striae, medial"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Limbic and diencephalic pathways",
+      "children": [
+        {
+          "name": "Fornix",
+          "children": [
+            {
+              "name": "Fornix",
+              "matchBases": [
+                "Fornix"
+              ]
+            },
+            {
+              "name": "Crura of fornix",
+              "matchBases": [
+                "Fornix crura"
+              ]
+            },
+            {
+              "name": "Body of fornix",
+              "matchBases": [
+                "Fornix body"
+              ]
+            },
+            {
+              "name": "Columns of fornix",
+              "matchBases": [
+                "Fornix columns",
+                "Fornix columns1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Stria terminalis",
+          "matchBases": [
+            "Stria terminalis"
+          ]
+        },
+        {
+          "name": "Stria medullaris of thalamus",
+          "matchBases": [
+            "Stria medullaris of thalamus"
+          ]
+        },
+        {
+          "name": "Mammillothalamic fasciculus",
+          "matchBases": [
+            "Mammillothalamic fasciculus"
+          ]
+        },
+        {
+          "name": "Hypothalamic-subthalamic fibres",
+          "matchBases": [
+            "Hypothalamic-subthalamic fibres"
+          ]
+        },
+        {
+          "name": "Diagonal band",
+          "matchBases": [
+            "Diagonal band"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cerebellar peduncles",
+      "children": [
+        {
+          "name": "Superior cerebellar peduncle",
+          "matchBases": [
+            "Superior cerebellar peduncle"
+          ]
+        },
+        {
+          "name": "Middle cerebellar peduncle",
+          "matchBases": [
+            "Middle cerebellar peduncle"
+          ]
+        },
+        {
+          "name": "Inferior cerebellar peduncle",
+          "matchBases": [
+            "Inferior cerebellar peduncle"
+          ]
+        },
+        {
+          "name": "Peduncle of flocculus",
+          "matchBases": [
+            "Peduncle of flocculus"
+          ]
+        }
+      ]
+    }
+  ]
+}

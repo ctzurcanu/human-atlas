@@ -1,5 +1,5 @@
 import {SYSTEMS,type Atlas,type Part} from './anatomy';
-import {MAJOR_SYSTEMS,REGION_ORDER,buildAnatomyNodes,depthPathFor,majorSystemFor,regionPathFor,systemPathFor,type AnatomyEntry,type AnatomyNode} from './anatomy-hierarchy';
+import {MAJOR_SYSTEMS,REGION_ORDER,buildAnatomyNodes,depthPathFor,majorSystemFor,regionPathFor,systemPathFor,type AnatomyEntry,type AnatomyNode,regionCategory} from './anatomy-hierarchy';
 import {DEPTH_LAYERS,depthLayerFor} from './depth-layers';
 import type {ResolvedGuestNode} from './guest-hierarchy';
 import {smoothStep} from './transition-motion';
@@ -84,7 +84,7 @@ function hierarchyTree(atlas:Atlas,entries:AnatomyEntry[],visibleIds:Set<string>
  if(mode==='regions'){
   const names=atlas.scope==='cell'?['Cell boundary','Nucleus','Cytoplasm']:REGION_ORDER;
   const categories=names.map(name=>{
-   const members=visibleEntries.filter(entry=>entry.region===name);
+   const members=visibleEntries.filter(entry=>regionCategory(entry)===name);
    return members.length?node(members.flatMap(entry=>entry.parts),buildAnatomyNodes(members,regionPathFor).map(anatomyNode),name):null;
   }).filter((item):item is Node=>!!item);
   return node(visibleEntries.flatMap(entry=>entry.parts),categories);

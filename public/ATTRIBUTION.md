@@ -5,12 +5,8 @@ The application code is distributed under [GNU GPLv3](LICENSE.txt). Original ups
 <a id="reference-body-source"></a>
 ## Reference-body inputs
 
-The local female review records Zygote source anatomy among its inputs.
-
 <a id="registered-collection-source"></a>
 ## Registered-collection inputs
-
-The local female review records [BioDigital](https://human.biodigital.com/) source meshes among its inputs. The catalogue records redistribution rights for these local review inputs as unverified.
 
 <a id="open-anatomy-source"></a>
 ## Detailed male: Z-Anatomy
@@ -1194,3 +1190,34 @@ The publication candidate retains all 166 CS23 source meshes, all 1,072,606 sour
 Placental context: Kristen Browne and Heidi Schlehlein / HuBMAP, [Human Reference Atlas united-female](https://purl.humanatlas.io/ref-organ/united-female/v1.10), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes to the HRA context include independent placement, cord-end fitting, display colors, volume fitting and placental flattening. These changes do not alter the CS23 source meshes. These datasets retain separate licenses; the application code license does not replace either dataset license.
 
 “Embryo 3month” is the requested display name, not a revised source-stage claim. The placental source represents a different developmental stage. Open reference surfaces, contact/overlap at the separate cord interface, inherited defects and wall/lumen continuity remain provisional. This candidate does not establish complete or anatomically accepted assembly geometry.
+
+## Brainstem arousal nuclei (Female TA98)
+
+Harvard Ascending Arousal Network Atlas v2.0 (Brian L. Edlow, Hannah C. Kinney et al.; Zenodo [8161638](https://zenodo.org/records/8161638); [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)): ten brainstem nuclei labelled in MNI152 space. They were turned into smooth closed surfaces and carried into the female brain with the Allen registration (affine plus thin-plate spline on structure centroids), then centred on the midline. Added as female parts: median raphe nucleus, periaqueductal grey substance, caerulean nucleus (locus coeruleus), parabrachial nuclei, pedunculopontine tegmental nucleus and oral pontine reticular nucleus, each mapped to the TA98 term of that name; and dorsal raphe nucleus, ventral tegmental area, laterodorsal tegmental nucleus and mesencephalic reticular formation, labelled with the atlas name because TA98 has no term of that name. Unreviewed; positions are within a few millimetres at best.
+
+## Detailed brain model (brain-ta98)
+
+The detailed brain model (public/models/brain-ta98) holds the brain meshes of the Female and Male TA98 bodies and, in addition, every structure of these open atlases, registered into the female brain (changes were made; unreviewed):
+- Allen Human Reference Atlas - 3D, 2020 (Allen Institute for Brain Science; S.-L. Ding et al.), CC BY 4.0: all 141 annotated structures, both sides, registered by affine plus thin-plate warp and smoothed.
+- Brainder "Brain for Blender" (Anderson M. Winkler; https://brainder.org/brain-for-blender), CC BY-SA 3.0: the 74 Destrieux et al. (2010) pial cortex parcels of each hemisphere, fitted by an affine transform on subcortical structures.
+- BundleParc atlases (https://zenodo.org/records/19670151), CC BY 4.0: all 71 bundle masks, including corpus callosum segments, cerebellar peduncles, optic radiation, fornix, anterior commissure and striatal fibres.
+- Ginkgo Chauvel's deep white matter atlas (https://zenodo.org/records/7308510), CC BY 4.0: dorsal and parahippocampal cingulum, frontal aslant tract, ventral visual stream fibres, hypothalamic-subthalamic fibres.
+- MRI atlas of the human hypothalamic region (C. Neudorfer et al., Sci Data 2020; https://zenodo.org/records/3942115), CC BY 4.0: all 23 bilateral labels.
+- Julich-Brain Atlas 3.1 (K. Amunts, H. Mohlberg, S. Bludau, K. Zilles et al., Forschungszentrum Juelich; EBRAINS, https://search.kg.ebrains.eu/instances/f1fe19e8-99bd-44bc-9616-a52850680777; cite Amunts et al., Science 369, 988-992, 2020), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): all 207 cytoarchitectonic areas of each hemisphere from the MNI152 maximum probability maps, surfaced and registered into the female brain. Non-commercial use only; adaptations are shared under the same licence.
+Each structure states its source; one with no TA98 term of its own sits under its TA98 parent group.
+
+## Hypothalamic nuclei (Female TA98)
+
+Medial preoptic, paraventricular, ventromedial, dorsomedial, arcuate, periventricular, suprachiasmatic and tuberomammillary nuclei, lateral hypothalamic area, basal nucleus, diagonal band, and the labelled-only dorsal periventricular hypothalamic nucleus and supraoptic hypothalamic nucleus come from the MRI atlas of the human hypothalamic region by C. Neudorfer, J. Germann, G. J. B. Elias, R. Gramer, A. Boutet and A. M. Lozano (Scientific Data 7, 305, 2020; https://zenodo.org/records/3942115), licensed CC BY 4.0. The MNI152 label volume was surfaced and registered into the female brain; changes were made and the parts are unreviewed.
+
+## White-matter tracts (Female TA98)
+
+Corticospinal, frontopontine, anterior and central thalamic radiations, uncinate, inferior occipitofrontal, inferior longitudinal, superior longitudinal (I-III), arcuate and middle longitudinal fasciculi, cingulum, thalamoparietal and other thalamocortical tracts come from the BundleParc atlases (https://zenodo.org/records/19670151), licensed CC BY 4.0: bundles of the TractSeg set (Wasserthal, Neher, Maier-Hein, NeuroImage 2018) obtained on 105 Human Connectome Project subjects and registered to MNI152. The bundle masks were surfaced and registered into the female brain; changes were made and the parts are unreviewed.
+
+## Frontal aslant tract and hypothalamic-subthalamic fibres (Female TA98)
+
+The frontal aslant tract and the hypothalamic-subthalamic fibres come from Ginkgo Chauvel's deep white matter atlas of the human brain (https://zenodo.org/records/7308510), licensed CC BY 4.0: 39 bundles built with the Ginkgo toolbox (CEA NeuroSpin) on Human Connectome Project data in MNI ICBM152 2009c space. The streamlines were rasterised, surfaced and registered into the female brain; changes were made and the parts are unreviewed.
+
+## Scala tympani, scala vestibuli and external acoustic meatus (Female TA98)
+
+Scala tympani, scala vestibuli and the external acoustic meatus come from the OpenEar library of 3D models of the human temporal bone (D. Sieber, P. Erfurt, S. John et al., Scientific Data 6, 180297, 2019; https://zenodo.org/records/1473724), licensed CC BY 4.0, specimen EPSILON. The meshes were fitted into the female ear (scaled, rotated and translated; the right side is mirrored); changes were made and the parts are unreviewed.

@@ -7,7 +7,7 @@ import {gunzipSync} from 'node:zlib';
 test('female TA98 system banks and textures decode with their catalogue offsets', async () => {
  const prefix='/models/female-ta98/';
  const atlas=JSON.parse(await readFile('public'+prefix+'atlas.json','utf8'));
- assert.equal(atlas.parts.length,7136);
+ assert.equal(atlas.parts.length,7256);
  assert.equal(new Set(atlas.parts.map(part=>part.id)).size,atlas.parts.length);
  assert.ok(!JSON.stringify(atlas).includes('/local-models/'));
  const widths={positions:12,normals:6,indices:4,uvs:8,normalSigns:1,tissueChart:6,gastricLumen:1,colors:3};

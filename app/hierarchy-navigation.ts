@@ -1,5 +1,5 @@
 import {SYSTEMS,structureName,type Atlas,type Part} from './anatomy';
-import {MAJOR_SYSTEMS,REGION_ORDER,buildAnatomyNodes,depthPathFor,hierarchyEntries,majorSystemFor,regionPathFor,systemPathFor} from './anatomy-hierarchy';
+import {MAJOR_SYSTEMS,REGION_ORDER,buildAnatomyNodes,depthPathFor,hierarchyEntries,majorSystemFor,regionPathFor,systemPathFor,regionCategory} from './anatomy-hierarchy';
 import {terminologyForConcept,terminologyForGroup} from './anatomical-terminology';
 import {DEPTH_LAYERS,depthLayerFor} from './depth-layers';
 import {createDepthOrder} from './depth-sort';
@@ -48,7 +48,7 @@ export function hierarchyNavigation(atlas:Atlas,mode:NavigationMode,guest?:Guest
   ?atlas.scope==='cell'?SYSTEMS:MAJOR_SYSTEMS.map(system=>({id:system.id,name:system.name}))
   :(atlas.scope==='cell'?['Cell boundary','Nucleus','Cytoplasm']:REGION_ORDER).map(name=>({id:name,name}));
  const branches=categories.flatMap(category=>{
-  const members=entries.filter(entry=>mode==='systems'?(atlas.scope==='cell'?entry.system===category.id:majorSystemFor(entry)===category.id):entry.region===category.id);
+  const members=entries.filter(entry=>mode==='systems'?(atlas.scope==='cell'?entry.system===category.id:majorSystemFor(entry)===category.id):regionCategory(entry)===category.id);
   if(!members.length)return [];
   const path=(entry:typeof entries[number])=>mode==='systems'?systemPathFor(entry,atlas.scope):regionPathFor(entry);
   const built=buildAnatomyNodes(members,path);

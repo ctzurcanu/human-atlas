@@ -71,11 +71,13 @@ export function selectedAnatomyLabels(atlas:Atlas,selected:string[],choice:Hiera
   if(!members.length)return;
   result.push({id:group.id,name:group.name,members,components:children,choice:group});members.forEach(id=>used.add(id));
  };
- if(!expanded&&choice&&choice.id!=='selection-set'&&choice.elements.every(id=>ids.has(id))){
+ // A selected group (a system, an organ) is shown through its named members, not as one callout.
+ const detail=!expanded&&!!choice&&choice.id!=='selection-set'&&choice.elements.length>1&&choice.elements.every(id=>ids.has(id))&&!used.size;
+ if(!expanded&&!detail&&choice&&choice.id!=='selection-set'&&choice.elements.every(id=>ids.has(id))){
   const children=components(choice,true);
   if(children.length)addGroup(choice,children);
  }
- if(!expanded){
+ if(!expanded&&!detail){
   // Largest fully selected stored assembly first. Partial selections must not
   // silently acquire their unselected parent or another organ's tissues.
   const candidates=atlas.concepts.filter(c=>c.elements.length>1&&c.elements.every(id=>ids.has(id)&&!used.has(id))).sort((a,b)=>b.elements.length-a.elements.length||a.id.localeCompare(b.id));
@@ -100,6 +102,7 @@ export function selectedAnatomyLabels(atlas:Atlas,selected:string[],choice:Hiera
   const declared=concept.componentElements;
   result.push({id:concept.id,name:structureLabelName(concept.name),members:wholeIds,components:declared&&declared.every(c=>parts.has(c))?[...declared]:[],choice:{...concept,elements:[...concept.elements]}});
  }
+ if(detail){const size=(item:AnatomyLabelItem)=>{let v=0;for(const id of item.members){const b=parts.get(id)?.bounds;if(b)v+=(b[1][0]-b[0][0])*(b[1][1]-b[0][1])*(b[1][2]-b[0][2]);}return v;};const w=new Map(result.map(item=>[item.id,size(item)]));result.sort((x,y)=>w.get(y.id)!-w.get(x.id)!);}
  return result;
 }
 

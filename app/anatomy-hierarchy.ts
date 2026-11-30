@@ -1,5 +1,5 @@
 import {SYSTEMS,structureName,type Atlas,type Part,type SystemId} from './anatomy';
-import {structureLabelName} from './laterality';
+import {displayLaterality,structureLabelName} from './laterality';
 import {taChapterForConcept,taEntityForConcept,taHierarchyForConcept,terminologyForConcept,terminologyForGroup,type Terminology} from './anatomical-terminology';
 import {isSkinPart} from './depth-layers';
 import {vascularWallIntegrations} from './vascular-wall';
@@ -13,12 +13,14 @@ import {carotidSurfaceReferenceEntries} from './carotid-surface-features';
 import {catalogueTa98TermParts} from './ta98-term-bindings';
 import {reviewedPancreaticVenousPair} from './pancreatic-venous-relations';
 
-export type AnatomyEntry={id:string;name:string;system:SystemId;region:string;location:string[];ancestry:string[];ancestryTerms?:Record<string,Terminology>;taParentConcept?:string;ta98Term?:string;ta98Kind?:'exact'|'parent';parts:Part[];terminology:Terminology;assemblySystemPath?:string[];assemblyMajorSystem?:MajorSystemId;selectionOnly?:true};
+export type AnatomyEntry={regionPrefix?:string[];regionAncestry?:string[];id:string;name:string;system:SystemId;region:string;location:string[];ancestry:string[];ancestryTerms?:Record<string,Terminology>;taParentConcept?:string;ta98Term?:string;ta98Kind?:'exact'|'parent';parts:Part[];terminology:Terminology;assemblySystemPath?:string[];assemblyMajorSystem?:MajorSystemId;selectionOnly?:true};
 export type AnatomyNode=
  | {kind:'group';id:string;name:string;nodes:AnatomyNode[];parts:Part[];terminology:Terminology;itemCount?:number}
  | {kind:'bilateral';id:string;name:string;entries:AnatomyEntry[];parts:Part[];terminology:Terminology}
  | {kind:'entry';id:string;name:string;entry:AnatomyEntry;parts:Part[]};
-export const REGION_ORDER=['Head & neck','Torso & pelvis','Upper limbs','Lower limbs','Whole body & spanning'];
+export const REGION_ORDER=['Laterality','Head & neck','Torso & pelvis','Upper limbs','Lower limbs','Whole body & spanning'];
+/** The top Regions branch of an entry: its body region, or Laterality in an organ model divided by side. */
+export const regionCategory=(entry:Pick<AnatomyEntry,'region'|'regionPrefix'>)=>entry.regionPrefix?.[0]??entry.region;
 const CELL_COMPARTMENTS=['Cell boundary','Nucleus','Cytoplasm'];
 export const displaySystemFor=(system:SystemId):SystemId=>system==='regions'?'integumentary':system;
 export const MAJOR_SYSTEMS=[
@@ -118,7 +120,7 @@ export function systemPathFor(entry:AnatomyEntry,scope?:string):string[]{
  if(branch==='Skin')return ['Skin',skinSourceRegions(entry)?'Named skin regions':'Body surface',entry.region,...entry.location,...entry.ancestry];
  return [...(branch?[branch]:[]),entry.region,...entry.location,...entry.ancestry];
 }
-export function regionPathFor(entry:AnatomyEntry):string[]{return [...entry.location,isSkin(entry)?'Skin':integumentaryBranch(entry)||systemName(entry.system),...entry.ancestry];}
+export function regionPathFor(entry:AnatomyEntry):string[]{if(entry.regionPrefix)return [...entry.regionPrefix.slice(1),...(entry.regionAncestry??entry.ancestry)];return [...entry.location,isSkin(entry)?'Skin':integumentaryBranch(entry)||systemName(entry.system),...entry.ancestry];}
 export function depthPathFor(entry:AnatomyEntry,layerName:string):string[]{
  const coelom=entry.parts.length>0&&entry.parts.every(part=>part.id.startsWith('CS23:')&&part.groups?.includes('Coelom'));
  return [...(coelom?['Coelom']:[]),entry.region,...entry.location.filter(name=>name.toLowerCase()!==layerName.toLowerCase()),...entry.ancestry];
@@ -353,6 +355,11 @@ export function hierarchyEntries(atlas:Atlas):AnatomyEntry[]{
    entry.ancestryTerms={...entry.ancestryTerms,'Spinal cord':terminologyForConcept(overview.wholeConceptId,'A14.1.02.001','exact')};
   }
  }
+ // Model-declared branches (the brain's Tracts: Brain > Tracts > group > subgroup) place their members in the Systems tree.
+ for(const placement of (atlas as Atlas&{assemblyPaths?:{path:string[];partIds:string[]}[]}).assemblyPaths??[]){
+  const ids=new Set(placement.partIds);
+  for(const entry of entries)if(entry.parts.length&&entry.parts.every(p=>ids.has(p.id)))entry.assemblySystemPath=[...placement.path];
+ }
  const liver=liverControlRegistry(atlas);
  const tongue=tongueRegistry(atlas);
  if(tongue)for(const entry of entries){
@@ -414,6 +421,11 @@ export function hierarchyEntries(atlas:Atlas):AnatomyEntry[]{
   }
  }
  addSharedTermNodes(entries);
+ // An organ model (the detailed brain) is divided in Regions by side: its left, right and midline structures.
+ if((atlas as Atlas&{regionsByLaterality?:boolean}).regionsByLaterality)for(const entry of entries){entry.regionPrefix=['Laterality',entryLaterality(entry)];
+  // The whole TA98 lineage below the generic system names: no body region stands between a side and the brain.
+  const lineage=taHierarchyForConcept(entry.id,entry.ta98Term,entry.ta98Kind).map(item=>item.name).filter(name=>!GENERIC_TA_PARENTS.has(name.toLowerCase())&&name.toLowerCase()!==entry.name.toLowerCase());
+  entry.regionAncestry=lineage.length?lineage:entry.ancestry;}
  return entries;
 }
 
@@ -467,18 +479,23 @@ function leafNodes(entries:AnatomyEntry[],compare?:(a:AnatomyEntry,b:AnatomyEntr
 /** Every entry has one path. Leaves without another named parent stay at this level. */
 export function buildAnatomyNodes(entries:AnatomyEntry[],path:(entry:AnatomyEntry)=>string[],compare?:(a:AnatomyEntry,b:AnatomyEntry)=>number):AnatomyNode[]{
  const paths=new Map(entries.map(entry=>[entry,path(entry)]));
- const descend=(items:AnatomyEntry[],depth:number):AnatomyNode[]=>{
+ const groupKey=(name:string)=>name.toLowerCase().replace(/\s*\((?:left|right)\)\s*$/,'').trim();
+ const descend=(items:AnatomyEntry[],depth:number,parent?:string):AnatomyNode[]=>{
   const byGroup=new Map<string,AnatomyEntry[]>(),leaves:AnatomyEntry[]=[];
   for(const entry of items){
    const name=paths.get(entry)?.[depth];
-   if(!name){leaves.push(entry);continue;}
+   if(!name){if(parent===undefined||groupKey(entry.name)!==groupKey(parent))leaves.push(entry);continue;}   // a whole merged into the group of its name is that group, not a child of it
    const group=byGroup.get(name)??[];group.push(entry);byGroup.set(name,group);
   }
+  // A structure modelled as a whole and also as the parent of finer parts is one node: its own mesh goes inside the group
+  // of its name, and a selection-only union of the same name is the group itself.
+  const named=new Map([...byGroup.keys()].map(name=>[groupKey(name),name]));
+  for(let i=leaves.length-1;i>=0;i--){const target=named.get(groupKey(leaves[i].name));if(!target)continue;const [entry]=leaves.splice(i,1);if(!entry.selectionOnly)byGroup.get(target)!.push(entry);}
   const groups:AnatomyNode[]=[];
   for(const [name,members] of byGroup){
    const parents=members.map(entry=>entry.ancestryTerms?.[name]??taHierarchyForConcept(entry.id,entry.ta98Term,entry.ta98Kind).find(parent=>parent.name.toLowerCase()===name.toLowerCase())?.terminology);
    const common=parents[0]?.ta98&&parents.every(parent=>parent?.ta98===parents[0]?.ta98)?parents[0]:null;
-   groups.push({kind:'group',id:`group:${depth}:${name}`,name,nodes:descend(members,depth+1),parts:members.flatMap(entry=>entry.parts),terminology:common??terminologyForGroup(name)});
+   groups.push({kind:'group',id:`group:${depth}:${name}`,name,nodes:descend(members,depth+1,name),parts:members.flatMap(entry=>entry.parts),terminology:common??terminologyForGroup(name)});
   }
   groups.sort((a,b)=>{
    const ai=REGION_ORDER.indexOf(a.name),bi=REGION_ORDER.indexOf(b.name);
@@ -490,3 +507,12 @@ export function buildAnatomyNodes(entries:AnatomyEntry[],path:(entry:AnatomyEntr
 }
 
 export const systemName=(id:SystemId)=>SYSTEMS.find(system=>system.id===id)?.name??id;
+
+/** Left, Right or Middle: the side a structure's name states, else whether its meshes lie on one side of the midline (+X is left). */
+export function entryLaterality(entry:Pick<AnatomyEntry,'name'|'parts'>):'Left'|'Right'|'Middle'{
+ const named=displayLaterality(entry.name).side??(()=>{const sides=new Set(entry.parts.map(part=>displayLaterality(part.name).side));return sides.size===1?[...sides][0]:null;})();
+ if(named)return named==='left'?'Left':'Right';
+ let min=Infinity,max=-Infinity;for(const part of entry.parts){min=Math.min(min,part.bounds[0][0]);max=Math.max(max,part.bounds[1][0]);}
+ const margin=.002;
+ return min>margin?'Left':max< -margin?'Right':'Middle';
+}
