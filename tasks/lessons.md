@@ -210,3 +210,9 @@
 - `app/model-catalogues.ts`: in dev, `female-ta98` loads `.local-models/female-ta98-pages-by-system-preview/atlas-local.json`; only production reads `public/models/female-ta98/atlas.json`. Edit and verify the file the viewer actually loads (check the network request), and LOOK at the rendered region before giving a link.
 - Equal vertex counts do not mean equal geometry: compare world positions against the committed (hosted) banks. 35 vessels in atlas-local had moved vertices (flat sheets between fingers, in the axilla) that were identical in count to the committed ones.
 - Restore from the committed commit (raw.githubusercontent.com at the published SHA) rather than re-deriving vessels.
+
+## Never press another brain's folded meshes beneath a surface
+- Moving vertices of a differently folded sheet (or a closed volume) onto the offset of this brain's surface folds triangles over: it renders as shards. Measure creases (median dihedral, share > 60°) before and after any per-vertex projection, and look at the layer with the outer surface hidden.
+- Transfer parcellations onto this brain's own surface instead (offset the surface, give each face to the nearest parcel); clip solids volumetrically and resurface.
+- The browser caches atlas.json: after a rebuild, fetch it with cache:'reload' before judging the result.
+- When the user reports a defect from a saved view link, removing or reordering parts invalidates that link's hidden set (part-list fingerprint). Re-encode their link against the new part list and hand it back.

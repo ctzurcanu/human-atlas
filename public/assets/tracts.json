@@ -69,6 +69,24 @@
               "matchBases": [
                 "Ventral visual stream fibres"
               ]
+            },
+            {
+              "name": "Extreme capsule",
+              "matchBases": [
+                "Extreme capsule"
+              ]
+            },
+            {
+              "name": "Vertical occipital fasciculus",
+              "matchBases": [
+                "Vertical occipital fasciculus"
+              ]
+            },
+            {
+              "name": "Parietal aslant tract",
+              "matchBases": [
+                "Parietal aslant tract"
+              ]
             }
           ]
         },
@@ -180,9 +198,27 @@
               ]
             },
             {
+              "name": "Corticonuclear fibres",
+              "matchBases": [
+                "Corticonuclear fibres"
+              ]
+            },
+            {
               "name": "Frontopontine fibres",
               "matchBases": [
                 "Frontopontine fibres"
+              ]
+            },
+            {
+              "name": "Parietopontine fibres",
+              "matchBases": [
+                "Parietopontine fibres"
+              ]
+            },
+            {
+              "name": "Occipitopontine fibres",
+              "matchBases": [
+                "Occipitopontine fibres"
               ]
             },
             {
@@ -317,6 +353,17 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Brainstem descending tracts",
+          "children": [
+            {
+              "name": "Reticulospinal fibres",
+              "matchBases": [
+                "Reticulospinal fibres"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -348,6 +395,17 @@
           ]
         },
         {
+          "name": "Somatosensory pathway",
+          "children": [
+            {
+              "name": "Medial lemniscus",
+              "matchBases": [
+                "Medial lemniscus"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Auditory pathway",
           "children": [
             {
@@ -355,6 +413,12 @@
               "matches": [
                 "Brachium of left inferior colliculus",
                 "Brachium of right inferior colliculus"
+              ]
+            },
+            {
+              "name": "Acoustic radiation",
+              "matchBases": [
+                "Acoustic radiation"
               ]
             }
           ]
@@ -475,6 +539,12 @@
           "name": "Peduncle of flocculus",
           "matchBases": [
             "Peduncle of flocculus"
+          ]
+        },
+        {
+          "name": "Dentatorubrothalamic tract",
+          "matchBases": [
+            "Dentatorubrothalamic tract"
           ]
         }
       ]

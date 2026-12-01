@@ -124,6 +124,9 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   }
  }
  for(const concept of atlas.concepts){const key=concept.name.toLocaleLowerCase();const members=concept.elements.map(id=>byId.get(id)).filter((part):part is Part=>!!part);byName.set(key,[...(byName.get(key)??[]),...members]);const base=guestAnatomyBase(concept.name);byBase.set(base,[...(byBase.get(base)??[]),...members]);}
+ // A model assembled from other sources (the detailed brain) lists where its parts sit: under a TA98 code, or under a
+ // reference id that names the host body's part (atlas.hierarchyAliases, written by its build).
+ const aliased=(key:string):Part[]=>(atlas.hierarchyAliases?.[key]??[]).flatMap(id=>{const c=concepts.get(id);return c?c.elements.flatMap(e=>byId.has(e)?[byId.get(e)!]:[]):byId.has(id)?[byId.get(id)!]:[];});
  const graph=new Map(hierarchy.nodes.map(node=>[node.id,node])),memo=new Map<string,ResolvedGuestNode>(),directCache=new Map<GuestNode,Part[]>();
  const resolve=(node:GuestNode,path:string):ResolvedGuestNode=>{
   const cached=memo.get(path);if(cached)return cached;
@@ -207,7 +210,7 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   const selectors=node.matchFrom?graph.get(node.matchFrom)!:node;
   let directParts=directCache.get(selectors);
   if(!directParts){
-   const matched=replacementTermParts.get(selectors.id??'')??[...(finiteTermParts.get(selectors.id??'')??[]),...(selectors.partIds??[]).flatMap(id=>byId.has(id)?[byId.get(id)!]:byName.get(guestAnatomyAlias(id))??[]),...(selectors.matchBases??[]).flatMap(term=>byBase.get(guestAnatomyBase(term))??[]),...(selectors.matches??[]).flatMap(term=>{
+   const matched=replacementTermParts.get(selectors.id??'')??[...(finiteTermParts.get(selectors.id??'')??[]),...(hierarchy.id==='ta98'?aliased(selectors.id??''):[]),...[...(selectors.partIds??[]),...(selectors.matches??[])].flatMap(aliased),...(selectors.partIds??[]).flatMap(id=>byId.has(id)?[byId.get(id)!]:byName.get(guestAnatomyAlias(id))??[]),...(selectors.matchBases??[]).flatMap(term=>byBase.get(guestAnatomyBase(term))??[]),...(selectors.matches??[]).flatMap(term=>{
     const concept=concepts.get(term);return concept?concept.elements.map(id=>byId.get(id)).filter((part):part is Part=>!!part):byId.has(term)?[byId.get(term)!]:byName.get(term.toLocaleLowerCase())??byName.get(guestAnatomyAlias(term))??[];
    })];
    const systems=new Set(selectors.systems??[]);
