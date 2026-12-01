@@ -216,3 +216,7 @@
 - Transfer parcellations onto this brain's own surface instead (offset the surface, give each face to the nearest parcel); clip solids volumetrically and resurface.
 - The browser caches atlas.json: after a rebuild, fetch it with cache:'reload' before judging the result.
 - When the user reports a defect from a saved view link, removing or reordering parts invalidates that link's hidden set (part-list fingerprint). Re-encode their link against the new part list and hand it back.
+
+## Inserting into an if/elif/else chain moves the else
+- Adding a new `if` between an `elif` and its `else` silently re-attaches the `else` to the new `if`. In build-brain-ta98.py this dropped 92 materials, the viewer merged those parts into one system group with mismatched attributes, mergeGeometries failed and the whole group (cerebellum included) vanished, while the male frame happened to look fine.
+- Append new per-part steps after the whole chain, and check every view frame (female and male host) plus the console for "Could not assemble anatomy geometry" before declaring a rebuild done. The build now asserts that every part's material exists.
