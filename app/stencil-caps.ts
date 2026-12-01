@@ -9,7 +9,7 @@ import {applyHepaticCut,HEPATIC_CUT_COLOR} from './hepatic-appearance';
 
 export type StencilCapCandidate={part:Part;index:number;cutIndex:number;geometry:T.BufferGeometry;matrix:T.Matrix4;mode?:'wall'|'solid';wallWidth?:number;closedWall?:boolean;opacity?:number;exclusions?:T.BufferGeometry[]};
 type BooleanCut={meshes:T.Mesh[];planes:T.Mesh[];fillOrder:number};
-type Counter={outer:T.Mesh[];inner:T.Mesh[];geometry:T.BufferGeometry;source:T.BufferGeometry;assembly:boolean;innerPick?:T.BufferGeometry;role:SectionTissue;mode:'wall'|'solid';boolean?:BooleanCut[];exclusions?:T.BufferGeometry[]};
+type Counter={pickOrder?:number;outer:T.Mesh[];inner:T.Mesh[];geometry:T.BufferGeometry;source:T.BufferGeometry;assembly:boolean;innerPick?:T.BufferGeometry;role:SectionTissue;mode:'wall'|'solid';boolean?:BooleanCut[];exclusions?:T.BufferGeometry[]};
 type Style={fill:number;rim?:number;inset?:number;tile?:string};
 const styles:Partial<Record<SectionTissue,Style>>={
  'gastric-wall':{fill:0xA86A60},mucosa:{fill:0xC47782},submucosa:{fill:0xC99F8F},
@@ -34,6 +34,11 @@ const styles:Partial<Record<SectionTissue,Style>>={
  arterial:{fill:0xC8393F},
  venous:{fill:0x466FBA},
 };
+// A structure with its own cut colour (part.sectionCap: each brain volume) counts, fills and clears its own stencil,
+// larger volumes first so the structures they enclose paint over them.
+const ownCap=(part:Part)=>!part.pairedTissue&&!!part.sectionCap;
+const srgb=(c:number[])=>new T.Color().setRGB(c[0]/255,c[1]/255,c[2]/255,T.SRGBColorSpace);
+const TILE_MEAN:Record<string,string>={'/models/cns-cut-seamless.png':'vec3(.805,.762,.715)'};
 const roleOrder:SectionTissue[]=['integumentary','fascia','serosa','submucosa','mucosa','gastric-wall','adipose','tendon','muscular','cardiac','skeletal','cartilage','lung','liver','organ','spleen','lymphatic','cns','nervous','arterial','venous','connective','attachments'];
 
 /** GPU cut faces: repaired source shells count stencil coverage at the live plane. */
@@ -55,8 +60,8 @@ export function createStencilCaps(scene:T.Scene|T.Group,planes:[T.Plane,T.Plane]
   countMaterials.push(material);return material;
  };
  const counts=([0,1] as const).map(cut=>({back:countMaterial(cut,T.BackSide,false),front:countMaterial(cut,T.FrontSide,false),innerBack:countMaterial(cut,T.BackSide,true),innerFront:countMaterial(cut,T.FrontSide,true),wallBack:countMaterial(cut,T.BackSide,true,true),wallFront:countMaterial(cut,T.FrontSide,true,true)}));
- const quadMaterial=(role:SectionTissue,cutIndex:number,rim=false)=>{
-  const style=styles[role]??{fill:0x8B9099},parameters={color:rim?style.rim??style.fill:style.tile?0xFFFFFF:style.fill,side:T.DoubleSide,depthTest:true,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,clippingPlanes:[planes[1-cutIndex]]};
+ const quadMaterial=(role:SectionTissue,cutIndex:number,rim=false,own?:number[])=>{
+  const style=styles[role]??{fill:0x8B9099},parameters={color:own?srgb(own):rim?style.rim??style.fill:style.tile?0xFFFFFF:style.fill,side:T.DoubleSide,depthTest:true,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,clippingPlanes:[planes[1-cutIndex]]};
   const material=role==='gastric-wall'?new T.MeshStandardMaterial({...parameters,roughness:.86}):new T.MeshBasicMaterial(parameters);
   material.stencilWrite=true;material.stencilRef=0;material.stencilFunc=T.NotEqualStencilFunc;
   material.stencilFail=T.ReplaceStencilOp;material.stencilZFail=T.ReplaceStencilOp;material.stencilZPass=T.ReplaceStencilOp;
@@ -68,12 +73,13 @@ export function createStencilCaps(scene:T.Scene|T.Group,planes:[T.Plane,T.Plane]
      shader.uniforms.capCoronal={value:textureFor('/models/muscle-coronal-seamless.png')};
      shader.uniforms.capSagittal={value:textureFor('/models/muscle-sagittal-seamless.png')};
     }else if(style.tile)shader.uniforms.capTile={value:textureFor(style.tile)};
+    // an own colour keeps the tile's grain only: the tile divided by its mean colour
     shader.vertexShader='varying vec3 capWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncapWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
     const uniforms=style.tile==='muscle'?'uniform sampler2D capAxial,capCoronal,capSagittal;':style.tile?'uniform sampler2D capTile;':'';
-    const sample=style.tile==='muscle'?`vec3 w=pow(abs(normalize(capNormal)),vec3(4.0));w/=max(w.x+w.y+w.z,1e-5);diffuseColor.rgb=texture2D(capSagittal,cutUv*25.0).rgb*w.x+texture2D(capAxial,cutUv*25.0).rgb*w.y+texture2D(capCoronal,cutUv*25.0).rgb*w.z;`:style.tile?'diffuseColor.rgb=texture2D(capTile,cutUv*24.0).rgb;':['gastric-wall','mucosa','submucosa'].includes(role)?'diffuseColor.rgb*=.96+.04*sin(cutUv.x*1700.0)*sin(cutUv.y*1300.0);':'';
+    const sample=style.tile==='muscle'?`vec3 w=pow(abs(normalize(capNormal)),vec3(4.0));w/=max(w.x+w.y+w.z,1e-5);diffuseColor.rgb=texture2D(capSagittal,cutUv*25.0).rgb*w.x+texture2D(capAxial,cutUv*25.0).rgb*w.y+texture2D(capCoronal,cutUv*25.0).rgb*w.z;`:style.tile?(own?`diffuseColor.rgb*=texture2D(capTile,cutUv*24.0).rgb/${TILE_MEAN[style.tile]??'vec3(.8)'};`:'diffuseColor.rgb=texture2D(capTile,cutUv*24.0).rgb;'):['gastric-wall','mucosa','submucosa'].includes(role)?'diffuseColor.rgb*=.96+.04*sin(cutUv.x*1700.0)*sin(cutUv.y*1300.0);':'';
     shader.fragmentShader=`varying vec3 capWorld;uniform vec3 capAxisU,capAxisV,capNormal;${uniforms}\n`+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nvec2 cutUv=vec2(dot(capWorld,capAxisU),dot(capWorld,capAxisV));${sample}`);
    };
-   material.customProgramCacheKey=()=>`stencil-cap-${role}-${cutIndex}`;
+   material.customProgramCacheKey=()=>`stencil-cap-${role}-${cutIndex}${own?'-own':''}`;
    if(role==='liver')applyHepaticCut(material);
   }
   quadMaterials.push(material);return material;
@@ -90,7 +96,7 @@ export function createStencilCaps(scene:T.Scene|T.Group,planes:[T.Plane,T.Plane]
   const result={rim:mode==='solid'&&style.inset?make(true,base+1):undefined,fill:make(false,base+(mode==='wall'?2:style.inset?3:1))};quadMap.set(key,result);return result;
  };
  const makeCounter=(candidate:StencilCapCandidate)=>{
-  const {index,geometry,part}=candidate,role=sectionTissue(part),style=styles[role]??{fill:0x8B9099},mode=candidate.mode??'solid',shell=stencilShell(geometry,mode==='wall'?candidate.wallWidth??.002:candidate.part.pairedTissue?0:style.inset??0,!!candidate.closedWall,mode==='wall'&&!part.sectionAssembly&&!!sectionCapProfile(part).hollowWall);
+  const {index,geometry,part}=candidate,role=sectionTissue(part),style=styles[role]??{fill:0x8B9099},mode=candidate.mode??'solid',inset=ownCap(part)?part.sectionCap!.rimWidth??0:style.inset??0,shell=stencilShell(geometry,mode==='wall'?candidate.wallWidth??.002:candidate.part.pairedTissue?0:inset,!!candidate.closedWall,mode==='wall'&&!part.sectionAssembly&&!!sectionCapProfile(part).hollowWall);
   const entry:Counter={geometry:shell,source:geometry,assembly:!!part.sectionAssembly,role,mode,outer:[],inner:[]};
   if(candidate.exclusions?.length){
    // Resolve body winding into the high bit, then erase that bit wherever
@@ -133,7 +139,7 @@ export function createStencilCaps(scene:T.Scene|T.Group,planes:[T.Plane,T.Plane]
    const make=(material:T.MeshBasicMaterial,order:number)=>{const mesh=new T.Mesh(shell,material);mesh.visible=false;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.renderOrder=order;scene.add(mesh);return mesh;};
    entry.outer.push(make(mat.back,base),make(mat.front,base));
    if(mode==='wall'&&!shell.userData.openPortWall)entry.inner.push(make(mat.wallBack,base+1),make(mat.wallFront,base+1));
-   else if(mode==='solid'&&style.inset&&!part.pairedTissue)entry.inner.push(make(mat.innerBack,base+2),make(mat.innerFront,base+2));
+   else if(mode==='solid'&&inset&&!part.pairedTissue)entry.inner.push(make(mat.innerBack,base+2),make(mat.innerFront,base+2));
   }
   counters.set(index,entry);return entry;
  };
@@ -186,7 +192,21 @@ export function createStencilCaps(scene:T.Scene|T.Group,planes:[T.Plane,T.Plane]
     capMaterial.opacity=opacity;capMaterial.depthWrite=opacity>=.999;capMaterial.blending=opacity>=.999?T.NoBlending:T.CustomBlending;capMaterial.blendSrc=T.SrcAlphaFactor;capMaterial.blendDst=T.OneMinusSrcAlphaFactor;capMaterial.blendEquation=T.AddEquation;
     pair.fill.userData.tissueFrame?.value.copy(candidate.matrix).invert();pair.fill.visible=true;pair.fill.position.copy(center);pair.fill.quaternion.copy(rotation);pair.fill.scale.set(width,height,1);
    }
-   for(const key of new Set(list.filter(candidate=>!candidate.part.pairedTissue).map(candidate=>`${sectionTissue(candidate.part)}:${candidate.mode??'solid'}`))){
+   const own=list.filter(candidate=>ownCap(candidate.part)).map(candidate=>{const b=candidate.part.bounds;return {candidate,size:(b[1][0]-b[0][0])*(b[1][1]-b[0][1])*(b[1][2]-b[0][2])};}).sort((a,b)=>b.size-a.size);
+   own.forEach(({candidate},k)=>{
+    const entry=counters.get(candidate.index)!,cap=candidate.part.sectionCap!,order=-1500000+cutIndex*200000+k*4,key=`own:${cutIndex}:${candidate.index}`;
+    entry.pickOrder=k;
+    for(const mesh of entry.outer.slice(cutIndex*2,cutIndex*2+2))mesh.renderOrder=order;
+    for(const mesh of entry.inner.slice(cutIndex*2,cutIndex*2+2))mesh.renderOrder=order+2;
+    let pair=quadMap.get(key);
+    if(!pair){
+     const make=(color:number[],rim:boolean)=>{const mesh=new T.Mesh(planeGeometry,quadMaterial(entry.role,cutIndex,rim,color));mesh.frustumCulled=false;mesh.userData.cutIndex=cutIndex;mesh.userData.own=true;scene.add(mesh);quads.push(mesh);return mesh;};
+     pair={rim:cap.rim&&cap.rimWidth?make(cap.rim,true):undefined,fill:make(cap.fill,false)};pair.fill.onAfterRender=renderer=>renderer.clearStencil();quadMap.set(key,pair);
+    }
+    if(pair.rim)pair.rim.renderOrder=order+1;pair.fill.renderOrder=order+(pair.rim?3:1);
+    for(const mesh of [pair.rim,pair.fill])if(mesh){mesh.visible=true;mesh.position.copy(center);mesh.quaternion.copy(rotation);mesh.scale.set(width,height,1);}
+   });
+   for(const key of new Set(list.filter(candidate=>!candidate.part.pairedTissue&&!ownCap(candidate.part)).map(candidate=>`${sectionTissue(candidate.part)}:${candidate.mode??'solid'}`))){
     const [role,mode]=key.split(':') as [SectionTissue,'wall'|'solid'];
     const pair=quadFor(role,cutIndex,mode);for(const mesh of [pair.rim,pair.fill])if(mesh){mesh.visible=true;mesh.position.copy(center);mesh.quaternion.copy(rotation);mesh.scale.set(width,height,1);}
    }
@@ -208,7 +228,7 @@ export function createStencilCaps(scene:T.Scene|T.Group,planes:[T.Plane,T.Plane]
    insideRay.set(pickOrigin,plane.normal);insideRay.near=0;insideRay.far=Infinity;
    const inside=(geometry:T.BufferGeometry)=>{pickMesh.geometry=geometry;const intersections=insideRay.intersectObject(pickMesh,false);let crossings=0,last=-Infinity;for(const hit of intersections){if(hit.distance-last<.00002)continue;crossings++;last=hit.distance;}return crossings%2===1;};
    if(!inside(entry.geometry)||entry.innerPick&&inside(entry.innerPick)||entry.exclusions?.some(inside))continue;
-   const order=orderFor(entry.role,candidate.cutIndex,entry.mode);
+   const order=entry.pickOrder!==undefined?1e6+entry.pickOrder:orderFor(entry.role,candidate.cutIndex,entry.mode);
    if(!result||distance<result.distance-.00001||order>result.order)result={index:candidate.index,distance,order};
   }
   return result;

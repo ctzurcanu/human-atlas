@@ -71,6 +71,7 @@ import {sectionCapProfile} from './section-cap-profile';
 import {sectionTissue} from './section-tissue';
 import {applyHepaticSurface,applyHepaticCut,hepaticSurfaceFinish} from './hepatic-appearance';
 import {createStencilCaps} from './stencil-caps';
+import {applyScreenLine,screenLinePicker,screenLineResolution} from './screen-line-material';
 import {createSectionAssemblyCache} from './section-assembly';
 import {sectionCapOpacity} from './section-opacity';
 import {sectionSetBounds} from './section-set';
@@ -87,7 +88,7 @@ import {validCamera} from '../shared/camera-frame.mjs';
 import {captureRawSceneCamera,restoreRawSceneCamera,rememberSceneCamera,resumeSceneCamera,sceneCameraIntent} from './scene-camera-persistence';
 import {captureSceneWorldPose,restoreSceneWorldPose} from './scene-world-pose';
 interface Props {cameraNavigation?:number;labelChoice?:HierarchyChoice;onSelectLabel?:(choice:HierarchyChoice)=>void;componentsExpanded?:boolean;onShowLabelComponents?:(ids:string[],choice?:HierarchyChoice)=>void;visitProgressRef?:{current:number};visitPoints?:[number,number,number][];visitSegments?:AlimentaryVisit['segments'];visit?:VisitState;onVisitEnd?:()=>void;atlas:Atlas;vrModelUrl:string;state:SceneState;hierarchy:ExplodeHierarchy;guestHierarchy?:GuestHierarchy;remotePoseRef?:{current:ScenePose|null};comparisonPoseRef?:{current:ScenePose|null};savedPoseRef?:{current:ScenePose|null};remoteModel?:string;onPose?:(pose:Omit<ScenePose,'model'>)=>void;cameraTransition?:{id:number;from:number[]};sectionTool?:boolean;onSectionPosition?:(position:number)=>void;onSelect:(id:string,toggle?:boolean)=>void;onHidePart:(id:string,peel?:boolean)=>void;onCamera?:(camera:number[])=>void;onCovering?:(ids:string[])=>void;onExplosionSteps?:(steps:number)=>void;onCapture?:(capture:SceneCapture|null)=>void;onFrameCapture?:(capture:SceneFrameCapture|null)=>void;onProgress:(n:number)=>void;onError:(s:string)=>void}
-type SceneMaterial={geometryInstance?:{rotation:[number,number,number,number];scale:number};pairedNormalSigns?:boolean;hepaticSurface?:boolean;nativeMaleEye?:boolean;skinLips?:boolean;fiberAppearance?:boolean;alphaDither?:boolean;alphaTest?:number;ocularSurface?:boolean;skinToneGain?:[number,number,number];skinToneNeckGain?:[number,number,number];skinEyes?:SkinEyeAppearance;skinDetail?:SkinDetail;polygonOffset?:boolean;polygonOffsetFactor?:number;polygonOffsetUnits?:number;gastricRelief?:{heightMap:string;scale:number};geometryOrigin?:[number,number,number];tissueAppearance?:TissueAppearance;appearance?:EmbryoSurface;color:number[];map?:string;surfaceMapping?:'object-triplanar';normalMap?:string;roughnessMap?:string;normalScale?:number;roughness?:number;metalness?:number;opacity?:number;vertexColors?:boolean};
+type SceneMaterial={screenLine?:number;geometryInstance?:{rotation:[number,number,number,number];scale:number};pairedNormalSigns?:boolean;hepaticSurface?:boolean;nativeMaleEye?:boolean;skinLips?:boolean;fiberAppearance?:boolean;alphaDither?:boolean;alphaTest?:number;ocularSurface?:boolean;skinToneGain?:[number,number,number];skinToneNeckGain?:[number,number,number];skinEyes?:SkinEyeAppearance;skinDetail?:SkinDetail;polygonOffset?:boolean;polygonOffsetFactor?:number;polygonOffsetUnits?:number;gastricRelief?:{heightMap:string;scale:number};geometryOrigin?:[number,number,number];tissueAppearance?:TissueAppearance;appearance?:EmbryoSurface;color:number[];map?:string;surfaceMapping?:'object-triplanar';normalMap?:string;roughnessMap?:string;normalScale?:number;roughness?:number;metalness?:number;opacity?:number;vertexColors?:boolean};
 export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLabel,componentsExpanded=false,onShowLabelComponents,visitProgressRef,visitPoints,visitSegments,visit,onVisitEnd,atlas,vrModelUrl,state,hierarchy,guestHierarchy,remotePoseRef,comparisonPoseRef,savedPoseRef,remoteModel,onPose,cameraTransition,sectionTool=false,onSectionPosition,onSelect,onHidePart,onCamera,onCovering,onExplosionSteps,onCapture,onFrameCapture,onProgress,onError}:Props){
  const labelItems=useMemo(()=>selectedAnatomyLabels(atlas,state.selected,labelChoice,componentsExpanded||state.explode>0),[atlas,state.selected,labelChoice?.id,labelChoice?.name,labelChoice?.elements.join('|'),labelChoice?.children,componentsExpanded,state.explode>0]);
  const labelTargets=useMemo(()=>layerLabelTargets(labelItems,atlas.parts,atlas.concepts),[labelItems,atlas]);
@@ -394,7 +395,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    if(source?.skinLips)applyMaleLipAppearance(m);
    if(source?.nativeMaleEye)applyMaleEyeAppearance(m);
    if(source?.hepaticSurface)applyHepaticSurface(m);
-   applySafeSurfaceNormals(m);materials.push(m);return m;
+   applySafeSurfaceNormals(m);if(source?.screenLine)applyScreenLine(m,source.screenLine);materials.push(m);return m;
   };
   const materialSpecs=new Map<string,{system:string;source?:SceneMaterial;skinSensitive?:boolean;innerFace?:InnerFace;pose?:OrganRenderPose}>([...SYSTEMS.map(s=>s.id),'tendon','cartilage'].map(id=>[id,{system:id}]));
   materialSpecs.set('integumentary:internal',{system:'integumentary',skinSensitive:false});
@@ -632,6 +633,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
      if(rim&&neighbor>=0){const material=new T.MeshStandardMaterial({color:0xa86a60,roughness:.86,side:T.DoubleSide,clippingPlanes:clipPlanes}),mesh=new T.Mesh(rim,material);mesh.matrixAutoUpdate=false;mesh.visible=false;desktopAnatomy.add(mesh);geometries.push(rim);materials.push(material);gastricRims.push({index:i,neighbor,mesh});}
     }
     if(p.geometryInstance)g.computeBoundingBox();else g.boundingBox=organBounds(p).translate(organOrigin(p).negate());g.boundingSphere=bowelWallBoundingSphere(p);if(!g.boundingSphere)g.computeBoundingSphere();const pick=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide}));materials.push(pick.material);pick.matrixAutoUpdate=false;pick.position.copy(organOrigin(p));pick.quaternion.copy(organOrientation(p));pick.scale.setScalar(organInstanceScale(p));pick.updateMatrix();pick.updateMatrixWorld(true);pickers[i]=pick;geometries.push(g);
+    if(atlas.materials?.[p.material??'']?.screenLine){const centreline=screenLinePicker(pick);geometries.push(centreline);if(onDemand)owned.push(centreline);}
     g.userData.atlasPartIndex=i;
     if(onDemand)owned.push(g);
     const materialKey=materialKeyFor(p);
@@ -1300,7 +1302,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
      group.ghost.visible=group.indices.some(i=>alpha(i)>=.001&&alpha(i)<.999);
      group.preview.visible=group.indices.some(i=>previewData[i*4]>.5);
     }
-    renderer.render(scene,presenting?xrRenderCamera:camera);
+    renderer.getSize(screenLineResolution);renderer.render(scene,presenting?xrRenderCamera:camera);
     if(changed&&enabledSections(s).length){
      const dragging=!!studio.querySelector('#section-position[data-section-dragging="true"]');
      sectionRenderSamples.push({time:performance.now(),dragging,planes:clipPlanes.map(plane=>plane.constant),gpuCaps:stencilCaps.activeCount(),capPlaneError:stencilCaps.planeError(),pending:capQueue.length});

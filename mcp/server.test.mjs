@@ -20,8 +20,8 @@ test('a running server refreshes a replaced catalogue on the next request',async
 test('the requested structure becomes a selected, focused embed', () => {
   const result = anatomyView({structure: 'Stomach'});
   const url = new URL(result.url);
-  assert.equal(url.searchParams.get('model'), 'male-detail');
-  assert.deepEqual(url.searchParams.getAll('select'), ['ZA:Stomach']);
+  assert.equal(url.searchParams.get('model'), 'male-ta98');
+  assert.deepEqual(url.searchParams.getAll('select'), ['ZA:Stomach']);   // one stomach, though two sources name it
   assert.equal(url.searchParams.get('focus'), '1');
   assert.equal(url.searchParams.get('embed'), '1');
   assert.ok(url.searchParams.get('layers').includes('digestive'));
@@ -131,7 +131,7 @@ test('MCP views cover the shareable viewer settings and whole models', () => {
   assert.equal(url.searchParams.get('layers'),'digestive');
   assert.equal(url.searchParams.get('isolate'),'1');
   assert.equal(url.searchParams.has('focus'),false);
-  assert.equal(selected.selectedPieces.length,2);
+  assert.ok(selected.selectedPieces.length>2);   // the stomach and pancreas in all their pieces
   assert.equal(new URL(anatomyView({model:'embryo',hierarchy:'depth',depthHidden:['skin']}).url).searchParams.get('depth'),'skin');
   for(const hierarchy of ['guest:genes','guest:cell-types','guest:physiology','guest:dermatomes-myotomes','guest:drugs','guest:physical-exercise','guest:chakras'])assert.equal(new URL(anatomyView({hierarchy}).url).searchParams.get('tree'),hierarchy);
   const guestView=new URL(anatomyView({hierarchy:'guest:custom',guestUrls:['https://example.com/custom.json']}).url);
@@ -179,7 +179,13 @@ test('MCP discovery, tool call, and UI resource work together', async () => {
     assert.equal(tools.find(tool => tool.name === 'show_anatomy')._meta.ui.resourceUri, 'ui://human-atlas/anatomy-view-v6');
     assert.equal(tools.find(tool => tool.name === 'show_anatomy')._meta['openai/outputTemplate'], 'ui://human-atlas/anatomy-view-v6');
     const found = await client.callTool({name: 'search_anatomy', arguments: {query: 'stomach'}});
-    assert.equal(found.structuredContent.matches[0].id, 'ZA:Stomach');
+    assert.equal(found.structuredContent.model, 'male-ta98');
+    assert.equal(found.structuredContent.matches[0].name, 'Stomach');
+    const defaults = await client.callTool({name: 'get_anatomy_options', arguments: {}});
+    assert.deepEqual(defaults.structuredContent.models, ['male-ta98', 'female-ta98', 'brain-ta98', 'embryo', 'cell']);
+    assert.equal((await client.callTool({name: 'search_anatomy', arguments: {query: 'heart', model: 'male-detail'}})).isError, true);
+    const brain = await client.callTool({name: 'show_anatomy', arguments: {model: 'brain-ta98', structure: 'Putamen'}});
+    assert.equal(new URL(brain.structuredContent.url).searchParams.get('model'), 'brain-ta98');
     const options = await client.callTool({name: 'get_anatomy_options', arguments: {model: 'female-ta98'}});
     assert.ok(options.structuredContent.depthLayers.includes('superficial-muscles'));
     const shown = await client.callTool({name: 'show_anatomy', arguments: {structure: 'Stomach'}});

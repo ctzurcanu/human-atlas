@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {z} from 'zod';
-import {anatomyOptions, anatomyView, DEPTH_LAYERS, EMBED_CONTROLS, MODELS, REGIONS, searchAnatomy, SECTION_AXES, VIEWS} from './atlas-core.mjs';
+import {anatomyOptions, anatomyView, DEFAULT_MODELS, DEPTH_LAYERS, EMBED_CONTROLS, MODELS, REGIONS, searchAnatomy, SECTION_AXES, VIEWS} from './atlas-core.mjs';
 
 const UI_URI = 'ui://human-atlas/anatomy-view-v6';
 const UI_MIME = 'text/html;profile=mcp-app';
 
-export function createServer({uiHtml,publicOnly=false}) {
-  const modelSchema = z.enum(Object.keys(MODELS).filter(id=>!publicOnly||!id.startsWith('local-')));
+export function createServer({uiHtml,publicOnly=false,allModels=false}) {
+  // male, female and brain TA98, embryo and cell; the other models only when every model is asked for
+  const offered = (allModels?Object.keys(MODELS):DEFAULT_MODELS).filter(id=>!publicOnly||!id.startsWith('local-'));
+  const modelSchema = z.enum(offered);
   const modelInput=z.union([modelSchema,z.literal('female')]).transform(id=>id==='female'?'female-ta98':id);
   const structureSchema = z.object({
     id: z.string().describe('Exact atlas concept identifier.'),
@@ -34,7 +36,7 @@ export function createServer({uiHtml,publicOnly=false}) {
   server.registerTool('get_anatomy_options', {
     title: 'Get Atlas view options',
     description: 'List model, system, hierarchy, region, depth layer, camera view and embed control IDs accepted by show_anatomy.',
-    inputSchema: {model: modelInput.default('male-detail')},
+    inputSchema: {model: modelInput.default('male-ta98')},
     outputSchema: {
       model: modelSchema,
       models: z.array(modelSchema),
@@ -48,7 +50,7 @@ export function createServer({uiHtml,publicOnly=false}) {
     annotations: {title:'Get Atlas view options',readOnlyHint: true,destructiveHint:false,openWorldHint:false},
   }, async ({model}) => {
     const options = anatomyOptions(model);
-    if(publicOnly)options.models=options.models.filter(id=>!id.startsWith('local-'));
+    options.models=offered;
     return {content: [{type: 'text', text: JSON.stringify(options)}], structuredContent: options};
   });
 
@@ -57,7 +59,7 @@ export function createServer({uiHtml,publicOnly=false}) {
     description: 'Find exact names and IDs of structures modeled in Atlas. Search before showing a view when a request is ambiguous.',
     inputSchema: {
       query: z.string().min(1).describe('Anatomical name or atlas ID, such as stomach or sternocostal head.'),
-      model: modelInput.default('male-detail').describe('Atlas model. The detailed male model is the default.'),
+      model: modelInput.default('male-ta98').describe('Atlas model: male-ta98 (the default), female-ta98, brain-ta98, embryo or cell.'),
     },
     outputSchema: {model:modelSchema,matches:z.array(structureSchema).describe('Matching structures, ordered by relevance; empty when none match.')},
     annotations: {title:'Search Atlas anatomy',readOnlyHint: true,destructiveHint:false,openWorldHint:false},
@@ -68,11 +70,11 @@ export function createServer({uiHtml,publicOnly=false}) {
 
   server.registerTool('show_anatomy', {
     title: 'Show Atlas 3D anatomy',
-    description: 'Create an interactive Atlas view and copyable iframe. Optionally select one or more exact structure names or IDs; search_anatomy resolves ambiguity. View options control Systems, Regions, Depth, guest hierarchies, visibility, Explode, cuts, camera and isolation. Omit structure for the whole model.'+(publicOnly?'':' Models local-reference, local-male and local-female require the local development viewer on port 3016.'),
+    description: 'Create an interactive Atlas view and copyable iframe. Optionally select one or more exact structure names or IDs; search_anatomy resolves ambiguity. View options control Systems, Regions, Depth, guest hierarchies, visibility, Explode, cuts, camera and isolation. Omit structure for the whole model.'+(publicOnly||!allModels?'':' Models local-reference, local-male and local-female require the local development viewer on port 3016.'),
     inputSchema: {
       structure: z.string().min(1).optional().describe('Exact structure name, atlas concept ID, or piece ID.'),
       structures: z.array(z.string().min(1)).optional().describe('Additional structures to select together.'),
-      model: modelInput.default('male-detail'),
+      model: modelInput.default('male-ta98'),
       view: z.enum(VIEWS).default('three-quarter').describe('Camera direction. Defaults to three-quarter.'),
       context: z.number().min(0).max(1).default(0.18).describe('Opacity of surrounding anatomy, 0 to 1.'),
       hierarchy: z.string().default('systems').describe('Active hierarchy: systems, regions, depth, guest:chakras, or guest:<id> for a supplied guest URL. Depth is unavailable for the cell model.'),

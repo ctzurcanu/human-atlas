@@ -20,12 +20,15 @@ export const MODELS = {
   'male-full': 'atlas-male-complete.json',
   male: 'atlas.json',
   'female-ta98': 'female-ta98/atlas.json',
+  'brain-ta98': 'brain-ta98/atlas.json',
   embryo: 'embryo-3month/atlas.json',
   cell: 'atlas-cell.json',
   'local-reference': 'reference.json',
   'local-male': 'male.json',
   'local-female': 'female.json',
 };
+// The models the MCP offers unless every model is asked for (createServer({allModels:true})).
+export const DEFAULT_MODELS = ['male-ta98', 'female-ta98', 'brain-ta98', 'embryo', 'cell'];
 export const VIEWS = ['three-quarter', 'front', 'back', 'side', 'right', 'superior', 'inferior'];
 export const HIERARCHIES = ['systems', 'regions', 'depth', 'guest:ta98','guest:genes','guest:cell-types','guest:physiology','guest:dermatomes-myotomes','guest:drugs','guest:physical-exercise','guest:chakras'];
 export const REGIONS = ['all', 'head-neck', 'torso', 'upper-right', 'upper-left', 'lower-right', 'lower-left'];
@@ -38,7 +41,7 @@ export const DEFAULT_LAYERS = [
 ];
 
 const catalogues = new Map();
-export function catalogue(model = 'male-detail') {
+export function catalogue(model = 'male-ta98') {
   const filename = MODELS[model];
   if (!filename) throw new Error(`Unknown model: ${model}`);
   const revision=catalogueRevision?.(model,filename);
@@ -50,11 +53,11 @@ export function catalogue(model = 'male-detail') {
   }
   return cached.atlas;
 }
-export function anatomyOptions(model = 'male-detail') {
+export function anatomyOptions(model = 'male-ta98') {
   const atlas = catalogue(model);
   const counts = new Map();
   for (const part of atlas.parts) counts.set(part.system, (counts.get(part.system) ?? 0) + 1);
-  return {model, models:Object.keys(MODELS), systems:[...counts].map(([id,pieces])=>({id,pieces})), hierarchies:model==='cell'?HIERARCHIES.filter(id=>id!=='depth'):HIERARCHIES, regions:model==='cell'?['all']:REGIONS, depthLayers:model==='cell'?[]:DEPTH_LAYERS, views:VIEWS, controls:EMBED_CONTROLS};
+  return {model, models:DEFAULT_MODELS, systems:[...counts].map(([id,pieces])=>({id,pieces})), hierarchies:model==='cell'?HIERARCHIES.filter(id=>id!=='depth'):HIERARCHIES, regions:model==='cell'?['all']:REGIONS, depthLayers:model==='cell'?[]:DEPTH_LAYERS, views:VIEWS, controls:EMBED_CONTROLS};
 }
 
 const normalize = value => value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
@@ -66,7 +69,7 @@ const termsFor = value => {
 };
 export const terminologyValues = (concept,terms=terminology) => {const term=conceptTerminology(concept,terms);return term?[term.ta98,term.ta98&&`TA98:${term.ta98}`,term.tha,term.fma,term.ontology,term.latin,term.latin&&`La:${term.latin}`].filter(Boolean):[];};
 
-export function searchAnatomy(query, model = 'male-detail', limit = 20) {
+export function searchAnatomy(query, model = 'male-ta98', limit = 20) {
   const terms = termsFor(query);
   const term = terms.at(-1);
   if (!term) throw new Error('Enter an anatomical structure or atlas ID.');
@@ -81,7 +84,7 @@ export function searchAnatomy(query, model = 'male-detail', limit = 20) {
     .map(({concept}) => ({id: concept.id, name: concept.name, pieces: concept.elements.length, terminology:conceptTerminology(concept)}));
 }
 
-export function resolveAnatomy(structure, model = 'male-detail') {
+export function resolveAnatomy(structure, model = 'male-ta98') {
   const term = termsFor(structure).at(-1);
   if (!term) throw new Error('Enter an anatomical structure or atlas ID.');
   const atlas = catalogue(model);
@@ -89,7 +92,16 @@ export function resolveAnatomy(structure, model = 'male-detail') {
   if (byId) return [byId];
   const exact = atlas.concepts.filter(concept => normalize(concept.name) === term);
   if (exact.length === 1) return exact;
-  if (exact.length > 1) throw new Error(`Several structures have that name. Use an exact atlas ID: ${exact.slice(0, 8).map(c => c.id).join(', ')}`);
+  if (exact.length > 1) {
+    // one structure drawn by several sources (no two TA98 terms among them): the concept that holds all the others'
+    // pieces, else all of them together
+    const codes = new Set(exact.map(c => c.ta98Kind === 'parent' ? null : c.ta98Term).filter(Boolean));
+    if (codes.size <= 1) {
+      const whole = exact.find(c => {const own = new Set(c.elements); return exact.every(o => o.elements.every(e => own.has(e)));});
+      return whole ? [whole] : exact;
+    }
+    throw new Error(`Several structures have that name. Use an exact atlas ID: ${exact.slice(0, 8).map(c => c.id).join(', ')}`);
+  }
   const bilateral = atlas.concepts.filter(concept => plainName(concept.name) === term);
   if (bilateral.length === 2 && bilateral.some(c => /\(left\)$/i.test(c.name)) && bilateral.some(c => /\(right\)$/i.test(c.name))) return bilateral;
   const byTerminology = atlas.concepts.filter(concept=>terminologyValues(concept).some(value=>normalize(value)===term));
@@ -111,7 +123,7 @@ function resolvePieces(terms, model) {
 function fraction(value, name) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) throw new Error(`${name} must be between 0 and 1.`);
 }
-export function anatomyView({structure, structures = [], model = 'male-detail', view = 'three-quarter', context = 0.18, controls, hierarchy = 'systems', guestUrls = [], systems, depthHidden = [], hidden = [], region = 'all', explode = 0, skinOpacity, labels = true, isolate = false, section, sections, activeSection = 0, camera, focus, rotate},viewerUrl=VIEWER_URL) {
+export function anatomyView({structure, structures = [], model = 'male-ta98', view = 'three-quarter', context = 0.18, controls, hierarchy = 'systems', guestUrls = [], systems, depthHidden = [], hidden = [], region = 'all', explode = 0, skinOpacity, labels = true, isolate = false, section, sections, activeSection = 0, camera, focus, rotate},viewerUrl=VIEWER_URL) {
   if (!VIEWS.includes(view)) throw new Error(`Unknown view: ${view}`);
   fraction(context, 'Context');
   fraction(explode, 'Explode');
@@ -142,7 +154,7 @@ export function anatomyView({structure, structures = [], model = 'male-detail', 
   if (isolate && !selected.length) throw new Error('Isolation requires a selected structure.');
   const parts = new Map(atlas.parts.map(part => [part.id, part]));
   const availableSystems = new Set(atlas.parts.map(part => part.system));
-  const visibleSystems = systems ?? (model==='cell'||model==='embryo'?[...availableSystems]:model==='male-ta98'||model==='local-reference'?[...DEFAULT_LAYERS,'integumentary']:DEFAULT_LAYERS);
+  const visibleSystems = systems ?? (model==='cell'||model==='embryo'||model==='brain-ta98'?[...availableSystems]:model==='male-ta98'||model==='local-reference'?[...DEFAULT_LAYERS,'integumentary']:DEFAULT_LAYERS);
   if (!Array.isArray(visibleSystems) || visibleSystems.some(id => !availableSystems.has(id))) throw new Error('Unknown system for this model.');
   const hiddenPieces = resolvePieces(hidden, model);
   const url = new URL(model.startsWith('local-')?'http://localhost:3016/':viewerUrl);

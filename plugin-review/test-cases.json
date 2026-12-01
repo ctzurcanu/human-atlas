@@ -4,13 +4,13 @@
       "description": "Isolate and frame the stomach",
       "prompt": "Show me the stomach in isolation.",
       "tools_triggered": "show_anatomy",
-      "expected_behavior": "Return the male-detail stomach view with isolate=true and focus enabled. Show a large stomach beside its details, with a label that does not cover the organ."
+      "expected_behavior": "Return the male-ta98 stomach view with isolate=true and focus enabled. Show a large stomach beside its details, with a label that does not cover the organ."
     },
     {
       "description": "Discover the available public models",
       "prompt": "Which anatomy models and views can I use?",
       "tools_triggered": "get_anatomy_options",
-      "expected_behavior": "List male-detail, male-full, male, female, embryo and cell with valid camera view choices. Do not offer local-only models."
+      "expected_behavior": "List male-ta98, female-ta98, brain-ta98, embryo and cell with valid camera view choices. Do not offer the other or local-only models."
     },
     {
       "description": "Explore the female skeleton",
@@ -22,7 +22,7 @@
       "description": "Search for a named organ",
       "prompt": "Find the left kidney in the detailed male atlas.",
       "tools_triggered": "search_anatomy",
-      "expected_behavior": "Return matching left-kidney structures from male-detail, with their atlas identifiers. Do not substitute the right kidney."
+      "expected_behavior": "Return matching left-kidney structures from male-ta98, with their atlas identifiers. Do not substitute the right kidney."
     },
     {
       "description": "View two selected organs together",

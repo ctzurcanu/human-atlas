@@ -1,11 +1,12 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {readCatalogue} from '../mcp/read-catalogue.mjs';
-import {MODELS,terminologyValues} from '../mcp/atlas-core.mjs';
+import {DEFAULT_MODELS,MODELS,terminologyValues} from '../mcp/atlas-core.mjs';
 import {buildMcpUi} from '../mcp/build-ui.mjs';
 const catalogues={};
 const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
-for(const [model,file] of Object.entries(MODELS)){
- if(model.startsWith('local-')||catalogues[file])continue;
+for(const model of DEFAULT_MODELS){
+ const file=MODELS[model];
+ if(catalogues[file])continue;
  const atlas=readCatalogue(model,file);
  catalogues[file]={parts:atlas.parts.map(({id,name,system})=>({id,name,system})),concepts:atlas.concepts.map(({id,name,elements,ta98Term,ta98Kind})=>({id,name,elements,ta98Term,ta98Kind}))};
 }
