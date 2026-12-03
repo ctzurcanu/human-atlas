@@ -31,8 +31,8 @@ jobs:
       - run: npm run test:embryo-pages
       - run: npm run test:model-download
       - run: node --test server/female-ta98-package.test.mjs
-      # The immutable repository URLs serve these two directories on Pages.
-      - run: mv public/models/female-ta98/{geometry,textures} "$RUNNER_TEMP/"
+      # The immutable repository URLs serve these models' geometry and textures on Pages.
+      - run: for m in female-ta98 brain-ta98; do mkdir -p "$RUNNER_TEMP/$m" && mv public/models/$m/{geometry,textures} "$RUNNER_TEMP/$m/"; done
       - run: gzip -n -9 public/models/female-ta98/atlas.json
       - run: npm run build
         env:
