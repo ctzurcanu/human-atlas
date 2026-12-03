@@ -220,3 +220,7 @@
 ## Inserting into an if/elif/else chain moves the else
 - Adding a new `if` between an `elif` and its `else` silently re-attaches the `else` to the new `if`. In build-brain-ta98.py this dropped 92 materials, the viewer merged those parts into one system group with mismatched attributes, mergeGeometries failed and the whole group (cerebellum included) vanished, while the male frame happened to look fine.
 - Append new per-part steps after the whole chain, and check every view frame (female and male host) plus the console for "Could not assemble anatomy geometry" before declaring a rebuild done. The build now asserts that every part's material exists.
+
+## Count what the viewer shows, not what the atlas holds
+- I said "193 areas per hemisphere" from the part count while ~60 per side were hidden (deep areas with no patch on this brain's surface). Before quoting a number of visible structures, count parts not in `defaultHidden`, per side.
+- `clip_solid` returns inward-wound meshes; anything shown with a section cap must wind outward (check signed volume), or the whole cut renders black.

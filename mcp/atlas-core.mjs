@@ -75,8 +75,8 @@ export function searchAnatomy(query, model = 'male-ta98', limit = 20) {
   if (!term) throw new Error('Enter an anatomical structure or atlas ID.');
   const atlas = catalogue(model);
   return atlas.concepts
-    .filter(concept => concept.searchText?concept.searchText.includes(term):normalize(concept.name).includes(term) || normalize(concept.id).includes(term) || terminologyValues(concept).some(value=>normalize(value).includes(term)))
-    .map(concept=>({concept,score:normalize(concept.id)===term||normalize(concept.name)===term?0:plainName(concept.name)===term?1:normalize(concept.name).startsWith(term)?2:3}))
+    .filter(concept => concept.searchText?concept.searchText.includes(term):normalize(concept.name).includes(term) || normalize(concept.id).includes(term) || [...terminologyValues(concept),...(concept.aliases??[])].some(value=>normalize(value).includes(term)))
+    .map(concept=>({concept,score:normalize(concept.id)===term||normalize(concept.name)===term||concept.aliases?.some(a=>normalize(a)===term)?0:plainName(concept.name)===term?1:normalize(concept.name).startsWith(term)?2:3}))
     .sort((a, b) => {
       return a.score-b.score || a.concept.name.length-b.concept.name.length || a.concept.name.localeCompare(b.concept.name) || a.concept.id.localeCompare(b.concept.id);
     })
