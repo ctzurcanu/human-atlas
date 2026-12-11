@@ -33,6 +33,7 @@ jobs:
       - run: node --test server/female-ta98-package.test.mjs
       # The immutable repository URLs serve these models' geometry and textures on Pages.
       - run: for m in female-ta98 brain-ta98; do mkdir -p "$RUNNER_TEMP/$m" && mv public/models/$m/{geometry,textures} "$RUNNER_TEMP/$m/"; done
+      - run: mkdir -p "$RUNNER_TEMP/sliced-vk" && mv public/models/sliced-vk/geometry "$RUNNER_TEMP/sliced-vk/"
       - run: gzip -n -9 public/models/female-ta98/atlas.json
       - run: npm run build
         env:

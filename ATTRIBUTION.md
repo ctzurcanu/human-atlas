@@ -34,6 +34,12 @@ Additional source: [University of Denver Visible Human Female 3D STL models](htt
 
 Adaptation by Human Atlas: HRA source nodes, labels, ontology identifiers, transforms, and material colors are read directly. HRA mesh geometry is simplified with a 0.2% relative error bound and packed for the browser; neither HRA GLB has image textures. The original Denver archive contains 76 lower-limb muscle STLs. We independently align them to HRA femur, tibia, and fibula geometry and include 74; the two rectus femoris STLs duplicate existing HRA meshes. Per-bone fit measurements and transforms are in the model manifest. Female anatomy has 1,030 selectable meshes and 1,234 concepts. The separate Embryo model contains the eight original HRA placenta-group meshes: basal plate, chorionic plate, placental vessels, amnion, umbilical cord, two umbilical arteries, and umbilical vein. The HRA source does not include an embryo or fetal body. Female upper-body muscle and skeleton coverage remains partial, and the separate source sets should not be treated as a single-person scan.
 
+## Male: Visible Korean sliced
+
+Source: Visible Korean male cryosection images, Korea Institute of Science and Technology Information (KISTI), used with KISTI's permission, from the [segmented horizontal slices](https://archive.org/details/VhkHorizontalSegmented). Structure contours are the [horizontal vector slices](https://archive.org/details/VhmHorizontalVkhVer1); structure identities and Terminologia Anatomica names come from [SMP](https://github.com/ctzurcanu/smp). The derived model is distributed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), separate from the application code license.
+
+Adaptation by Human Atlas: contours are stacked at 1 mm spacing into surfaces, with smoothing between slices, and vertices take their colour from the photographs. Gaps in the tracings are filled in places, notably in the diaphragm, heart and sacrum. Some bones were traced in addition to the source contours. The scripts are in the `sliced` directory.
+
 ## Standard male: BodyParts3D
 
 BodyParts3D, © The Database Center for Life Science, [CC BY 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). Source: [BodyParts3D 4.0 download](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html), `isa_BP3D_4.0_obj_99.zip` and its official IS-A and PART-OF tables. See Mitsuhashi et al. (2009), [BodyParts3D: 3D structure database for anatomical concepts](https://doi.org/10.1093/nar/gkn613).

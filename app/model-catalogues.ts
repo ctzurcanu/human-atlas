@@ -7,6 +7,7 @@ const published = [
  {value:'male',label:'Male · standard'},
  {value:'female-ta98',label:'Female · TA98'},
  {value:'brain-ta98',label:'Brain · TA98 detailed'},
+ {value:'sliced-vk',label:'Male · Visible Korean sliced'},
  {value:'embryo',label:'Embryo 3month'},
  {value:'cell',label:'Human eukaryotic cell'},
 ] as const;
@@ -39,6 +40,7 @@ export function modelCataloguePath(model:Model, query:URLSearchParams, dev:boole
   case 'local-reference': return '/local-models/reference.json';
   case 'local-male': return '/local-models/male.json';
   case 'local-female': return '/local-models/female.json';
+  case 'sliced-vk': return '/models/sliced-vk/atlas.json';
   case 'male-full': case 'male-detail': return '/models/atlas-male-complete.json';
   case 'embryo': return embryo || '/models/embryo-3month/atlas.json';
   case 'cell': return '/models/atlas-cell.json';

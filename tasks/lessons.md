@@ -224,3 +224,10 @@
 ## Count what the viewer shows, not what the atlas holds
 - I said "193 areas per hemisphere" from the part count while ~60 per side were hidden (deep areas with no patch on this brain's surface). Before quoting a number of visible structures, count parts not in `defaultHidden`, per side.
 - `clip_solid` returns inward-wound meshes; anything shown with a section cap must wind outward (check signed volume), or the whole cut renders black.
+
+## Check a sliced model by looking at every layer, not only at metrics
+- Coverage and gap numbers missed what the user saw at once: two open skin rings, and horizontal slits in the lungs (0.5% of their volume). Skin and viscera had never been checked.
+- After a meshing change, render every layer in the viewer (skin included, from front, side and back) and a plain-grey contact sheet of the large parts; ripples and slits show in grey, not in photo colour.
+- Tracings disagree between neighbouring slices: anything cut from raw tracings (neighbour boundaries too) needs the same smoothing along the slice axis.
+- A fix inside one branch of the code (here, one resolution) is not a fix: render affected structures from every branch before calling it done.
+- After a change that restores or keeps more geometry, look for new stray shapes (wide, flat pieces), not only for lost ones.
