@@ -95,6 +95,11 @@ export function resolveAnatomy(structure, model = 'male-ta98') {
   const atlas = catalogue(model);
   const byId = atlas.concepts.find(concept => terms.includes(normalize(concept.id)));
   if (byId) return [byId];
+  if(model==='male-ta98'||model==='female-ta98'){
+    const code=/^(?:ta98:)?(a\d{2}\.\d\.\d{2}\.\d{3}[fm]?)$/.exec(term)?.[1].toUpperCase();
+    const selection=code&&atlas.concepts.find(c=>c.id==='TA98BODY:'+code&&c.ta98Term===code&&c.ta98Kind==='exact');
+    if(selection)return [selection];
+  }
   // A detailed ocular model can tag both the whole TA selection and its
   // individual constituent parts with the same code. Use the authored set.
   if(model==='eye-ta98'||model==='retina-ta98'){

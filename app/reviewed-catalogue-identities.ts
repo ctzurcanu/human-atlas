@@ -1,3 +1,4 @@
+import {withBodySelections} from './body-selections';
 import type {Atlas} from './anatomy';
 import metadata from './data/ta98-metadata.json';
 import {withLaryngealSystems} from './laryngeal-relations';
@@ -9,7 +10,6 @@ import {withImportedHandVeinIdentities} from './imported-hand-identities';
 // embedded catalogue tag. Generic name rules cannot overwrite authored tags.
 const scoped=metadata.reviewedCatalogueIdentities as Record<string,{term:string;kind:'exact'|'parent'}>;
 export function withReviewedCatalogueIdentities(atlas:Atlas):Atlas{
- atlas=withImportedHandVeinIdentities(atlas);
  let changed=false;
  const installedCardiacTerms=cardiacTermParts(atlas);
  const installedCardiacConcepts=new Set(cardiacIntegration(atlas)?.termGroups?.filter(g=>g.kind==='exact'&&installedCardiacTerms.has(g.term)).map(g=>g.conceptId));
@@ -23,5 +23,6 @@ export function withReviewedCatalogueIdentities(atlas:Atlas):Atlas{
   changed=true;return {...concept,ta98Term:rule.term,ta98Kind:rule.kind as 'exact'|'parent'};
  });
  const bloodConcepts=bloodReferenceConcepts(atlas,concepts);
- return withLaryngealSystems(changed||bloodConcepts!==concepts?{...atlas,concepts:bloodConcepts}:atlas);
+ const current=changed||bloodConcepts!==concepts?{...atlas,concepts:bloodConcepts}:atlas;
+ return withBodySelections(withLaryngealSystems(withImportedHandVeinIdentities(current)));
 }

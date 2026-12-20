@@ -1,3 +1,4 @@
+import bodyReview from './data/body-ta98-selections.json';
 import type {Atlas,Part} from './anatomy';
 import ta98Parents from './data/ta98-parents.json';
 import {collectionReviewMetadata} from './source-reference';
@@ -44,6 +45,7 @@ export function catalogueTa98TermParts(atlas:Atlas):Map<string,Part[]>{
  if(!Array.isArray(atlas.ta98TermBindings))return result;
  const parts=new Map(atlas.parts.map(p=>[p.id,p])),concepts=new Map(atlas.concepts.map(c=>[c.id,c]));
  const hidden=new Set(atlas.defaultHidden??[]);
+ const packagedMale=atlas.sex==='male'&&atlas.delivery?.sourceAtlasSha256===bodyReview.male.source;
  // An Eye component can retain its independent, explicitly recorded vascular
  // provenance. Source-collection validation must follow that source parent.
  type OcularParents={eyeOcularCirculationMembership?:{groups:{eyeConceptId:string;sourceParents:{conceptId:string;sourceParentConceptId:string}[]}[]};
@@ -63,7 +65,26 @@ export function catalogueTa98TermParts(atlas:Atlas):Map<string,Part[]>{
   if(!binding||typeof binding.term!=='string'||!/^A\d{2}\.\d\.\d{2}\.\d{3}[FM]?$/.test(binding.term)||typeof binding.conceptId!=='string'||!Array.isArray(binding.partIds)||!binding.partIds.length||binding.partIds.some(id=>typeof id!=='string')||new Set(binding.partIds).size!==binding.partIds.length)continue;
   const c=concepts.get(binding.conceptId);
   const kind=binding.kind??'exact';
-  if(!['exact','parent'].includes(kind)||c?.ta98Kind!==kind||c.ta98Term!==binding.term||c.elements.length!==binding.partIds.length||!c.elements.every(id=>binding.partIds.includes(id)))continue;
+  if(!['exact','parent'].includes(kind)||c?.ta98Kind!==kind||c.ta98Term!==binding.term)continue;
+  // A partitioned vessel retains the old source binding. Resolve only its
+  // trunk after checking the entire recorded replacement, including branches.
+  if(packagedMale&&kind==='exact'&&binding.representation==='source-identity'&&binding.partIds.length===1&&
+     ['A12.2.15.036','A12.2.15.044M'].includes(binding.term)&&c.coverageLimitation?.trim()){
+   const old=parts.get(binding.partIds[0]);
+   if(old?.suppressed&&old.id===c.id&&old.replacementParts?.length===c.elements.length&&new Set(c.elements).size===c.elements.length&&
+      c.elements.length>1&&c.elements.every(id=>{
+       const p=parts.get(id);
+       return old.replacementParts!.includes(id)&&p&&!hidden.has(id)&&!p.suppressed&&!p.defaultHidden&&!p.referenceOnly;
+      })){
+    const trunk=parts.get(old.id+':trunk');
+    if(trunk&&c.elements.includes(trunk.id)&&trunk.conceptId===c.id&&trunk.ta98Term===binding.term&&
+       trunk.system==='arterial'&&trunk.indexCount>0&&!trunk.defaultHidden&&!trunk.referenceOnly){
+     result.set(binding.term,[...(result.get(binding.term)??[]),trunk]);
+    }
+   }
+   continue;
+  }
+  if(c.elements.length!==binding.partIds.length||!c.elements.every(id=>binding.partIds.includes(id)))continue;
   if(kind==='parent'&&!c.coverageLimitation?.trim())continue;
   const sourceReference=binding.representation==='source-surface-reference';
   const sourceIdentity=binding.representation==='source-identity';
@@ -106,7 +127,11 @@ export function catalogueTa98TermParts(atlas:Atlas):Map<string,Part[]>{
    if(members.some(p=>{
     if(!p||p.suppressed||p.defaultHidden||hidden.has(p.id)||!['arterial','venous'].includes(p.system)||p.conceptId===c.id)return true;
     const member=declared.get(p.id),leaf=concepts.get(p.conceptId);
-    if(!member||p.sourceId!==member.sourceId||p.conceptId!==member.conceptId||p.ta98Term!==member.ta98Term||!leaf||leaf.ta98Term!==p.ta98Term||!leaf.elements.includes(p.id)||!p.sourceGroups?.includes(manifest.sourceAnchorConceptId))return true;
+    // A parent filing on a member is not a competing leaf identity. The
+    // exact identity belongs to the reviewed collection and its manifest.
+    const parentOnly=packagedMale&&Object.hasOwn(bodyReview.male.vascular,binding.term)&&p.ta98Term===undefined&&leaf?.ta98Kind==='parent'&&
+     leaf.ta98Term?.slice(0,6)===binding.term.slice(0,6);
+    if(!member||p.sourceId!==member.sourceId||p.conceptId!==member.conceptId||p.ta98Term!==member.ta98Term||!leaf||(!parentOnly&&leaf.ta98Term!==p.ta98Term)||!leaf.elements.includes(p.id)||!p.sourceGroups?.includes(manifest.sourceAnchorConceptId))return true;
     return !Number.isInteger(p.vertexCount)||p.vertexCount<=0||!Number.isInteger(p.indexCount)||p.indexCount<=0||p.indexCount%3!==0||!Number.isInteger(p.chunk)||!atlas.chunks[p.chunk]||[p.positions,p.normals,p.indices].some(offset=>!Number.isInteger(offset)||offset<0);
    }))continue;
    result.set(binding.term,[...new Map([...(result.get(binding.term)??[]),...members as Part[]].map(p=>[p.id,p])).values()]);

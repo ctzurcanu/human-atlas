@@ -237,7 +237,8 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   const eyeTerm=hierarchy.id==='ta98'&&selectors.id?.startsWith('A15.2.')&&atlas.hierarchyAliases?.['A15.2.00.001']?.[0]==='TA:A15.2.00.001';
   const eyeDescription=eyeTerm&&directParts.length===1?directParts[0].description:undefined;
   const fromBody=directParts.length&&directParts===bodyTerms?.get(selectors.id??'');
-  const currentDescription=fromBody?[(node.description??'').split('\n')[0],
+  const reviewedBody=hierarchy.id==='ta98'?concepts.get('TA98BODY:'+selectors.id):undefined;
+  const currentDescription=reviewedBody&&directParts.length?[(node.description??'').split('\n')[0],reviewedBody.coverageLimitation].filter(Boolean).join('\n'):fromBody?[(node.description??'').split('\n')[0],
    `Mapped by TA98 catalogue identity to ${directParts.length} selectable ${directParts.length===1?'part':'parts'}.`,
    ...new Set(directParts.map(p=>p.coverageLimitation).filter(Boolean))].filter(Boolean).join('\n')
    :eyeTerm?[(node.description??'').split('\n')[0],

@@ -1,3 +1,4 @@
+import {bodySelection} from './body-selections';
 import type {Atlas,Concept} from './anatomy';
 import {detailedEyeConcept,eyeSelectionForTerm,restoredEyeAssemblyChoice} from './eye-membership';
 
@@ -9,7 +10,7 @@ export function requestedSelectionChoice(atlas:Atlas,terms:string[],selected:str
  if(requested.length!==1||!selected.length)return null;
  const term=requested[0];
  if(eyeSelectionForTerm(atlas,term)){const eye=restoredEyeAssemblyChoice(atlas,selected);if(eye)return eye;}
- const id=detailedEyeConcept(atlas,term)?.id??term;
+ const id=detailedEyeConcept(atlas,term)?.id??bodySelection(atlas,term)?.id??term;
  const exact=atlas.concepts.filter(concept=>concept.id===id);
  const retired=atlas.parts.find(part=>part.id===term&&part.suppressed&&part.replacementParts?.length);
  const replacementConcept=retired?atlas.concepts.filter(concept=>concept.id===retired.conceptId):[];

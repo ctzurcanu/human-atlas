@@ -1,3 +1,4 @@
+import bodyReview from './data/body-ta98-selections.json';
 import {isSurfaceOnly,surfaceWholes} from './surface-companion';
 import {liverCompletionLabelReference} from './liver-completion-controls';
 import type {Atlas,Part,Concept} from './anatomy';
@@ -41,6 +42,19 @@ export function selectedAnatomyLabels(atlas:Atlas,selected:string[],choice:Hiera
   const resolved=anatomicalComponentIds(group,group.elements.flatMap(id=>{const p=parts.get(id);return p?anatomicalRelations(p,atlas.parts):[];}),parts,atlas.concepts);cache.set(key,resolved);return resolved;
  };
  const result:AnatomyLabelItem[]=[],used=new Set<string>();
+ // Show each numbered rib once when all 12 pairs are selected. Individual
+ // patches otherwise produce indistinguishable "Body" or "Head" callouts.
+ if(!expanded&&atlas.sex&&atlas.delivery?.sourceAtlasSha256===bodyReview[atlas.sex].source){
+  const ribs=bodyReview[atlas.sex].selections['A02.3.01.001'];
+  if(ids.size===ribs.count){
+   const wanted=new Set(ribs.concepts);
+   const groups=atlas.concepts.filter(c=>wanted.has(c.id));
+   const members=new Set(groups.flatMap(c=>c.elements));
+   if(groups.length===24&&members.size===ids.size&&[...members].every(id=>ids.has(id))){
+    return groups.map(c=>({id:c.id,name:c.name,members:[...c.elements],components:[],choice:c}));
+   }
+  }
+ }
  // A reviewed singular course names the existing carrier without inventing component anatomy.
  const course=choice?atlas.ta98TermBindings?.find(b=>b.representation==='source-course-identity'&&(choice.id===b.conceptId||choice.id===`hierarchy:guest:ta98:${b.term}`)):undefined;
  const courseParts=course?catalogueTa98TermParts({...atlas,ta98TermBindings:[course]}).get(course.term):undefined;

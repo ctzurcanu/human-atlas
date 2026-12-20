@@ -15,7 +15,7 @@ Human Atlas is an interactive 3D anatomy explorer built with React and Three.js.
 
 [Left Eye and Retinal Tissue](TA98-EYE-MODEL.md) use the complete `local-eye-ta98` and `local-retina-ta98` datasets. The corresponding standalone packages retain the source notices and use self-contained geometry and texture URLs.
 
-The TA98 hierarchy has 2,397 entries with direct selections on the male model and 2,521 on the female model. The denominator is 7,474 catalogue entries across both sexes. These counts include existing grouped and schematic selections. They measure navigation coverage and do not establish anatomical completeness. See `server/pages-models.test.mjs` for the checks.
+The TA98 hierarchy has 2,447 entries with direct selections on the male model and 2,594 on the female model. The denominator is 7,474 catalogue entries across both sexes. These counts include existing grouped and schematic selections. They measure navigation coverage and do not establish anatomical completeness. The [whole-body selections](app/data/body-ta98-selections.json) specify the source members and coverage limits. Male dentine is represented only in the lower first molars. The male pharynx remains a partial surface with separate regional selections. See `server/pages-models.test.mjs` for the checks.
 
 **[Explore the live demo](https://ctzurcanu.github.io/human-atlas/)**
 

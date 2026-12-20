@@ -5,10 +5,10 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 import {ocularPackage} from './package-ocular.mjs';
-import {DEFAULT_MODELS,MODELS} from '../mcp/atlas-core.mjs';
+import {DEFAULT_MODELS,MODELS,resolveAnatomy} from '../mcp/atlas-data.mjs';
 
 const modules=['model-catalogues','guest-hierarchy','system-geometry','reviewed-catalogue-identities',
- 'preferred-source-representations','triangle-indices','viewer-state','body-ta98'];
+ 'preferred-source-representations','triangle-indices','viewer-state','body-ta98','anatomy-label-plan'];
 const bundle=await build({stdin:{contents:modules.map(id=>"export * from './app/"+id+".ts';").join(''),
  resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
 const api=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
@@ -66,13 +66,42 @@ for(const [model,parts,triangles,terms,textureCount] of [
  }
 });
 
-for(const [sex,minimum,collapsed] of [['male',2397,13303],['female',2521,3507]])test(sex+' TA98 coverage, sides and drawable faces',()=>{
+for(const [sex,minimum,collapsed] of [['male',2447,13303],['female',2594,3507]])test(sex+' TA98 coverage, sides and drawable faces',()=>{
  const raw=read('models/'+sex+'-ta98/atlas.json');
  const atlas=api.withHiddenReviewAlternatives(api.withPreferredSourceRepresentations(
   api.withReviewedCatalogueIdentities(api.withSystemGeometry(raw))));
  const nodes=entries(atlas);
  const direct=[...nodes.values()].filter(n=>/^A\d\d\./.test(n.id)&&n.directParts.length);
  assert.ok(direct.length>=minimum);
+ const reviewed=atlas.concepts.filter(c=>c.id.startsWith('TA98BODY:'));
+ assert.equal(reviewed.length,sex==='male'?51:73);
+ for(const c of reviewed){
+  const code=c.ta98Term,expected=new Set(c.elements);
+  assert.ok(expected.size>0);
+  assert.equal(expected.size,c.elements.length);
+  assert.deepEqual(new Set(nodes.get(code).directParts.map(p=>p.id)),expected,code);
+  assert.deepEqual(api.resolveSelection(atlas,[code]),c.elements,code);
+  assert.deepEqual(api.resolveSelection(atlas,['TA98:'+code]),c.elements,code);
+  assert.deepEqual(resolveAnatomy('TA98:'+code,sex+'-ta98').flatMap(q=>q.elements),c.elements,code);
+ }
+ for(const [code,count] of [['A05.1.03.002',sex==='male'?28:16],['A05.1.03.003',sex==='male'?30:16],
+  ['A04.3.02.501',6],['A03.6.10.008',6],['A05.1.02.002',6]]){
+  assert.equal(nodes.get(code).directParts.length,count,code);
+ }
+ assert.equal(nodes.get('A12.3.11.014').directParts.length,2);
+ assert.ok(nodes.get('A12.3.11.014').directParts.every(p=>p.id.includes('_foot_ID')));
+ assert.ok(nodes.get('A04.7.02.001').directParts.every(p=>p.bounds[1][1]<1.3));
+ assert.ok(nodes.get('A04.6.02.001').directParts.every(p=>p.bounds[0][1]>.6));
+ const relabel=sex==='male'?'right_internal_thoracic_veins1_ID':'left_psoas_fascia2_ID';
+ const fixed=atlas.parts.find(p=>p.id.endsWith(relabel));
+ assert.equal(fixed.name,sex==='male'?'Left internal thoracic veins':'Psoas fascia (right)');
+ assert.equal(atlas.concepts.find(c=>c.id===fixed.conceptId).name,fixed.name);
+ assert.ok(fixed.bounds.every(v=>v[0]*(sex==='male'?1:-1)>0));
+ const ribs=reviewed.find(c=>c.ta98Term==='A02.3.01.001');
+ const labels=api.selectedAnatomyLabels(atlas,ribs.elements,ribs,false);
+ assert.equal(new Set(labels.map(item=>item.name)).size,24);
+ assert.ok(labels.every(item=>/rib/i.test(item.name)));
+ assert.deepEqual(new Set(labels.flatMap(item=>item.members)),new Set(ribs.elements));
  const target=nodes.get(sex==='male'?'A15.2.06.003':'A15.2.02.012');
  assert.equal(target.directParts.length,2);
  const active=new Set(atlas.parts.filter(p=>!p.suppressed).map(p=>p.id));
@@ -90,8 +119,20 @@ for(const [sex,minimum,collapsed] of [['male',2397,13303],['female',2521,3507]])
    const indices=new Uint32Array(bytes.buffer,bytes.byteOffset+layout.indices,part.indexCount);
    if(part.geometrySourceId){
     corrected++;
-    const side=part.name.includes('(left)')?1:-1;
-    for(const vertex of indices)assert.ok((xyz[vertex*3]+(part.geometryOrigin?.[0]??0))*side>0,part.id);
+    const side=/^Left |\(left\)/.test(part.name)?1:-1;
+    const original=raw.parts.find(p=>p.id===part.geometrySourceId);
+    for(const field of ['positions','indices','normals','normalSigns','uvs','chunk','vertexCount','indexCount']){
+     assert.equal(layout[field],original[field],part.id+' '+field);
+    }
+    assert.deepEqual(part.geometryOrigin,original.geometryOrigin);
+    let correct=0;
+    const vertices=new Set(indices);
+    for(const vertex of vertices){
+     if((xyz[vertex*3]+(part.geometryOrigin?.[0]??0))*side>0)correct++;
+    }
+    // These three vessels cross the midline slightly at their ends.
+    const crosses=/inferior_labial_artery|superficial_(anterior|inguinal)_lymphatic/.test(part.id);
+    assert.ok(correct/vertices.size>=(crosses ? .97 : 1),part.id);
    }
    if(part.tissueDrawGroups||part.pairedTissue)continue;
    const faces=api.drawableTriangles(xyz,indices);
@@ -100,6 +141,6 @@ for(const [sex,minimum,collapsed] of [['male',2397,13303],['female',2521,3507]])
    if(indices!==faces)assert.equal(api.drawableTriangles(xyz,faces),faces);
   }
  }
- assert.equal(corrected,4);
+ assert.equal(corrected,sex==='male'?6:10);
  assert.equal(removed,collapsed);
 });

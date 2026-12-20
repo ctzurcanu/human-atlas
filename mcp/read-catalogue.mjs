@@ -16,7 +16,7 @@ export function catalogueRevision(model,filename){
 }
 export function readCatalogue(model,filename){
  const atlas=JSON.parse(readFileSync(catalogueUrl(model,filename),'utf8'));
- return model==='male-ta98'?selectableCatalogue(atlas):atlas;
+ return model==='male-ta98'||model==='female-ta98'?selectableCatalogue(atlas):atlas;
 }
 
 export function publicModelCounts(){
