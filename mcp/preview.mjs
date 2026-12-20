@@ -2,16 +2,16 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {APP_FILE} from './build-ui.mjs';
-import {anatomyView} from './atlas-data.mjs';
+import {anatomyView,DEFAULT_MODELS} from './atlas-data.mjs';
 
 const host = `<!doctype html><html><head><meta charset="utf-8"><title>Atlas MCP sandbox check</title>
 <style>body{font:15px system-ui;background:#eee;margin:12px}iframe{width:100%;height:610px;border:0}pre{white-space:pre-wrap}</style></head><body>
-<label>Model <select id="model"><option>cell</option><option>male-detail</option><option value="male-ta98">Male TA98</option><option value="female-ta98">Female · TA98</option><option>embryo</option></select></label>
+<label>Model <select id="model">${DEFAULT_MODELS.map(id=>'<option>'+id+'</option>').join('')}</select></label>
 <button id="show">Show model</button><button id="theme">Change host theme</button>
 <iframe id="app" title="MCP Apps sandbox" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe><pre id="checks"></pre>
 <script>
 const frame=document.getElementById('app'),checks=document.getElementById('checks');let theme='light',shown=false;
-document.getElementById('model').value=new URLSearchParams(location.search).get('model')??'cell';
+document.getElementById('model').value=new URLSearchParams(location.search).get('model')??'male-ta98';
 frame.src='/app'+location.search;
 const send=data=>frame.contentWindow.postMessage({jsonrpc:'2.0',...data},'*');
 async function show(){const params=new URLSearchParams(location.search);params.set('model',document.getElementById('model').value);const result=await(await fetch('/result?'+params)).json();send({method:'ui/notifications/tool-result',params:result});shown=true;}
@@ -28,7 +28,7 @@ createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://localhost:3018');
   if(url.pathname==='/app') {res.setHeader('Content-Security-Policy',csp);res.setHeader('Content-Type','text/html');res.end((await readFile(APP_FILE,'utf8')).replace('<body>','<body>'+instrumentation));}
-  else if(url.pathname==='/result') {const axis=url.searchParams.get('cut');res.setHeader('Content-Type','application/json');res.end(JSON.stringify({structuredContent:anatomyView({model:url.searchParams.get('model')??'cell',labels:false,...(['axial','sagittal','coronal'].includes(axis)?{section:{axis,position:.5,flip:false},view:'side',skinOpacity:.25}:{}),controls:['model','search','sections','systems','details','open']})}));}
+  else if(url.pathname==='/result') {const axis=url.searchParams.get('cut');res.setHeader('Content-Type','application/json');res.end(JSON.stringify({structuredContent:anatomyView({model:url.searchParams.get('model')??'male-ta98',labels:false,...(['axial','sagittal','coronal'].includes(axis)?{section:{axis,position:.5,flip:false},view:'side',skinOpacity:.25}:{}),controls:['model','search','sections','systems','details','open']})}));}
   else if(url.pathname==='/') {res.setHeader('Content-Type','text/html');res.end(host);}
   else {res.statusCode=404;res.end();}
  } catch(error){res.statusCode=500;res.end(String(error));}

@@ -1,7 +1,7 @@
 import {dermatomeTerritories} from './dermatome-colors';
 import {isSurfaceSystem,type Atlas,type Part,type SceneState,type SystemId,type View} from './anatomy';
 import {compatiblePartAtlas,packPartIds,partFingerprint,unpackPartIds} from './view-part-codes';
-import {eyeSelectionForTerm,restoreEyeAssemblySelection} from './eye-membership';
+import {detailedEyeConcept,eyeSelectionForTerm,restoreEyeAssemblySelection} from './eye-membership';
 import {DEPTH_LAYERS,depthLayerFor,isSkinPart} from './depth-layers';
 import {completedDepthLayers,depthLayerOpacity,partLayerOpacity} from './depth-control';
 import type {SectionState} from './section-plane';
@@ -102,7 +102,7 @@ function replacementIds(atlas:Atlas,ids:string[]){
 }
 export function resolveSelection(atlas:Atlas,terms:string[]){
  return replacementIds(atlas,terms.flatMap(term=>{
-  const eye=eyeSelectionForTerm(atlas,term);if(eye)return eye;
+  const eye=detailedEyeConcept(atlas,term)?.elements??eyeSelectionForTerm(atlas,term);if(eye)return eye;
   const sourceName=term.startsWith('DETAIL:')?term.slice(7):term;
   const concept=atlas.concepts.find(c=>c.id===term||c.id==='DETAIL:'+term||c.id==='ZA:'+sourceName||c.name.toLowerCase()===sourceName.toLowerCase());
   if(concept?.elements.length)return concept.elements;

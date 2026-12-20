@@ -43,6 +43,7 @@ import {fetchAsset,loadModelBundle,rememberModelBundle} from './asset-cache';
 import {inRegion,partVisible,sectionPartVisible} from './viewer-state';
 import {useEffect,useMemo,useRef} from 'react';
 import * as T from 'three';
+import {drawableTriangles} from './triangle-indices';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
@@ -617,7 +618,10 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     if(layout.gastricLumen!==undefined)g.setAttribute('gastricLumen',new T.BufferAttribute(new Uint8Array(buffer,offset+layout.gastricLumen,p.vertexCount),1,true));
     if(layout.uvs!==undefined)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(buffer,offset+layout.uvs,p.vertexCount*2),2));
     if(layout.colors!==undefined)g.setAttribute('color',new T.BufferAttribute(new Uint8Array(buffer,offset+layout.colors,p.vertexCount*3),3,true));
-    g.setIndex(new T.BufferAttribute(new Uint32Array(buffer,offset+layout.indices,p.indexCount),1));
+    const indices=new Uint32Array(buffer,offset+layout.indices,p.indexCount);
+    // Partitioned walls reference ranges of the original index buffer.
+    const independent=atlas.delivery?.mode==='on-demand'&&!p.pairedTissue&&!p.tissueDrawGroups;
+    g.setIndex(new T.BufferAttribute(independent?drawableTriangles(positions,indices):indices,1));
     if(p.sourceOffset)g.translate(p.sourceOffset[0],p.sourceOffset[1],p.sourceOffset[2]);
     if(innerFaceFor(p)){
      const position=g.getAttribute('position'),normal=g.getAttribute('normal'),innerSide=new Uint8Array(p.vertexCount);

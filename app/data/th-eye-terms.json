@@ -1,0 +1,1266 @@
+{
+ "EYE:anterior-chamber": {
+  "latin": "Camera anterior",
+  "th": "H3.11.08.5.00003"
+ },
+ "EYE:ciliary-muscle": {
+  "latin": "M. ciliaris",
+  "th": "H3.11.08.2.02008"
+ },
+ "EYE:ciliary-nonpigmented-epithelium": {
+  "latin": "Epithelium non pigmentosum",
+  "th": "H3.11.08.2.02015"
+ },
+ "EYE:ciliary-pigmented-epithelium": {
+  "latin": "Epithelium pigmentosum",
+  "th": "H3.11.08.2.02014"
+ },
+ "EYE:ciliary-stroma": {
+  "latin": "Stroma ciliare",
+  "th": "H3.11.08.2.02007"
+ },
+ "EYE:conjunctival-epithelium": {
+  "latin": "Epithelium stratificatum squamosum non cornificatum",
+  "th": "H3.11.08.6.02003"
+ },
+ "EYE:cornea-rim": {
+  "latin": "Cornea",
+  "th": "H3.11.08.1.02001"
+ },
+ "EYE:cornea-substantia-propria": {
+  "latin": "Substantia propria",
+  "th": "H3.11.08.1.02004"
+ },
+ "EYE:corneal-arcus": {
+  "latin": "Arcus lipoides",
+  "th": "H3.11.08.1.02009"
+ },
+ "EYE:corneal-keratocytes": {
+  "latin": "Keratocytus",
+  "th": "H3.11.08.1.02005"
+ },
+ "EYE:dilator-pupillae": {
+  "latin": "M. dilatator pupillae",
+  "th": "H3.11.08.2.03014"
+ },
+ "EYE:eyelid-dermis": {
+  "latin": "Dermis",
+  "th": "H3.11.08.6.01002"
+ },
+ "EYE:goblet-cells": {
+  "latin": "Exocrinocytus caliciformis",
+  "th": "H3.11.08.6.02004"
+ },
+ "EYE:iridial-retina": {
+  "latin": "Pars iridica retinae",
+  "th": "H3.11.08.3.01003"
+ },
+ "EYE:iridocorneal-angle": {
+  "latin": "Angulus iridocornealis",
+  "th": "H3.11.08.1.02010"
+ },
+ "EYE:iris-circular-folds": {
+  "latin": "Plica circularis",
+  "th": "H3.11.08.2.03002"
+ },
+ "EYE:iris-clump-cells": {
+  "latin": "Cellula congregata",
+  "th": "H3.11.08.2.03010"
+ },
+ "EYE:iris-crypts": {
+  "latin": "Crypta iridis",
+  "th": "H3.11.08.2.03004"
+ },
+ "EYE:iris-cuboidal-epithelium": {
+  "latin": "Epithelium simplex cuboideum pigmentosum",
+  "th": "H3.11.08.3.01005"
+ },
+ "EYE:iris-epithelial-pigment-cell": {
+  "latin": "Pigmentocytus",
+  "th": "H3.11.08.3.01007"
+ },
+ "EYE:iris-melanocytes": {
+  "latin": "Melanocytus",
+  "th": "H3.11.08.2.03009"
+ },
+ "EYE:iris-myoepithelial-cells": {
+  "latin": "Myoepitheliocytus iridicus",
+  "th": "H3.11.08.2.03015"
+ },
+ "EYE:iris-nonvascular-layer": {
+  "latin": "Stratum anterius non vasculosum",
+  "th": "H3.11.08.2.03007"
+ },
+ "EYE:iris-pigment-cells": {
+  "latin": "Pigmentocytus",
+  "th": "H3.11.08.2.03013"
+ },
+ "EYE:iris-posterior-border": {
+  "latin": "Limbus posterior",
+  "th": "H3.11.08.3.01004"
+ },
+ "EYE:iris-radial-folds": {
+  "latin": "Plica radians",
+  "th": "H3.11.08.2.03003"
+ },
+ "EYE:iris-rim": {
+  "latin": "Iris",
+  "th": "H3.11.08.2.03001"
+ },
+ "EYE:iris-stroma": {
+  "latin": "Stroma iridis",
+  "th": "H3.11.08.2.03006"
+ },
+ "EYE:iris-superficial-basement-membrane": {
+  "latin": "Membrana basalis superficialis",
+  "th": "H3.11.08.3.01006"
+ },
+ "EYE:iris-vascular-layer": {
+  "latin": "Stratum posterius vasculosum",
+  "th": "H3.11.08.2.03008"
+ },
+ "EYE:lacrimal-acini": {
+  "latin": "Acinus lacrimalis",
+  "th": "H3.11.08.6.03002"
+ },
+ "EYE:lacrimal-interlobular-ducts": {
+  "latin": "Ductus interlobularis",
+  "th": "H3.11.08.6.03006"
+ },
+ "EYE:lacrimal-intralobular-ducts": {
+  "latin": "Ductus intralobularis",
+  "th": "H3.11.08.6.03005"
+ },
+ "EYE:lacrimal-myoepithelial-cells": {
+  "latin": "Myoepitheliocytus",
+  "th": "H3.11.08.6.03004"
+ },
+ "EYE:lacrimal-secretory-cells": {
+  "latin": "Lacrimocytus",
+  "th": "H3.11.08.6.03003"
+ },
+ "EYE:lacrimal-tear-film": {
+  "latin": "Pellicula lacrimalis",
+  "th": "H3.11.08.6.02002"
+ },
+ "EYE:lens-central-fibres": {
+  "latin": "Fibra centralis",
+  "th": "H3.11.08.4.00008"
+ },
+ "EYE:lens-principal-fibres": {
+  "latin": "Fibra principalis",
+  "th": "H3.11.08.4.00010"
+ },
+ "EYE:lens-transitory-fibres": {
+  "latin": "Fibra transitoria",
+  "th": "H3.11.08.4.00009"
+ },
+ "EYE:macula": {
+  "latin": "Macula lutea",
+  "th": "H3.11.08.3.01023"
+ },
+ "EYE:pectinate-ligament": {
+  "latin": "Ligamentum pectinatum anguli iridocornealis",
+  "th": "H3.11.08.1.02011"
+ },
+ "EYE:photoreceptor-golgi-complex-of-cone-cell": {
+  "latin": "Complexus golgiensis",
+  "th": "H1.00.01.3.01046"
+ },
+ "EYE:photoreceptor-golgi-complex-of-rod-cell": {
+  "latin": "Complexus golgiensis",
+  "th": "H1.00.01.3.01046"
+ },
+ "EYE:photoreceptor-membranous-discs-of-cone-cells": {
+  "latin": "Discus membranaceus",
+  "th": "H3.11.08.3.01049"
+ },
+ "EYE:photoreceptor-membranous-discs-of-rod-cells": {
+  "latin": "Discus membranaceus",
+  "th": "H3.11.08.3.01033"
+ },
+ "EYE:photoreceptor-mitochondria-of-cone-cell": {
+  "latin": "Mitochondrion",
+  "th": "H1.00.01.3.01008"
+ },
+ "EYE:photoreceptor-mitochondria-of-rod-cell": {
+  "latin": "Mitochondrion",
+  "th": "H1.00.01.3.01008"
+ },
+ "EYE:photoreceptor-neuron-autophagosomes-ganglion": {
+  "latin": "Autophagosoma",
+  "th": "H1.00.01.3.01110"
+ },
+ "EYE:photoreceptor-neuron-autophagosomes-inner": {
+  "latin": "Autophagosoma",
+  "th": "H1.00.01.3.01110"
+ },
+ "EYE:photoreceptor-neuron-caveolae-ganglion": {
+  "latin": "Caveola",
+  "th": "H1.00.01.3.01099"
+ },
+ "EYE:photoreceptor-neuron-caveolae-inner": {
+  "latin": "Caveola",
+  "th": "H1.00.01.3.01099"
+ },
+ "EYE:photoreceptor-neuron-centrioles-ganglion": {
+  "latin": "Centriolum",
+  "th": "H1.00.01.3.01003"
+ },
+ "EYE:photoreceptor-neuron-centrioles-inner": {
+  "latin": "Centriolum",
+  "th": "H1.00.01.3.01003"
+ },
+ "EYE:photoreceptor-neuron-clathrin-vesicles-ganglion": {
+  "latin": "Vesicula a clathrino tecta",
+  "th": "H1.00.01.3.01097"
+ },
+ "EYE:photoreceptor-neuron-clathrin-vesicles-inner": {
+  "latin": "Vesicula a clathrino tecta",
+  "th": "H1.00.01.3.01097"
+ },
+ "EYE:photoreceptor-neuron-coiled-bodies-ganglion": {
+  "latin": "Corpusculum convolutum",
+  "th": "H1.00.01.2.02015"
+ },
+ "EYE:photoreceptor-neuron-coiled-bodies-inner": {
+  "latin": "Corpusculum convolutum",
+  "th": "H1.00.01.2.02015"
+ },
+ "EYE:photoreceptor-neuron-endolysosomes-ganglion": {
+  "latin": "Endolysosoma",
+  "th": "H1.00.01.3.01104"
+ },
+ "EYE:photoreceptor-neuron-endolysosomes-inner": {
+  "latin": "Endolysosoma",
+  "th": "H1.00.01.3.01104"
+ },
+ "EYE:photoreceptor-neuron-endosomes-ganglion": {
+  "latin": "Endosoma",
+  "th": "H1.00.01.3.01102"
+ },
+ "EYE:photoreceptor-neuron-endosomes-inner": {
+  "latin": "Endosoma",
+  "th": "H1.00.01.3.01102"
+ },
+ "EYE:photoreceptor-neuron-glycogen-ganglion": {
+  "latin": "Granulum glycogeni",
+  "th": "H1.00.01.3.01121"
+ },
+ "EYE:photoreceptor-neuron-glycogen-inner": {
+  "latin": "Granulum glycogeni",
+  "th": "H1.00.01.3.01121"
+ },
+ "EYE:photoreceptor-neuron-golgi-ganglion": {
+  "latin": "Complexus golgiensis",
+  "th": "H1.00.01.3.01046"
+ },
+ "EYE:photoreceptor-neuron-golgi-inner": {
+  "latin": "Complexus golgiensis",
+  "th": "H1.00.01.3.01046"
+ },
+ "EYE:photoreceptor-neuron-heterochromatin-ganglion": {
+  "latin": "Heterochromatinum",
+  "th": "H1.00.01.2.02005"
+ },
+ "EYE:photoreceptor-neuron-heterochromatin-inner": {
+  "latin": "Heterochromatinum",
+  "th": "H1.00.01.2.02005"
+ },
+ "EYE:photoreceptor-neuron-intermediate-filaments-ganglion": {
+  "latin": "Filamentum intermedium",
+  "th": "H1.00.01.3.02019"
+ },
+ "EYE:photoreceptor-neuron-intermediate-filaments-inner": {
+  "latin": "Filamentum intermedium",
+  "th": "H1.00.01.3.02019"
+ },
+ "EYE:photoreceptor-neuron-internal-vesicles-ganglion": {
+  "latin": "Vesicula interna",
+  "th": "H1.00.01.3.01106"
+ },
+ "EYE:photoreceptor-neuron-internal-vesicles-inner": {
+  "latin": "Vesicula interna",
+  "th": "H1.00.01.3.01106"
+ },
+ "EYE:photoreceptor-neuron-lipid-droplets-ganglion": {
+  "latin": "Guttula adipis",
+  "th": "H1.00.01.3.01126"
+ },
+ "EYE:photoreceptor-neuron-lipid-droplets-inner": {
+  "latin": "Guttula adipis",
+  "th": "H1.00.01.3.01126"
+ },
+ "EYE:photoreceptor-neuron-lysosomes-matrix-ganglion": {
+  "latin": "Matrix lysosomatica",
+  "th": "H1.00.01.3.01065"
+ },
+ "EYE:photoreceptor-neuron-lysosomes-matrix-inner": {
+  "latin": "Matrix lysosomatica",
+  "th": "H1.00.01.3.01065"
+ },
+ "EYE:photoreceptor-neuron-lysosomes-membrane-ganglion": {
+  "latin": "Membrana lysosomatica",
+  "th": "H1.00.01.3.01064"
+ },
+ "EYE:photoreceptor-neuron-lysosomes-membrane-inner": {
+  "latin": "Membrana lysosomatica",
+  "th": "H1.00.01.3.01064"
+ },
+ "EYE:photoreceptor-neuron-messenger-rna-ganglion": {
+  "latin": "Filamentum acidi ribonucleici nuntii",
+  "th": "H1.00.01.3.01024"
+ },
+ "EYE:photoreceptor-neuron-messenger-rna-inner": {
+  "latin": "Filamentum acidi ribonucleici nuntii",
+  "th": "H1.00.01.3.01024"
+ },
+ "EYE:photoreceptor-neuron-microfilaments-ganglion": {
+  "latin": "Microfilamentum",
+  "th": "H1.00.01.3.02013"
+ },
+ "EYE:photoreceptor-neuron-microfilaments-inner": {
+  "latin": "Microfilamentum",
+  "th": "H1.00.01.3.02013"
+ },
+ "EYE:photoreceptor-neuron-microtubules-ganglion": {
+  "latin": "Microtubulus",
+  "th": "H1.00.01.3.02002"
+ },
+ "EYE:photoreceptor-neuron-microtubules-inner": {
+  "latin": "Microtubulus",
+  "th": "H1.00.01.3.02002"
+ },
+ "EYE:photoreceptor-neuron-mitochondria-interior-ganglion": {
+  "latin": "Mitochondrion",
+  "th": "H1.00.01.3.01008"
+ },
+ "EYE:photoreceptor-neuron-mitochondria-interior-inner": {
+  "latin": "Mitochondrion",
+  "th": "H1.00.01.3.01008"
+ },
+ "EYE:photoreceptor-neuron-mitochondria-outer-membrane-ganglion": {
+  "latin": "Membrana mitochondrialis externa",
+  "th": "H1.00.01.3.01010"
+ },
+ "EYE:photoreceptor-neuron-mitochondria-outer-membrane-inner": {
+  "latin": "Membrana mitochondrialis externa",
+  "th": "H1.00.01.3.01010"
+ },
+ "EYE:photoreceptor-neuron-multivesicular-bodies-ganglion": {
+  "latin": "Corpusculum multivesiculare",
+  "th": "H1.00.01.3.01105"
+ },
+ "EYE:photoreceptor-neuron-multivesicular-bodies-inner": {
+  "latin": "Corpusculum multivesiculare",
+  "th": "H1.00.01.3.01105"
+ },
+ "EYE:photoreceptor-neuron-nuclear-envelope-ganglion": {
+  "latin": "Tegumentum nucleare",
+  "th": "H1.00.01.2.01001"
+ },
+ "EYE:photoreceptor-neuron-nuclear-envelope-inner": {
+  "latin": "Tegumentum nucleare",
+  "th": "H1.00.01.2.01001"
+ },
+ "EYE:photoreceptor-neuron-nuclear-pores-ganglion": {
+  "latin": "Porus nuclearis",
+  "th": "H1.00.01.2.01005"
+ },
+ "EYE:photoreceptor-neuron-nuclear-pores-inner": {
+  "latin": "Porus nuclearis",
+  "th": "H1.00.01.2.01005"
+ },
+ "EYE:photoreceptor-neuron-nuclear-speckles-ganglion": {
+  "latin": "Macula interchromatinea",
+  "th": "H1.00.01.2.02014"
+ },
+ "EYE:photoreceptor-neuron-nuclear-speckles-inner": {
+  "latin": "Macula interchromatinea",
+  "th": "H1.00.01.2.02014"
+ },
+ "EYE:photoreceptor-neuron-nucleolus-ganglion": {
+  "latin": "Nucleolus",
+  "th": "H1.00.01.2.03001"
+ },
+ "EYE:photoreceptor-neuron-nucleolus-inner": {
+  "latin": "Nucleolus",
+  "th": "H1.00.01.2.03001"
+ },
+ "EYE:photoreceptor-neuron-peroxisomes-matrix-ganglion": {
+  "latin": "Matrix peroxisomatica",
+  "th": "H1.00.01.3.01076"
+ },
+ "EYE:photoreceptor-neuron-peroxisomes-matrix-inner": {
+  "latin": "Matrix peroxisomatica",
+  "th": "H1.00.01.3.01076"
+ },
+ "EYE:photoreceptor-neuron-peroxisomes-membrane-ganglion": {
+  "latin": "Membrana peroxisomatica",
+  "th": "H1.00.01.3.01075"
+ },
+ "EYE:photoreceptor-neuron-peroxisomes-membrane-inner": {
+  "latin": "Membrana peroxisomatica",
+  "th": "H1.00.01.3.01075"
+ },
+ "EYE:photoreceptor-neuron-pigment-granules-ganglion": {
+  "latin": "Granulum pigmenti",
+  "th": "H1.00.01.3.01117"
+ },
+ "EYE:photoreceptor-neuron-pigment-granules-inner": {
+  "latin": "Granulum pigmenti",
+  "th": "H1.00.01.3.01117"
+ },
+ "EYE:photoreceptor-neuron-polyribosomes-ganglion": {
+  "latin": "Polyribosoma",
+  "th": "H1.00.01.3.01045"
+ },
+ "EYE:photoreceptor-neuron-polyribosomes-inner": {
+  "latin": "Polyribosoma",
+  "th": "H1.00.01.3.01045"
+ },
+ "EYE:photoreceptor-neuron-proteasomes-ganglion": {
+  "latin": "Proteasoma",
+  "th": "H1.00.01.3.01113"
+ },
+ "EYE:photoreceptor-neuron-proteasomes-inner": {
+  "latin": "Proteasoma",
+  "th": "H1.00.01.3.01113"
+ },
+ "EYE:photoreceptor-neuron-residual-bodies-ganglion": {
+  "latin": "Corpusculum residuale",
+  "th": "H1.00.01.3.01112"
+ },
+ "EYE:photoreceptor-neuron-residual-bodies-inner": {
+  "latin": "Corpusculum residuale",
+  "th": "H1.00.01.3.01112"
+ },
+ "EYE:photoreceptor-neuron-ribosomes-ganglion": {
+  "latin": "Ribosoma",
+  "th": "H1.00.01.3.01042"
+ },
+ "EYE:photoreceptor-neuron-ribosomes-inner": {
+  "latin": "Ribosoma",
+  "th": "H1.00.01.3.01042"
+ },
+ "EYE:photoreceptor-neuron-rough-er-ganglion": {
+  "latin": "Reticulum endoplasmicum granulosum",
+  "th": "H1.00.01.3.01036"
+ },
+ "EYE:photoreceptor-neuron-rough-er-inner": {
+  "latin": "Reticulum endoplasmicum granulosum",
+  "th": "H1.00.01.3.01036"
+ },
+ "EYE:photoreceptor-neuron-secretory-vesicles-ganglion": {
+  "latin": "Vesicula secretoria",
+  "th": "H1.00.01.3.01080"
+ },
+ "EYE:photoreceptor-neuron-secretory-vesicles-inner": {
+  "latin": "Vesicula secretoria",
+  "th": "H1.00.01.3.01080"
+ },
+ "EYE:photoreceptor-neuron-smooth-er-ganglion": {
+  "latin": "Reticulum endoplasmicum non granulosum",
+  "th": "H1.00.01.3.01038"
+ },
+ "EYE:photoreceptor-neuron-smooth-er-inner": {
+  "latin": "Reticulum endoplasmicum non granulosum",
+  "th": "H1.00.01.3.01038"
+ },
+ "EYE:photoreceptor-neuron-transport-vesicles-ganglion": {
+  "latin": "Vesicula transportans",
+  "th": "H1.00.01.3.01115"
+ },
+ "EYE:photoreceptor-neuron-transport-vesicles-inner": {
+  "latin": "Vesicula transportans",
+  "th": "H1.00.01.3.01115"
+ },
+ "EYE:photoreceptor-nucleus-of-cone-cell": {
+  "latin": "Nucleus",
+  "th": "H1.00.01.2.00001"
+ },
+ "EYE:photoreceptor-nucleus-of-rod-cell": {
+  "latin": "Nucleus",
+  "th": "H1.00.01.2.00001"
+ },
+ "EYE:retina-block-amacrine": {
+  "latin": "Neuron amacrinum",
+  "th": "H3.11.08.3.01080"
+ },
+ "EYE:retina-block-amacrine-cholinergic": {
+  "latin": "Neuron amacrinum cholinergicum",
+  "th": "H3.11.08.3.01094"
+ },
+ "EYE:retina-block-amacrine-cone-related": {
+  "latin": "Neuron amacrinum conotopicum",
+  "th": "H3.11.08.3.01087"
+ },
+ "EYE:retina-block-amacrine-diffuse": {
+  "latin": "Neuron amacrinum diffusum",
+  "th": "H3.11.08.3.01081"
+ },
+ "EYE:retina-block-amacrine-gabaergic": {
+  "latin": "Neuron amacrinum GABAergicum",
+  "th": "H3.11.08.3.01095"
+ },
+ "EYE:retina-block-amacrine-glycinergic": {
+  "latin": "Neuron amacrinum glycinergicum",
+  "th": "H3.11.08.3.01096"
+ },
+ "EYE:retina-block-amacrine-rod-related": {
+  "latin": "Neuron amacrinum bacillotopicum",
+  "th": "H3.11.08.3.01083"
+ },
+ "EYE:retina-block-amacrine-stratified": {
+  "latin": "Neuron amacrinum stratificatum",
+  "th": "H3.11.08.3.01082"
+ },
+ "EYE:retina-block-astrocytes": {
+  "latin": "Astrocytus protoplasmicus",
+  "th": "H2.00.06.2.01010"
+ },
+ "EYE:retina-block-bipolar-013-blue": {
+  "latin": "Neuron bipolare conotopicum caeruleum",
+  "th": "H3.11.08.3.01070"
+ },
+ "EYE:retina-block-bipolar-013-diffuse": {
+  "latin": "Neuron bipolare conotopicum diffusum",
+  "th": "H3.11.08.3.01071"
+ },
+ "EYE:retina-block-bipolar-013-midget": {
+  "latin": "Neuron bipolare conotopicum nanum",
+  "th": "H3.11.08.3.01067"
+ },
+ "EYE:retina-block-bipolar-013-rod": {
+  "latin": "Neuron bipolare bacillotopicum",
+  "th": "H3.11.08.3.01065"
+ },
+ "EYE:retina-block-bipolar-014-blue": {
+  "latin": "Neuron bipolare conotopicum caeruleum",
+  "th": "H3.11.08.3.01070"
+ },
+ "EYE:retina-block-bipolar-014-diffuse": {
+  "latin": "Neuron bipolare conotopicum diffusum",
+  "th": "H3.11.08.3.01071"
+ },
+ "EYE:retina-block-bipolar-014-midget": {
+  "latin": "Neuron bipolare conotopicum nanum",
+  "th": "H3.11.08.3.01067"
+ },
+ "EYE:retina-block-bipolar-014-rod": {
+  "latin": "Neuron bipolare bacillotopicum",
+  "th": "H3.11.08.3.01065"
+ },
+ "EYE:retina-block-bipolar-015-blue": {
+  "latin": "Neuron bipolare conotopicum caeruleum",
+  "th": "H3.11.08.3.01070"
+ },
+ "EYE:retina-block-bipolar-015-diffuse": {
+  "latin": "Neuron bipolare conotopicum diffusum",
+  "th": "H3.11.08.3.01071"
+ },
+ "EYE:retina-block-bipolar-015-midget": {
+  "latin": "Neuron bipolare conotopicum nanum",
+  "th": "H3.11.08.3.01067"
+ },
+ "EYE:retina-block-bipolar-015-rod": {
+  "latin": "Neuron bipolare bacillotopicum",
+  "th": "H3.11.08.3.01065"
+ },
+ "EYE:retina-block-capillary-basal-lamina": {
+  "latin": "Lamina basalis vasis capillaris",
+  "th": "H3.11.08.2.01012"
+ },
+ "EYE:retina-block-capillary-lamina": {
+  "latin": "Lamina choroidocapillaris",
+  "th": "H3.11.08.2.01006"
+ },
+ "EYE:retina-block-choroidal-melanocytes": {
+  "latin": "Melanocytus choroideus",
+  "th": "H3.11.08.2.01002"
+ },
+ "EYE:retina-block-cone-012": {
+  "latin": "Soma neuronis coniferi",
+  "th": "H3.11.08.3.01057"
+ },
+ "EYE:retina-block-cone-013": {
+  "latin": "Pes terminalis neuronis coniferi",
+  "th": "H3.11.08.3.01060"
+ },
+ "EYE:retina-block-cone-connecting-cilium": {
+  "latin": "Cilium connectens",
+  "th": "H3.11.08.3.01051"
+ },
+ "EYE:retina-block-cone-connecting-stalk": {
+  "latin": "Ponticulus conjunctivus",
+  "th": "H3.11.08.3.01050"
+ },
+ "EYE:retina-block-cone-ellipsoid": {
+  "latin": "Ellipsoid",
+  "th": "H3.11.08.3.01055"
+ },
+ "EYE:retina-block-cone-inner-fibre": {
+  "latin": "Fibra interna",
+  "th": "H3.11.08.3.01059"
+ },
+ "EYE:retina-block-cone-intersegmental-space": {
+  "latin": "Spatium intersegmentale",
+  "th": "H3.11.08.3.01052"
+ },
+ "EYE:retina-block-cone-myoid": {
+  "latin": "Myoid",
+  "th": "H3.11.08.3.01054"
+ },
+ "EYE:retina-block-cone-outer-fibre": {
+  "latin": "Fibra externa",
+  "th": "H3.11.08.3.01056"
+ },
+ "EYE:retina-block-cone-outer-segment-l": {
+  "latin": "Conus typus L",
+  "th": "H3.11.08.3.01061"
+ },
+ "EYE:retina-block-cone-outer-segment-m": {
+  "latin": "Conus typus M",
+  "th": "H3.11.08.3.01062"
+ },
+ "EYE:retina-block-cone-outer-segment-s": {
+  "latin": "Conus typus S",
+  "th": "H3.11.08.3.01063"
+ },
+ "EYE:retina-block-displaced-amacrine": {
+  "latin": "Neuron amacrinum",
+  "th": "H3.11.08.3.01080"
+ },
+ "EYE:retina-block-elastic": {
+  "latin": "Stratum elasticum",
+  "th": "H3.11.08.2.01010"
+ },
+ "EYE:retina-block-ganglion-015-large-parasol": {
+  "latin": "Neuron umbelliforme magnum",
+  "th": "H3.11.08.3.01075"
+ },
+ "EYE:retina-block-ganglion-015-midget": {
+  "latin": "Neuron ganglionare nanum",
+  "th": "H3.11.08.3.01077"
+ },
+ "EYE:retina-block-ganglion-015-small-parasol": {
+  "latin": "Neuron ganglionare umbelliforme parvum",
+  "th": "H3.11.08.3.01076"
+ },
+ "EYE:retina-block-ganglion-016-large-parasol": {
+  "latin": "Neuron umbelliforme magnum",
+  "th": "H3.11.08.3.01075"
+ },
+ "EYE:retina-block-ganglion-016-midget": {
+  "latin": "Neuron ganglionare nanum",
+  "th": "H3.11.08.3.01077"
+ },
+ "EYE:retina-block-ganglion-016-small-parasol": {
+  "latin": "Neuron ganglionare umbelliforme parvum",
+  "th": "H3.11.08.3.01076"
+ },
+ "EYE:retina-block-ganglion-017-large-parasol": {
+  "latin": "Neuron umbelliforme magnum",
+  "th": "H3.11.08.3.01075"
+ },
+ "EYE:retina-block-ganglion-017-midget": {
+  "latin": "Neuron ganglionare nanum",
+  "th": "H3.11.08.3.01077"
+ },
+ "EYE:retina-block-ganglion-017-small-parasol": {
+  "latin": "Neuron ganglionare umbelliforme parvum",
+  "th": "H3.11.08.3.01076"
+ },
+ "EYE:retina-block-horizontal": {
+  "latin": "Neuron horizontale",
+  "th": "H3.12.02.6.01023"
+ },
+ "EYE:retina-block-horizontal-type-1": {
+  "latin": "Neuron horizontale typi I",
+  "th": "H3.11.08.3.01078"
+ },
+ "EYE:retina-block-horizontal-type-2": {
+  "latin": "Neuron horizontale typi II",
+  "th": "H3.11.08.3.01079"
+ },
+ "EYE:retina-block-hyalocytes": {
+  "latin": "Hyalocytus",
+  "th": "H3.11.08.5.00007"
+ },
+ "EYE:retina-block-inner-basal-lamina": {
+  "latin": "Lamina basalis epithelii pigmentosi",
+  "th": "H3.11.08.2.01008"
+ },
+ "EYE:retina-block-inner-fibrous": {
+  "latin": "Stratum fibrosum internum",
+  "th": "H3.11.08.2.01009"
+ },
+ "EYE:retina-block-interplexiform": {
+  "latin": "Neuron interplexiforme",
+  "th": "H3.11.08.3.01097"
+ },
+ "EYE:retina-block-outer-fibrous": {
+  "latin": "Stratum fibrosum externum",
+  "th": "H3.11.08.2.01011"
+ },
+ "EYE:retina-block-pigment-cells": {
+  "latin": "Pigmentocytus",
+  "th": "H3.11.08.3.01012"
+ },
+ "EYE:retina-block-radial-glia": {
+  "latin": "Gliocytus radialis",
+  "th": "H3.11.08.3.01098"
+ },
+ "EYE:retina-block-radial-process": {
+  "latin": "Processus radialis",
+  "th": "H3.11.08.3.01099"
+ },
+ "EYE:retina-block-rod-012": {
+  "latin": "Soma neuronis bacilliferi",
+  "th": "H3.11.08.3.01041"
+ },
+ "EYE:retina-block-rod-013": {
+  "latin": "Spherula terminalis neuronis bacilliferi",
+  "th": "H3.11.08.3.01044"
+ },
+ "EYE:retina-block-rod-connecting-cilium": {
+  "latin": "Cilium connectens",
+  "th": "H3.11.08.3.01035"
+ },
+ "EYE:retina-block-rod-connecting-stalk": {
+  "latin": "Ponticulus conjunctivus",
+  "th": "H3.11.08.3.01034"
+ },
+ "EYE:retina-block-rod-ellipsoid": {
+  "latin": "Ellipsoid",
+  "th": "H3.11.08.3.01039"
+ },
+ "EYE:retina-block-rod-inner-fibre": {
+  "latin": "Fibra interna",
+  "th": "H3.11.08.3.01043"
+ },
+ "EYE:retina-block-rod-intersegmental-space": {
+  "latin": "Spatium intersegmentale",
+  "th": "H3.11.08.3.01036"
+ },
+ "EYE:retina-block-rod-invaginated-synapse": {
+  "latin": "Synapsis invaginata",
+  "th": "H3.11.08.3.01045"
+ },
+ "EYE:retina-block-rod-myoid": {
+  "latin": "Myoid",
+  "th": "H3.11.08.3.01038"
+ },
+ "EYE:retina-block-rod-outer-fibre": {
+  "latin": "Fibra externa",
+  "th": "H3.11.08.3.01040"
+ },
+ "EYE:retina-block-rod-outer-segment": {
+  "latin": "Segmentum externum",
+  "th": "H3.11.08.3.01032"
+ },
+ "EYE:sclera-suprachoroid-lamina": {
+  "latin": "Lamina fusca sclerae",
+  "th": "H3.11.08.1.01004"
+ },
+ "EYE:scleral-melanocytes": {
+  "latin": "Melanocytus",
+  "th": "H3.11.08.1.01005"
+ },
+ "EYE:scleral-ring": {
+  "latin": "Anulus scleralis",
+  "th": "H3.11.08.1.01007"
+ },
+ "EYE:subconjunctival-layer": {
+  "latin": "Tela subconjunctivalis",
+  "th": "H3.11.08.6.02006"
+ },
+ "EYE:vitreous": {
+  "latin": "Corpus vitreum",
+  "th": "H3.11.08.5.00006"
+ },
+ "TA:A04.1.03.014": {
+  "latin": "Pars palpebralis m. orbicularis oculi",
+  "th": "H3.11.08.6.01006"
+ },
+ "TA:A12.3.06.109": {
+  "latin": "Sinus venosus sclerae",
+  "th": "H3.11.08.1.01008"
+ },
+ "TA:A15.2.01.001": {
+  "latin": "Bulbus oculi",
+  "th": "H3.11.08.0.00002"
+ },
+ "TA:A15.2.02.001": {
+  "latin": "Tunica fibrosa bulbi",
+  "th": "H3.11.08.1.00001"
+ },
+ "TA:A15.2.02.002": {
+  "latin": "Sclera",
+  "th": "H3.11.08.1.01001"
+ },
+ "TA:A15.2.02.004": {
+  "latin": "Reticulum trabeculare",
+  "th": "H3.11.08.1.01009"
+ },
+ "TA:A15.2.02.008": {
+  "latin": "Lamina episcleralis",
+  "th": "H3.11.08.1.01002"
+ },
+ "TA:A15.2.02.009": {
+  "latin": "Substantia propria sclerae",
+  "th": "H3.11.08.1.01003"
+ },
+ "TA:A15.2.02.010": {
+  "latin": "Lamina fusca sclerae",
+  "th": "H3.11.08.1.01004"
+ },
+ "TA:A15.2.02.011": {
+  "latin": "Lamina cribrosa sclerae",
+  "th": "H3.11.08.1.01006"
+ },
+ "TA:A15.2.02.012": {
+  "latin": "Cornea",
+  "th": "H3.11.08.1.02001"
+ },
+ "TA:A15.2.02.014": {
+  "latin": "Limbus corneae",
+  "th": "H3.11.08.1.02008"
+ },
+ "TA:A15.2.02.018": {
+  "latin": "Epithelium anterius",
+  "th": "H3.11.08.1.02002"
+ },
+ "TA:A15.2.02.019": {
+  "latin": "Lamina limitans anterior",
+  "th": "H3.11.08.1.02003"
+ },
+ "TA:A15.2.02.020": {
+  "latin": "Substantia propria",
+  "th": "H3.11.08.1.02004"
+ },
+ "TA:A15.2.02.021": {
+  "latin": "Lamina limitans posterior",
+  "th": "H3.11.08.1.02006"
+ },
+ "TA:A15.2.02.022": {
+  "latin": "Epithelium posterius",
+  "th": "H3.11.08.1.02007"
+ },
+ "TA:A15.2.03.001": {
+  "latin": "Tunica vasculosa bulbi",
+  "th": "H3.11.08.2.00001"
+ },
+ "TA:A15.2.03.002": {
+  "latin": "Choroidea",
+  "th": "H3.11.08.2.01001"
+ },
+ "TA:A15.2.03.003": {
+  "latin": "Lamina suprachoroidea",
+  "th": "H3.11.08.2.01003"
+ },
+ "TA:A15.2.03.004": {
+  "latin": "Spatium perichoroideum",
+  "th": "H3.11.08.2.01004"
+ },
+ "TA:A15.2.03.005": {
+  "latin": "Lamina vasculosa",
+  "th": "H3.11.08.2.01005"
+ },
+ "TA:A15.2.03.006": {
+  "latin": "Lamina choroidocapillaris",
+  "th": "H3.11.08.2.01006"
+ },
+ "TA:A15.2.03.007": {
+  "latin": "Complexus basalis",
+  "th": "H3.11.08.2.01007"
+ },
+ "TA:A15.2.03.009": {
+  "latin": "Corpus ciliare",
+  "th": "H3.11.08.2.02001"
+ },
+ "TA:A15.2.03.010": {
+  "latin": "Corona ciliaris",
+  "th": "H3.11.08.2.02002"
+ },
+ "TA:A15.2.03.011": {
+  "latin": "Processus ciliaris",
+  "th": "H3.11.08.2.02004"
+ },
+ "TA:A15.2.03.012": {
+  "latin": "Plica ciliaris",
+  "th": "H3.11.08.2.02005"
+ },
+ "TA:A15.2.03.013": {
+  "latin": "Anulus ciliaris",
+  "th": "H3.11.08.2.02003"
+ },
+ "TA:A15.2.03.014": {
+  "latin": "M. ciliaris",
+  "th": "H3.11.08.2.02008"
+ },
+ "TA:A15.2.03.015": {
+  "latin": "Fibra meridionalis",
+  "th": "H3.11.08.2.02009"
+ },
+ "TA:A15.2.03.016": {
+  "latin": "Fibra longitudinalis",
+  "th": "H3.11.08.2.02010"
+ },
+ "TA:A15.2.03.017": {
+  "latin": "Fibra radialis",
+  "th": "H3.11.08.2.02011"
+ },
+ "TA:A15.2.03.018": {
+  "latin": "Fibra circularis",
+  "th": "H3.11.08.2.02012"
+ },
+ "TA:A15.2.03.020": {
+  "latin": "Iris",
+  "th": "H3.11.08.2.03001"
+ },
+ "TA:A15.2.03.023": {
+  "latin": "Stratum limitans anterius",
+  "th": "H3.11.08.2.03005"
+ },
+ "TA:A15.2.03.024": {
+  "latin": "Epithelium iridicum",
+  "th": "H3.11.08.2.03012"
+ },
+ "TA:A15.2.03.029": {
+  "latin": "M. sphincter pupillae",
+  "th": "H3.11.08.2.03011"
+ },
+ "TA:A15.2.03.030": {
+  "latin": "M. dilatator pupillae",
+  "th": "H3.11.08.2.03014"
+ },
+ "TA:A15.2.03.031": {
+  "latin": "Stroma iridis",
+  "th": "H3.11.08.2.03006"
+ },
+ "TA:A15.2.03.032": {
+  "latin": "Epithelium iridicum",
+  "th": "H3.11.08.2.03012"
+ },
+ "TA:A15.2.04.001": {
+  "latin": "Tunica interna bulbi",
+  "th": "H3.11.08.3.00001"
+ },
+ "TA:A15.2.04.002": {
+  "latin": "Retina",
+  "th": "H3.11.08.3.01001"
+ },
+ "TA:A15.2.04.003": {
+  "latin": "Pars caeca retinae",
+  "th": "H3.11.08.3.01002"
+ },
+ "TA:A15.2.04.004": {
+  "latin": "Pars ciliaris retinae",
+  "th": "H3.11.08.3.01008"
+ },
+ "TA:A15.2.04.005": {
+  "latin": "Pars iridica retinae",
+  "th": "H3.11.08.3.01003"
+ },
+ "TA:A15.2.04.006": {
+  "latin": "Ora serrata",
+  "th": "H3.11.08.3.01009"
+ },
+ "TA:A15.2.04.007": {
+  "latin": "Pars optica retinae",
+  "th": "H3.11.08.3.01010"
+ },
+ "TA:A15.2.04.008": {
+  "latin": "Stratum pigmentosum",
+  "th": "H3.11.08.3.01011"
+ },
+ "TA:A15.2.04.009": {
+  "latin": "Stratum nervosum",
+  "th": "H3.11.08.3.01013"
+ },
+ "TA:A15.2.04.010": {
+  "latin": "Stratum bacillorum conorumque",
+  "th": "H3.11.08.3.01014"
+ },
+ "TA:A15.2.04.011": {
+  "latin": "Stratum limitans externum",
+  "th": "H3.11.08.3.01015"
+ },
+ "TA:A15.2.04.012": {
+  "latin": "Stratum nucleare externum",
+  "th": "H3.11.08.3.01016"
+ },
+ "TA:A15.2.04.013": {
+  "latin": "Stratum plexiforme externum",
+  "th": "H3.11.08.3.01017"
+ },
+ "TA:A15.2.04.014": {
+  "latin": "Stratum nucleare internum",
+  "th": "H3.11.08.3.01018"
+ },
+ "TA:A15.2.04.015": {
+  "latin": "Stratum plexiforme internum",
+  "th": "H3.11.08.3.01019"
+ },
+ "TA:A15.2.04.016": {
+  "latin": "Stratum ganglionicum",
+  "th": "H3.11.08.3.01020"
+ },
+ "TA:A15.2.04.017": {
+  "latin": "Stratum neurofibrarum",
+  "th": "H3.11.08.3.01021"
+ },
+ "TA:A15.2.04.018": {
+  "latin": "Stratum limitans internum",
+  "th": "H3.11.08.3.01022"
+ },
+ "TA:A15.2.04.021": {
+  "latin": "Macula lutea",
+  "th": "H3.11.08.3.01023"
+ },
+ "TA:A15.2.04.022": {
+  "latin": "Fovea centralis",
+  "th": "H3.11.08.3.01024"
+ },
+ "TA:A15.2.04.023": {
+  "latin": "Foveola",
+  "th": "H3.11.08.3.01025"
+ },
+ "TA:A15.2.04.028": {
+  "latin": "Pars intraocularis nervi optici",
+  "th": "H3.11.08.0.00003"
+ },
+ "TA:A15.2.05.001": {
+  "latin": "Lens",
+  "th": "H3.11.08.4.00001"
+ },
+ "TA:A15.2.05.002": {
+  "latin": "Substantia lentis",
+  "th": "H3.11.08.4.00006"
+ },
+ "TA:A15.2.05.003": {
+  "latin": "Cortex lentis",
+  "th": "H3.11.08.4.00004"
+ },
+ "TA:A15.2.05.004": {
+  "latin": "Nucleus lentis",
+  "th": "H3.11.08.4.00005"
+ },
+ "TA:A15.2.05.005": {
+  "latin": "Fibra lentis",
+  "th": "H3.11.08.4.00007"
+ },
+ "TA:A15.2.05.006": {
+  "latin": "Epithelium lentis",
+  "th": "H3.11.08.4.00003"
+ },
+ "TA:A15.2.05.007": {
+  "latin": "Capsula lentis",
+  "th": "H3.11.08.4.00002"
+ },
+ "TA:A15.2.05.015": {
+  "latin": "Zonula ciliaris",
+  "th": "H3.11.08.4.00013"
+ },
+ "TA:A15.2.05.016": {
+  "latin": "Fibra zonularis",
+  "th": "H3.11.08.4.00014"
+ },
+ "TA:A15.2.05.017": {
+  "latin": "Spatia zonularia",
+  "th": "H3.11.08.4.00015"
+ },
+ "TA:A15.2.06.001": {
+  "latin": "Camerae bulbi",
+  "th": "H3.11.08.5.00001"
+ },
+ "TA:A15.2.06.002": {
+  "latin": "Humor aquosus",
+  "th": "H3.11.08.5.00002"
+ },
+ "TA:A15.2.06.003": {
+  "latin": "Camera anterior",
+  "th": "H3.11.08.5.00003"
+ },
+ "TA:A15.2.06.004": {
+  "latin": "Angulus iridocornealis",
+  "th": "H3.11.08.1.02010"
+ },
+ "TA:A15.2.06.005": {
+  "latin": "Camera posterior",
+  "th": "H3.11.08.5.00004"
+ },
+ "TA:A15.2.06.006": {
+  "latin": "Camera postrema",
+  "th": "H3.11.08.5.00005"
+ },
+ "TA:A15.2.06.008": {
+  "latin": "Corpus vitreum",
+  "th": "H3.11.08.5.00006"
+ },
+ "TA:A15.2.06.010": {
+  "latin": "Canalis hyaloideus",
+  "th": "H3.11.08.5.00011"
+ },
+ "TA:A15.2.06.012": {
+  "latin": "Membrana vitrea",
+  "th": "H3.11.08.5.00008"
+ },
+ "TA:A15.2.06.013": {
+  "latin": "Stroma vitreum",
+  "th": "H3.11.08.5.00009"
+ },
+ "TA:A15.2.06.014": {
+  "latin": "Humor vitreus",
+  "th": "H3.11.08.5.00010"
+ },
+ "TA:A15.2.07.001": {
+  "latin": "Structurae accessoriae oculi",
+  "th": "H3.11.08.6.00001"
+ },
+ "TA:A15.2.07.024": {
+  "latin": "Palpebrae",
+  "th": "H3.11.08.6.01001"
+ },
+ "TA:A15.2.07.037": {
+  "latin": "Cilia palpebrae",
+  "th": "H3.11.08.6.01004"
+ },
+ "TA:A15.2.07.038": {
+  "latin": "Tarsus palpebrae",
+  "th": "H3.11.08.6.01003"
+ },
+ "TA:A15.2.07.039": {
+  "latin": "Tarsus palpebrae",
+  "th": "H3.11.08.6.01003"
+ },
+ "TA:A15.2.07.042": {
+  "latin": "Glandula sebacea tarsalis",
+  "th": "H3.11.08.6.01009"
+ },
+ "TA:A15.2.07.043": {
+  "latin": "Glandula sudorifera palpebralis",
+  "th": "H3.11.08.6.01008"
+ },
+ "TA:A15.2.07.044": {
+  "latin": "Glandula sebacea ciliaris",
+  "th": "H3.11.08.6.01005"
+ },
+ "TA:A15.2.07.047": {
+  "latin": "Tunica conjunctiva",
+  "th": "H3.11.08.6.02001"
+ },
+ "TA:A15.2.07.055": {
+  "latin": "Glandula conjunctivalis",
+  "th": "H3.11.08.6.02005"
+ },
+ "TA:A15.2.07.057": {
+  "latin": "Glandula lacrimalis",
+  "th": "H3.11.08.6.03001"
+ },
+ "TA:A15.2.07.060": {
+  "latin": "Ductus excretorius",
+  "th": "H3.11.08.6.03007"
+ },
+ "TA:A15.2.07.061": {
+  "latin": "Glandula lacrimalis accessoria",
+  "th": "H3.11.08.6.01007"
+ },
+ "TH:H1.00.01.3.01008": {
+  "latin": "Mitochondrion",
+  "th": "H1.00.01.3.01008"
+ },
+ "TH:H1.00.01.3.01027": {
+  "latin": "Reticulum endoplasmicum",
+  "th": "H1.00.01.3.01027"
+ },
+ "TH:H1.00.01.3.01059": {
+  "latin": "Lysosoma",
+  "th": "H1.00.01.3.01059"
+ },
+ "TH:H1.00.01.3.01074": {
+  "latin": "Peroxisoma",
+  "th": "H1.00.01.3.01074"
+ },
+ "TH:H1.00.01.3.01116": {
+  "latin": "Granulum cytoplasmicum",
+  "th": "H1.00.01.3.01116"
+ },
+ "TH:H1.00.01.3.02001": {
+  "latin": "Cytoskeleton",
+  "th": "H1.00.01.3.02001"
+ },
+ "TH:H3.11.08.2.02006": {
+  "latin": "Ora serrata",
+  "th": "H3.11.08.2.02006"
+ },
+ "TH:H3.11.08.2.02013": {
+  "latin": "Epithelium ciliare",
+  "th": "H3.11.08.2.02013"
+ },
+ "TH:H3.11.08.3.01026": {
+  "latin": "Stratum pigmentosum",
+  "th": "H3.11.08.3.01026"
+ },
+ "TH:H3.11.08.3.01027": {
+  "latin": "Stratum nervosum",
+  "th": "H3.11.08.3.01027"
+ },
+ "TH:H3.11.08.3.01028": {
+  "latin": "Stratum conorum",
+  "th": "H3.11.08.3.01028"
+ },
+ "TH:H3.11.08.3.01029": {
+  "latin": "Neuron retinale",
+  "th": "H3.11.08.3.01029"
+ },
+ "TH:H3.11.08.3.01030": {
+  "latin": "Neuron bacilliferum",
+  "th": "H3.11.08.3.01030"
+ },
+ "TH:H3.11.08.3.01031": {
+  "latin": "Bacillum retinae",
+  "th": "H3.11.08.3.01031"
+ },
+ "TH:H3.11.08.3.01037": {
+  "latin": "Segmentum internum",
+  "th": "H3.11.08.3.01037"
+ },
+ "TH:H3.11.08.3.01042": {
+  "latin": "Processus axonalis",
+  "th": "H3.11.08.3.01042"
+ },
+ "TH:H3.11.08.3.01046": {
+  "latin": "Neuron coniferum",
+  "th": "H3.11.08.3.01046"
+ },
+ "TH:H3.11.08.3.01047": {
+  "latin": "Conus retinae",
+  "th": "H3.11.08.3.01047"
+ },
+ "TH:H3.11.08.3.01048": {
+  "latin": "Segmentum externum",
+  "th": "H3.11.08.3.01048"
+ },
+ "TH:H3.11.08.3.01053": {
+  "latin": "Segmentum internum",
+  "th": "H3.11.08.3.01053"
+ },
+ "TH:H3.11.08.3.01058": {
+  "latin": "Processus axonalis",
+  "th": "H3.11.08.3.01058"
+ },
+ "TH:H3.11.08.3.01064": {
+  "latin": "Neuron bipolare",
+  "th": "H3.11.08.3.01064"
+ },
+ "TH:H3.11.08.3.01066": {
+  "latin": "Neuron bipolare conotopicum",
+  "th": "H3.11.08.3.01066"
+ },
+ "TH:H3.11.08.3.01074": {
+  "latin": "Neuron ganglionare multipolare",
+  "th": "H3.11.08.3.01074"
+ }
+}

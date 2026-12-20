@@ -16,6 +16,9 @@ export function conceptTerminology(concept, terms=terminology){
 export const VIEWER_URL = 'https://ctzurcanu.github.io/human-atlas/';
 export const MODELS = {
   'male-ta98': 'male-ta98/atlas.json',
+  'sliced-vk': 'sliced-vk/atlas.json',
+  'eye-ta98': 'eye-ta98/atlas.json',
+  'retina-ta98': 'retina-ta98/atlas.json',
   'male-detail': 'atlas-male-complete.json',
   'male-full': 'atlas-male-complete.json',
   male: 'atlas.json',
@@ -28,7 +31,7 @@ export const MODELS = {
   'local-female': 'female.json',
 };
 // The models the MCP offers unless every model is asked for (createServer({allModels:true})).
-export const DEFAULT_MODELS = ['male-ta98', 'female-ta98', 'brain-ta98', 'embryo', 'cell'];
+export const DEFAULT_MODELS = ['male-ta98', 'sliced-vk', 'female-ta98', 'brain-ta98', 'embryo', 'cell', 'eye-ta98', 'retina-ta98'];
 export const VIEWS = ['three-quarter', 'front', 'back', 'side', 'right', 'superior', 'inferior'];
 export const HIERARCHIES = ['systems', 'regions', 'depth', 'guest:ta98','guest:genes','guest:cell-types','guest:physiology','guest:dermatomes-myotomes','guest:drugs','guest:physical-exercise','guest:chakras'];
 export const REGIONS = ['all', 'head-neck', 'torso', 'upper-right', 'upper-left', 'lower-right', 'lower-left'];
@@ -65,7 +68,9 @@ const plainName = value => normalize(value.replace(/\s*\((?:left|right)\)$/i, ''
 const termsFor = value => {
   const term = normalize(value).replace(/^atlas:/, '');
   const side = /^(left|right)\s+(.+)$/.exec(term);
-  return side ? [term, `${side[2]} (${side[1]})`] : [term];
+  const suffix = /^(.+) \((left|right)\)$/.exec(term);
+  if(side)return [term,`${side[2]} (${side[1]})`];
+  return suffix?[`${suffix[2]} ${suffix[1]}`,term]:[term];
 };
 export const terminologyValues = (concept,terms=terminology) => {const term=conceptTerminology(concept,terms);return term?[term.ta98,term.ta98&&`TA98:${term.ta98}`,term.tha,term.fma,term.ontology,term.latin,term.latin&&`La:${term.latin}`].filter(Boolean):[];};
 
@@ -75,8 +80,8 @@ export function searchAnatomy(query, model = 'male-ta98', limit = 20) {
   if (!term) throw new Error('Enter an anatomical structure or atlas ID.');
   const atlas = catalogue(model);
   return atlas.concepts
-    .filter(concept => concept.searchText?concept.searchText.includes(term):normalize(concept.name).includes(term) || normalize(concept.id).includes(term) || [...terminologyValues(concept),...(concept.aliases??[])].some(value=>normalize(value).includes(term)))
-    .map(concept=>({concept,score:normalize(concept.id)===term||normalize(concept.name)===term||concept.aliases?.some(a=>normalize(a)===term)?0:plainName(concept.name)===term?1:normalize(concept.name).startsWith(term)?2:3}))
+    .filter(concept => concept.searchText?terms.some(t=>concept.searchText.includes(t)):terms.some(t=>normalize(concept.name).includes(t)) || normalize(concept.id).includes(term) || [...terminologyValues(concept),...(concept.aliases??[])].some(value=>normalize(value).includes(term)))
+    .map(concept=>({concept,score:normalize(concept.id)===term||terms.includes(normalize(concept.name))||concept.aliases?.some(a=>normalize(a)===term)?0:plainName(concept.name)===term?1:normalize(concept.name).startsWith(term)?2:3}))
     .sort((a, b) => {
       return a.score-b.score || a.concept.name.length-b.concept.name.length || a.concept.name.localeCompare(b.concept.name) || a.concept.id.localeCompare(b.concept.id);
     })
@@ -85,12 +90,21 @@ export function searchAnatomy(query, model = 'male-ta98', limit = 20) {
 }
 
 export function resolveAnatomy(structure, model = 'male-ta98') {
-  const term = termsFor(structure).at(-1);
+  const terms = termsFor(structure), term = terms.at(-1);
   if (!term) throw new Error('Enter an anatomical structure or atlas ID.');
   const atlas = catalogue(model);
-  const byId = atlas.concepts.find(concept => normalize(concept.id) === term);
+  const byId = atlas.concepts.find(concept => terms.includes(normalize(concept.id)));
   if (byId) return [byId];
-  const exact = atlas.concepts.filter(concept => normalize(concept.name) === term);
+  // A detailed ocular model can tag both the whole TA selection and its
+  // individual constituent parts with the same code. Use the authored set.
+  if(model==='eye-ta98'||model==='retina-ta98'){
+    const code=/^(?:ta98:)?(a\d{2}\.\d\.\d{2}\.\d{3}[fm]?)$/.exec(term)?.[1].toUpperCase();
+    if(code){
+      const whole=atlas.concepts.find(c=>c.id==='TA:'+code&&c.ta98Term===code&&c.ta98Kind==='exact');
+      if(whole)return [whole];
+    }
+  }
+  const exact = atlas.concepts.filter(concept => terms.includes(normalize(concept.name)));
   if (exact.length === 1) return exact;
   if (exact.length > 1) {
     // one structure drawn by several sources (no two TA98 terms among them): the concept that holds all the others'
@@ -154,7 +168,7 @@ export function anatomyView({structure, structures = [], model = 'male-ta98', vi
   if (isolate && !selected.length) throw new Error('Isolation requires a selected structure.');
   const parts = new Map(atlas.parts.map(part => [part.id, part]));
   const availableSystems = new Set(atlas.parts.map(part => part.system));
-  const visibleSystems = systems ?? (model==='cell'||model==='embryo'||model==='brain-ta98'?[...availableSystems]:model==='male-ta98'||model==='local-reference'?[...DEFAULT_LAYERS,'integumentary']:DEFAULT_LAYERS);
+  const visibleSystems = systems ?? (['cell','embryo','brain-ta98','eye-ta98','retina-ta98','sliced-vk'].includes(model)?[...availableSystems]:model==='male-ta98'||model==='local-reference'?[...DEFAULT_LAYERS,'integumentary']:DEFAULT_LAYERS);
   if (!Array.isArray(visibleSystems) || visibleSystems.some(id => !availableSystems.has(id))) throw new Error('Unknown system for this model.');
   const hiddenPieces = resolvePieces(hidden, model);
   const url = new URL(model.startsWith('local-')?'http://localhost:3016/':viewerUrl);
@@ -164,7 +178,7 @@ export function anatomyView({structure, structures = [], model = 'male-ta98', vi
   matches.forEach(concept => params.append('select', concept.id));
   params.set('layers', [...new Set(visibleSystems)].join(','));
   params.set('context', String(context));
-  params.set('skin', String(skinOpacity ?? (model==='cell'?.18:model==='male-full'||model==='local-reference'?1:model==='male-ta98'||model.startsWith('local-')?0:.1)));
+  params.set('skin', String(skinOpacity ?? (model==='cell'?.18:model==='male-full'||model==='local-reference'?1:model==='male-ta98'||model==='eye-ta98'||model==='retina-ta98'||model.startsWith('local-')?0:.1)));
   params.set('region', region);
   if (hierarchy !== 'systems') params.set('tree', hierarchy);
   guestUrls.forEach(source=>params.append('guest',source));

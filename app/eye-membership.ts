@@ -51,6 +51,16 @@ export function restoreEyeAssemblySelection(atlas:Atlas,selected:string[]):strin
  return [...new Set([...selected,...registry.blood.map(part=>part.id)])];
 }
 
+/** Resolve only a catalogue's explicit, single TA selection. A missing term
+ * must never fall back to a parent or a partial name match. */
+export function detailedEyeConcept(atlas:Atlas,term:string):Concept|undefined{
+ const code=/^(?:(?:TA98|TA|hierarchy:guest:ta98):)?(A15\.2\.\d{2}\.\d{3})$/i.exec(term)?.[1].toUpperCase();
+ if(!code)return;
+ const ids=atlas.hierarchyAliases?.[code];
+ if(ids?.length!==1||ids[0]!=='TA:'+code)return;
+ return atlas.concepts.find(c=>c.id===ids[0]&&c.ta98Kind==='exact'&&c.ta98Term===code);
+}
+
 /** A literal generic Eye query includes the modeled native accessory organs.
  * The named FMA Eye/eyeball aliases retain their qualified 18-part subsets. */
 export function eyeSelectionForTerm(atlas:Atlas,term:string):string[]|undefined{

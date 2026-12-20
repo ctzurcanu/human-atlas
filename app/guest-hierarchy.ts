@@ -1,3 +1,4 @@
+import {bodyTermParts} from './body-ta98';
 import {liverCompletionTermParts,liverWholePresentationParts} from './liver-completion-controls';
 import {eyePresentationParts} from './eye-membership';
 import {SYSTEMS,type Atlas,type Part,type SystemId} from './anatomy';
@@ -68,6 +69,7 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
  const concepts=new Map(atlas.concepts.map(concept=>[concept.id,concept]));
  const finiteTermParts=new Map<string,Part[]>();
  const replacementTermParts=new Map<string,Part[]>();
+ const bodyTerms=hierarchy.id==='ta98'?bodyTermParts(atlas):undefined;
  const catalogueBindings=hierarchy.id==='ta98'?catalogueTa98TermParts(atlas):new Map<string,Part[]>();
  const urinaryTerms=hierarchy.id==='ta98'?urinaryTermParts(atlas):new Map<string,Part[]>();
   const diaphragmTerms=hierarchy.id==='ta98'?diaphragmTermParts(atlas):new Map<string,Part[]>();
@@ -214,7 +216,12 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
     const concept=concepts.get(term);return concept?concept.elements.map(id=>byId.get(id)).filter((part):part is Part=>!!part):byId.has(term)?[byId.get(term)!]:byName.get(term.toLocaleLowerCase())??byName.get(guestAnatomyAlias(term))??[];
    })];
    const systems=new Set(selectors.systems??[]);
-   directParts=[...new Map([...matched,...(systems.size?availableParts.filter(part=>systems.has(part.system)):[])].map(part=>[part.id,part])).values()];directCache.set(selectors,directParts);
+   directParts=[...new Map([...matched,...(systems.size?availableParts.filter(part=>systems.has(part.system)):[])].map(part=>[part.id,part])).values()];
+   // Curated replacements, explicit bindings and existing tree matches take precedence.
+   if(!directParts.length&&selectors.id&&!replacementTermParts.has(selectors.id)){
+    directParts=bodyTerms?.get(selectors.id)??directParts;
+   }
+   directCache.set(selectors,directParts);
   }
   const parts=eyePresentationParts(atlas,liverWholePresentationParts(atlas,selectors.id??'',children.every(child=>child.parts===directParts)?directParts:[...new Map([...directParts,...children.flatMap(child=>child.parts)].map(part=>[part.id,part])).values()]),{id:selectors.id,name:node.name,term:hierarchy.id==='ta98'?selectors.id:undefined});
   const prototypeRepresented=!!atlas.bowelWallPrototype&&path.startsWith('SIW:')&&parts.some(p=>atlas.bowelWallPrototype!.partIds.includes(p.id));
@@ -227,7 +234,19 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   const cricoidReplacement=cricoidTerms?.has(selectors.id??'');
   const sourceCourseBinding=catalogueBindings.has(selectors.id??'')?atlas.ta98TermBindings?.find(b=>b.term===selectors.id&&b.representation==='source-course-identity'):undefined;
   const sourceCourseConcept=sourceCourseBinding?concepts.get(sourceCourseBinding.conceptId):undefined;
-  const currentDescription=carotidSurfaceTerms.has(selectors.id??'')?[(node.description??'').split('\n')[0],carotidSurfaceReferenceDescription].filter(Boolean).join('\n')
+  const eyeTerm=hierarchy.id==='ta98'&&selectors.id?.startsWith('A15.2.')&&atlas.hierarchyAliases?.['A15.2.00.001']?.[0]==='TA:A15.2.00.001';
+  const eyeDescription=eyeTerm&&directParts.length===1?directParts[0].description:undefined;
+  const fromBody=directParts.length&&directParts===bodyTerms?.get(selectors.id??'');
+  const currentDescription=fromBody?[(node.description??'').split('\n')[0],
+   `Mapped by TA98 catalogue identity to ${directParts.length} selectable ${directParts.length===1?'part':'parts'}.`,
+   ...new Set(directParts.map(p=>p.coverageLimitation).filter(Boolean))].filter(Boolean).join('\n')
+   :eyeTerm?[(node.description??'').split('\n')[0],
+   eyeDescription?.startsWith('Schematic:')?eyeDescription
+    :directParts.length===1?'One part is mapped directly to this term.'
+    :directParts.length?`${directParts.length} parts are mapped directly to this term.`
+    :parts.length?'Only descendant structures are mapped in this model.':'This model has no direct representation.',
+   directParts.length&&parts.length>directParts.length?'Selection also includes mapped descendants.':undefined].filter(Boolean).join('\n')
+   :carotidSurfaceTerms.has(selectors.id??'')?[(node.description??'').split('\n')[0],carotidSurfaceReferenceDescription].filter(Boolean).join('\n')
    :urinaryTerms.has(selectors.id??'')?[(node.description??'').split('\n')[0],...new Set(replacement!.map(p=>p.coverageLimitation))].filter(Boolean).join('\n')
    :diaphragmTerms.has(selectors.id??'')?[(node.description??'').split('\n')[0],...new Set(replacement!.map(p=>p.coverageLimitation))].filter(Boolean).join('\n')
    :sourceCourseConcept?[(node.description??'').split('\n')[0],sourceCourseConcept.coverageLimitation,'Reviewed source-course identity using its existing canonical mesh; no additional tissue geometry.'].filter(Boolean).join('\n')

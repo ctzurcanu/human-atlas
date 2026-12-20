@@ -39,8 +39,8 @@ test('local models resolve to the local viewer and local geometry', () => {
 });
 
 test('served catalogues select publisher-source male and female assets', () => {
-  assert.equal(catalogue('male-detail').source, 'Z-Anatomy + Open 3D Model + BodyParts3D 4.0');
-  assert.equal(catalogue('male-full').source, 'Z-Anatomy + Open 3D Model + BodyParts3D 4.0');
+  assert.equal(catalogue('male-detail').source, 'Open anatomy + Open 3D Model + BodyParts3D 4.0');
+  assert.equal(catalogue('male-full').source, 'Open anatomy + Open 3D Model + BodyParts3D 4.0');
   const male = catalogue('male-detail');
   assert.equal(male.parts.length, 5208);
   assert.equal(male.parts.some(part => /^pubic hairs?$/i.test(part.name)), false);
@@ -60,11 +60,15 @@ test('served catalogues select publisher-source male and female assets', () => {
   assert.ok(resolveAnatomy('jejunum').some(concept => concept.elements.length > 0));
   assert.equal(male.parts.some(part => part.id.startsWith('FJ') && /ileum|ileocecal junction|mesentery of small intestine/i.test(part.name)), false);
   assert.equal(male.parts.some(part => part.id.startsWith('FJ') && /pancreatic duct tree|deferent duct|superficial dorsal vein of penis/i.test(part.name)), false);
-  assert.equal(resolveAnatomy('Ureters')[0].elements.length, 2);
+  assert.equal(resolveAnatomy('Ureters','male-detail')[0].elements.length,2);
+  const ureters=resolveAnatomy('Ureters')[0].elements;
+  assert.equal(ureters.length,18);
+  for(const side of ['left','right'])assert.equal(ureters.filter(id=>id.startsWith('URETER:male:'+side+':')).length,9);
+  assert.deepEqual(resolveAnatomy('Right femoral artery'),resolveAnatomy('Femoral artery (right)'));
   assert.ok(resolveAnatomy('small intestine').some(concept => concept.elements.length > 0));
   assert.ok(resolveAnatomy('Intestines').some(concept => concept.elements.length >= 8));
   assert.equal(resolveAnatomy('Ductus deferens')[0].elements.length, 2);
-  assert.equal(resolveAnatomy('Blood vessels of the penis')[0].elements.length, 4);
+  assert.equal(resolveAnatomy('Blood vessels of the penis','male-detail')[0].elements.length, 4);
   assert.throws(() => catalogue('female'), /Unknown model/);
   assert.deepEqual(anatomyView({structure: 'TA98FEMALE:A09.1.03.001', model: 'female-ta98'}).systems, ['reproductive']);
   assert.equal(catalogue('female-ta98').parts.some(part=>part.name==='Amnion'),false);
@@ -73,11 +77,27 @@ test('served catalogues select publisher-source male and female assets', () => {
   assert.deepEqual(anatomyView({structure: 'Amnion', model: 'embryo'}).systems,['integumentary']);
 });
 
+for(const [model,count] of [['eye-ta98',208],['retina-ta98',19]]){
+  test(model+' resolves the same complete TA98 selections as the detailed viewer',()=>{
+    assert.equal(new URL(anatomyView({model}).url).searchParams.get('skin'),'0');
+    const selections=catalogue(model).concepts.filter(c=>c.id.startsWith('TA:A15.2.'));
+    assert.equal(selections.length,count);
+    for(const concept of selections){
+      for(const prefix of ['', 'TA98:', 'TA:']){
+        const structure=prefix+concept.ta98Term;
+        assert.deepEqual(resolveAnatomy(structure,model),[concept],structure);
+      }
+      assert.deepEqual(new Set(anatomyView({model,structure:concept.ta98Term}).selectedPieces),
+                       new Set(concept.elements),concept.id);
+    }
+  });
+}
+
 test('cell model exposes its original components through the viewer and MCP', () => {
   const cell = catalogue('cell');
   assert.equal(cell.scope, 'cell');
-  assert.equal(cell.parts.length, 20);
-  assert.equal(cell.parts.every(part => part.colors !== undefined), true);
+  assert.equal(cell.parts.length, 49);
+  assert.deepEqual(cell.parts.filter(p=>p.colors!==undefined).map(p=>p.id),Array.from({length:20},(_,i)=>'CELL:'+i));
   assert.equal(cell.parts.reduce((sum, part) => sum + part.indexCount / 3, 0), cell.triangles);
   const view = anatomyView({structure: 'Nucleolus', model: 'cell'});
   const url = new URL(view.url);
@@ -182,7 +202,8 @@ test('MCP discovery, tool call, and UI resource work together', async () => {
     assert.equal(found.structuredContent.model, 'male-ta98');
     assert.equal(found.structuredContent.matches[0].name, 'Stomach');
     const defaults = await client.callTool({name: 'get_anatomy_options', arguments: {}});
-    assert.deepEqual(defaults.structuredContent.models, ['male-ta98', 'female-ta98', 'brain-ta98', 'embryo', 'cell']);
+    assert.equal(defaults.structuredContent.model,'male-ta98');
+    assert.deepEqual(defaults.structuredContent.models, ['male-ta98', 'sliced-vk', 'female-ta98', 'brain-ta98', 'embryo', 'cell', 'eye-ta98', 'retina-ta98']);
     assert.equal((await client.callTool({name: 'search_anatomy', arguments: {query: 'heart', model: 'male-detail'}})).isError, true);
     const brain = await client.callTool({name: 'show_anatomy', arguments: {model: 'brain-ta98', structure: 'Putamen'}});
     assert.equal(new URL(brain.structuredContent.url).searchParams.get('model'), 'brain-ta98');

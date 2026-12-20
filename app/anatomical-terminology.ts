@@ -1,12 +1,15 @@
 import metadata from './data/ta98-metadata.json';
 import parentIndex from './data/ta98-parents.json';
 import thCellTerms from './data/th-cell-terms.json';
+import thEyeTerms from './data/th-eye-terms.json';
 
 export type Terminology={ta98:string|null;tha:string|null;fma:string|null;latin:string|null;ontology?:string|null;th?:string|null};
 export type IdentifierKind='La'|'TA98'|'TH'|'THA'|'FMA'|'UBERON'|'Atlas'|'HA-G';
 const empty:Terminology={ta98:null,tha:null,fma:null,latin:null};
 /** Terminologia Histologica (H1.00 Cytologia) terms for the cell model; Latin names follow TH. */
 const thCell=thCellTerms as Record<string,{latin:string;th:string}>;
+/** Terminologia Histologica (H3.11.08 eye and related structures) terms of the eye and retinal tissue models, by concept id. */
+const thEye=thEyeTerms as Record<string,{latin:string;th:string}>;
 const THA_CHAPTER='https://ifaa.unifr.ch/Public/EntryPage/TH08Ch100.html';
 const concepts=metadata.byConcept as Record<string,Terminology>;
 const groups=metadata.byGroup as Record<string,Terminology>;
@@ -30,6 +33,11 @@ export function taExactEntityForConcept(id:string):string|undefined{
 }
 
 export function terminologyForConcept(id:string,ta98Term?:string,ta98Kind?:'exact'|'parent'):Terminology{
+ const term=baseTerminology(id,ta98Term,ta98Kind),eye=thEye[id];
+ return eye&&!term.th?{...term,th:eye.th,latin:term.latin??eye.latin}:term;
+}
+
+function baseTerminology(id:string,ta98Term?:string,ta98Kind?:'exact'|'parent'):Terminology{
  if(thCell[id])return {...empty,latin:thCell[id].latin,th:thCell[id].th};
  if(ta98Kind==='parent')return empty;
  const code=ta98Term??/^TA98(?:RECOVERED|REGION|FEMALE)?:(A\d{2}\.\d\.\d{2}\.\d{3}[FM]?)$/.exec(id)?.[1];

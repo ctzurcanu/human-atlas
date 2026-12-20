@@ -14,7 +14,11 @@ try{
   assert.ok(!search.isError);assert.ok(search.structuredContent.matches.length>0);
   console.log(`Search ${query}: ${search.structuredContent.matches.length} matches, ${Math.round(performance.now()-start)} ms round trip`);
  }
- for(const model of ['male-detail','male-full','male','male-ta98','female-ta98','embryo','cell']){
+ const models=['male-ta98','sliced-vk','female-ta98','brain-ta98','embryo','cell','eye-ta98','retina-ta98'];
+ const defaults=await client.callTool({name:'get_anatomy_options',arguments:{}});
+ assert.equal(defaults.structuredContent.model,'male-ta98');
+ assert.deepEqual(defaults.structuredContent.models,models);
+ for(const model of models){
   const options=await client.callTool({name:'get_anatomy_options',arguments:{model}});assert.ok(!options.isError,model+' options: '+options.content[0].text);
   assert.ok(options.structuredContent.models.every(id=>!id.startsWith('local-')));
   if(model==='male-ta98')await verifyMaleTa98Options(options.structuredContent);

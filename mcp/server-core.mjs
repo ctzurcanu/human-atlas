@@ -7,7 +7,7 @@ const UI_URI = 'ui://human-atlas/anatomy-view-v6';
 const UI_MIME = 'text/html;profile=mcp-app';
 
 export function createServer({uiHtml,publicOnly=false,allModels=false}) {
-  // male, female and brain TA98, embryo and cell; the other models only when every model is asked for
+  // Keep the default MCP menu in Pages order.
   const offered = (allModels?Object.keys(MODELS):DEFAULT_MODELS).filter(id=>!publicOnly||!id.startsWith('local-'));
   const modelSchema = z.enum(offered);
   const modelInput=z.union([modelSchema,z.literal('female')]).transform(id=>id==='female'?'female-ta98':id);
@@ -59,7 +59,7 @@ export function createServer({uiHtml,publicOnly=false,allModels=false}) {
     description: 'Find exact names and IDs of structures modeled in Atlas. Search before showing a view when a request is ambiguous.',
     inputSchema: {
       query: z.string().min(1).describe('Anatomical name or atlas ID, such as stomach or sternocostal head.'),
-      model: modelInput.default('male-ta98').describe('Atlas model: male-ta98 (the default), female-ta98, brain-ta98, embryo or cell.'),
+      model: modelInput.default('male-ta98').describe('Defaults to male-ta98. Available models include '+offered.join(', ')+'.'),
     },
     outputSchema: {model:modelSchema,matches:z.array(structureSchema).describe('Matching structures, ordered by relevance; empty when none match.')},
     annotations: {title:'Search Atlas anatomy',readOnlyHint: true,destructiveHint:false,openWorldHint:false},

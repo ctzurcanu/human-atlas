@@ -27,8 +27,8 @@ export function buildIframeUi() {
 export function buildMcpUi() {
  return building ??= (async () => {
   const path = value => fileURLToPath(new URL(value, import.meta.url));
-  // The Pages catalogue references the geometry from this female model release.
-  const femaleAssets=process.env.VITE_FEMALE_TA98_ASSETS??'https://raw.githubusercontent.com/ctzurcanu/human-atlas/07e242b964073c7b73212bf40173669795070891/public/';
+  // This release includes the female, brain and Visible Korean geometry banks used by Pages.
+  const femaleAssets=process.env.VITE_FEMALE_TA98_ASSETS??'https://raw.githubusercontent.com/ctzurcanu/human-atlas/e28785e3ca17d6c9372df66e6932374169693b86/public/';
   const bundle = await build({
    configFile: false, logLevel: 'silent', root: path('../'), publicDir: false,
    base: 'https://ctzurcanu.github.io/human-atlas/',

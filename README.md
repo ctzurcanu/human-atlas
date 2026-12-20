@@ -1,6 +1,21 @@
 # Human Atlas
 
-An interactive 3D anatomy explorer built with React, Three.js, and targeted publisher geometry: **5,209 selectable surfaces**, **4,669 named concepts**, and **10,391,079 triangles** in the default **Male · detailed** model. The standard BodyParts3D male and female TA98 references are also available. Confirmed duplicate imports are excluded for bowel, pancreatic duct, deferent ducts, dorsal penile veins, hand and wrist bones, and selected upper-body vessels.
+Human Atlas is an interactive 3D anatomy explorer built with React and Three.js. Pages and MCP both default to **Male TA98**.
+
+| Model | URL and MCP model ID |
+|---|---|
+| Male TA98 | `male-ta98` |
+| Male · Visible Korean sliced | `sliced-vk` |
+| Female · TA98 | `female-ta98` |
+| Brain · TA98 detailed | `brain-ta98` |
+| Embryo 3month | `embryo` |
+| Human eukaryotic cell | `cell` |
+| Left Eye | `eye-ta98` |
+| Retinal Tissue | `retina-ta98` |
+
+[Left Eye and Retinal Tissue](TA98-EYE-MODEL.md) use the complete `local-eye-ta98` and `local-retina-ta98` datasets. The corresponding standalone packages retain the source notices and use self-contained geometry and texture URLs.
+
+The TA98 hierarchy has 2,397 entries with direct selections on the male model and 2,521 on the female model. The denominator is 7,474 catalogue entries across both sexes. These counts include existing grouped and schematic selections. They measure navigation coverage and do not establish anatomical completeness. See `server/pages-models.test.mjs` for the checks.
 
 **[Explore the live demo](https://ctzurcanu.github.io/human-atlas/)**
 
@@ -146,7 +161,7 @@ Open a view, choose the model and layers you want, then use **Share and save thi
 <iframe src="https://ctzurcanu.github.io/human-atlas/?model=female-ta98&amp;embed=1&amp;ui=systems%2Copen" title="Human Atlas interactive anatomy viewer" loading="lazy" style="width:100%;height:600px;border:0" allowfullscreen></iframe>
 ```
 
-You can use `model=male-detail`, `male-full`, or `male` instead of `female-ta98`. Set a fixed or responsive height on the iframe; 600px gives the controls room, and the minimum supported height is 340px. The `ui` parameter is a comma-separated list of visible controls: `model`, `search`, `study`, `systems`, `camera`, `explode`, `details`, `open`, and `download`. Use `ui=` for a bare viewer. If `ui` is omitted, the default controls are model, search, systems, details, and open; Study, Camera controls, Explode, and PNG download are off by default. The Systems button works independently of Explode. Named views are stored only in the browser where they were saved; the generated URL and iframe code can be shared separately.
+Use any of the eight model IDs above. Older links to `male-detail`, `male-full` and `male` remain readable. Set a fixed or responsive height on the iframe; 600px gives the controls room, and the minimum supported height is 340px. The `ui` parameter is a comma-separated list of visible controls: `model`, `search`, `study`, `systems`, `camera`, `explode`, `details`, `open`, and `download`. Use `ui=` for a bare viewer. If `ui` is omitted, the default controls are model, search, systems, details, and open; Study, Camera controls, Explode, and PNG download are off by default. The Systems button works independently of Explode. Named views are stored only in the browser where they were saved; the generated URL and iframe code can be shared separately.
 
 ## Use with an MCP client
 

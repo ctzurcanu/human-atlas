@@ -36,6 +36,7 @@ export const MAJOR_SYSTEMS=[
  {id:'lymphatic',name:'Lymphatic system',source:'lymphatic'},
  {id:'nervous',name:'Nervous system',source:'nervous'},
  {id:'reproductive',name:'Reproductive system',source:'reproductive'},
+ {id:'virtual',name:'Virtual',source:'regions'},
 ] as const;
 export type MajorSystemId=typeof MAJOR_SYSTEMS[number]['id'];
 const isSkin=(entry:AnatomyEntry)=>entry.parts.every(isSkinPart);
@@ -258,7 +259,7 @@ function skinDetailFor(parts:Part[]):string[]{
 }
 
 const GENERIC_TA_PARENTS=new Set(['human body','the integument','alimentary system','muscles','bones','joints','arteries','veins','nerves','regions of human body','lymphatic system','nervous system','peripheral nervous system','central nervous system','respiratory system','digestive system','circulatory system','urinary system','integumentary system','skeletal system','muscular system','endocrine system','exocrine system','reproductive system']);
-const GROUP_CHAPTERS:Record<MajorSystemId,string[]>={respiratory:['A06'],digestive:['A05'],circulatory:['A12'],urinary:['A08'],integumentary:['A01','A16'],skeletal:['A02','A03'],muscular:['A04'],endocrine:['A11'],exocrine:['A05','A15','A16'],lymphatic:['A13'],nervous:['A14','A15'],reproductive:['A09']};
+const GROUP_CHAPTERS:Record<MajorSystemId,string[]>={virtual:[],respiratory:['A06'],digestive:['A05'],circulatory:['A12'],urinary:['A08'],integumentary:['A01','A16'],skeletal:['A02','A03'],muscular:['A04'],endocrine:['A11'],exocrine:['A05','A15','A16'],lymphatic:['A13'],nervous:['A14','A15'],reproductive:['A09']};
 const normalizedGroup=(name:string)=>name.toLowerCase().replace(/\bmuscle\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function ancestryFor(entry:AnatomyEntry,groupCounts:Map<string,number>):string[]{
  const chapter=(entry.terminology.ta98??entry.ta98Term)?.slice(0,3)??taChapterForConcept(entry.id);
@@ -356,9 +357,9 @@ export function hierarchyEntries(atlas:Atlas):AnatomyEntry[]{
   }
  }
  // Model-declared branches (the brain's Tracts: Brain > Tracts > group > subgroup) place their members in the Systems tree.
- for(const placement of (atlas as Atlas&{assemblyPaths?:{path:string[];partIds:string[]}[]}).assemblyPaths??[]){
+ for(const placement of (atlas as Atlas&{assemblyPaths?:{path:string[];partIds:string[];majorSystem?:MajorSystemId}[]}).assemblyPaths??[]){
   const ids=new Set(placement.partIds);
-  for(const entry of entries)if(entry.parts.length&&entry.parts.every(p=>ids.has(p.id)))entry.assemblySystemPath=[...placement.path];
+  for(const entry of entries)if(entry.parts.length&&entry.parts.every(p=>ids.has(p.id))){entry.assemblySystemPath=[...placement.path];if(placement.majorSystem)entry.assemblyMajorSystem=placement.majorSystem;}
  }
  const liver=liverControlRegistry(atlas);
  const tongue=tongueRegistry(atlas);

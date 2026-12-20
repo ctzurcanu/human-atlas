@@ -3,6 +3,10 @@
 The application code is distributed under [GNU GPLv3](LICENSE). Original upstream application code is copyright © 2026 ashemag; its [MIT notice](LICENSES/MIT-upstream.txt) remains available. Anatomical datasets and other components retain their own licenses.
 
 
+## Detailed left eye and retinal tissue
+
+The detailed left eye uses the 3D4Medical eye model, BioDigital retinal vessels and orbital structures from the female TA98 atlas. The retinal tissue model uses 3D4Medical retinal layers and photoreceptor cells. The catalogues retain the local-viewing restrictions recorded by the source importer. Repackaging changes the asset URLs only.
+
 <a id="open-anatomy-source"></a>
 ## Detailed male: Z-Anatomy
 

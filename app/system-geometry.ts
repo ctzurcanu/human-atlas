@@ -1,3 +1,4 @@
+import {withBodyLaterality} from './body-laterality';
 import type {Atlas, Part} from './anatomy';
 
 type Offsets = Pick<Part, 'chunk'|'positions'|'normals'|'indices'|'uvs'|'colors'|'normalSigns'|'tissueChart'|'gastricLumen'>;
@@ -7,6 +8,7 @@ type PackagedAtlas = Atlas & {sourceGeometry?:{chunks:Atlas['chunks']; parts:Rec
 /** Verified source poses identify anatomy. The renderer reads the same bytes
  * from the system banks, whose offsets can differ from the original poses. */
 export function withSystemGeometry(atlas:PackagedAtlas):Atlas {
+ atlas=withBodyLaterality(atlas);
  const {sourceGeometry, ...model} = atlas;
  if (!sourceGeometry) return atlas;
  const parts = model.parts.map(part => {
