@@ -640,3 +640,8 @@ body .studio[data-compare-side=right] :is(.detail-sheet,.search-panel,.section-p
 .breadcrumb-more{color:var(--muted-foreground);font-size:11px}
 .hierarchy-more-button{justify-self:start;border:0;background:none;padding:2px 0;color:var(--muted-foreground);font-size:11px;text-decoration:underline;cursor:pointer}
 .hierarchy-more-button:hover{color:var(--foreground)}
+
+.virtual-tree{border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:4px}
+.virtual-note{margin:2px 8px 5px 28px;color:var(--muted-foreground);font-size:11px;line-height:1.4}
+.virtual-tree .tree-label[aria-pressed=true]{color:var(--foreground);font-weight:600}
+.virtual-tree .tree-name{white-space:normal}

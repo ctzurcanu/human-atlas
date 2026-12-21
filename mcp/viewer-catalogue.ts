@@ -1,3 +1,4 @@
+import {hepaticConnectionRegistry} from '../app/hepatic-connection-controls';
 import type {Atlas} from '../app/anatomy';
 import {withReviewedCatalogueIdentities} from '../app/reviewed-catalogue-identities';
 import {withPreferredSourceRepresentations} from '../app/preferred-source-representations';
@@ -9,6 +10,8 @@ export function selectableCatalogue(data:Atlas & {selectableHidden?:string[]}) {
  // The packaged model specifies which initially hidden controls can be selected.
  const hidden=new Set(atlas.defaultHidden);
  for(const id of data.selectableHidden??[])hidden.delete(id);
+ const ducts=hepaticConnectionRegistry(atlas);
+ if(ducts?.marker.wholePartIds.length===1)for(const id of ducts.marker.regionPartIds)hidden.delete(id);
  const parts=atlas.parts.filter(part=>!part.suppressed&&!hidden.has(part.id));
  const available=new Set(parts.map(part=>part.id));
  const concepts=atlas.concepts.flatMap(concept=>{

@@ -1,3 +1,4 @@
+import VirtualTree from './virtual-tree';
 import {meshCount,separateOrganModels} from './organ-models';
 import SeparateOrganModelLinks from './separate-organ-model-links';
 import HierarchyCount from './hierarchy-count';
@@ -49,7 +50,7 @@ function TreeCheck({name,enabled,total,onClick}: {name:string;enabled:number;tot
 
 export default function SystemTree({atlas,mode,state,setState,onChoose,choice}: {atlas:Atlas;mode:Hierarchy;state:SceneState;setState:(update:Update)=>void;onChoose:(concept:HierarchyChoice,toggle?:boolean)=>void;choice?:HierarchyChoice}){
  const entries=useMemo(()=>hierarchyEntries(atlas),[atlas]);
- const availableParts=useMemo(()=>atlas.parts.filter(part=>!part.suppressed),[atlas]);
+ const availableParts=useMemo(()=>atlas.parts.filter(part=>!part.suppressed&&!part.componentOnly),[atlas]);
  const tree=useMemo(()=>buildSystemTree(entries,mode,atlas),[entries,mode,atlas]);
  const references=useMemo(()=>liverReferenceChoices(atlas),[atlas]);
  const [expanded,setExpanded]=useState<Set<string>>(()=>new Set(['all']));
@@ -87,6 +88,7 @@ export default function SystemTree({atlas,mode,state,setState,onChoose,choice}: 
   </div>;
  };
  return <nav className="system-tree" aria-label={atlas.scope==='cell'?(mode==='systems'?'Cell functions and components':'Cell compartments and components'):mode==='systems'?'Anatomical systems and structures':'Anatomical regions and structures'}>
+  {mode==='systems'&&<VirtualTree tree="systems" atlas={atlas} state={state} setState={setState}/>}
   <div className="tree-row tree-root" style={rowStyle(0)}>
    <button type="button" className="tree-expander" aria-label={`${expanded.has('all')?'Collapse':'Expand'} All`} data-connect-key="all" aria-expanded={expanded.has('all')} onClick={()=>toggleOpen('all')}>{expanded.has('all')?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>
    <button type="button" className="tree-label" onClick={()=>onChoose(hierarchyChoice(`${mode}:all`,'All',availableParts,tree.map(branch=>hierarchyChoice(`${mode}:${branch.id}`,branch.name,branch.parts,branch.nodes.map((node,index)=>anatomyNodeChoice(node,`${mode}:${branch.id}:${index}`)),branch.terminology)),terminologyForGroup('All')))} title={terminologyTitle(atlas.scope==='cell'?'All cell components':'All · human body',terminologyForGroup('All'),`hierarchy:${mode}:all`)}><span className="tree-name">All</span><span className="tree-count">{meshCount(availableParts).toLocaleString()}</span></button>

@@ -1,3 +1,4 @@
+import {selectedSkullRegion} from './skull-regions';
 import bodyReview from './data/body-ta98-selections.json';
 import {isSurfaceOnly,surfaceWholes} from './surface-companion';
 import {liverCompletionLabelReference} from './liver-completion-controls';
@@ -42,16 +43,18 @@ export function selectedAnatomyLabels(atlas:Atlas,selected:string[],choice:Hiera
   const resolved=anatomicalComponentIds(group,group.elements.flatMap(id=>{const p=parts.get(id);return p?anatomicalRelations(p,atlas.parts):[];}),parts,atlas.concepts);cache.set(key,resolved);return resolved;
  };
  const result:AnatomyLabelItem[]=[],used=new Set<string>();
- // Show each numbered rib once when all 12 pairs are selected. Individual
- // patches otherwise produce indistinguishable "Body" or "Head" callouts.
- if(!expanded&&atlas.sex&&atlas.delivery?.sourceAtlasSha256===bodyReview[atlas.sex].source){
-  const ribs=bodyReview[atlas.sex].selections['A02.3.01.001'];
-  if(ids.size===ribs.count){
-   const wanted=new Set(ribs.concepts);
-   const groups=atlas.concepts.filter(c=>wanted.has(c.id));
-   const members=new Set(groups.flatMap(c=>c.elements));
-   if(groups.length===24&&members.size===ids.size&&[...members].every(id=>ids.has(id))){
-    return groups.map(c=>({id:c.id,name:c.name,members:[...c.elements],components:[],choice:c}));
+ // Numbered rib labels cover the selected surfaces only. An original
+ // concept can also own provisional overlays absent from the body selection.
+ if(!expanded&&atlas.sex&&ids.size>0&&atlas.delivery?.sourceAtlasSha256===bodyReview[atlas.sex].source){
+  const ribs=atlas.concepts.find(c=>c.elements.length===ids.size&&/^TA98BODY:A02\.3\.01\.00[1-4]$/.test(c.id)
+   &&c.elements.every(id=>ids.has(id)));
+  if(ribs){
+   const wanted=new Set(bodyReview[atlas.sex].ribLabels);
+   const groups=atlas.concepts.filter(c=>wanted.has(c.id))
+    .map(c=>({...c,elements:c.elements.filter(id=>ids.has(id))})).filter(c=>c.elements.length);
+   const members=groups.flatMap(c=>c.elements);
+   if(members.length===ids.size&&new Set(members).size===ids.size){
+    return groups.map(c=>({id:c.id,name:c.name,members:c.elements,components:[],choice:c}));
    }
   }
  }
@@ -75,9 +78,11 @@ export function selectedAnatomyLabels(atlas:Atlas,selected:string[],choice:Hiera
  if(tongueComponents)return tongueComponents.filter(c=>c.elements.every(id=>ids.has(id))).map(c=>({id:c.id,name:c.name,members:[...c.elements],components:[],choice:c,anchor:tongueLabelReference(atlas,c)}));
  const spinalComponents=expanded&&choice?spinalCordComponentChoices(atlas,choice):undefined;
  if(spinalComponents)return spinalComponents.length?spinalComponents.filter(c=>c.elements.every(id=>ids.has(id))).map(c=>({id:c.id,name:c.name,members:[...c.elements],components:[],choice:c})):[{id:choice!.id,name:choice!.name,members:[...choice!.elements],components:[],choice}];
- const reference=choice&&(carotidSurfaceLabelReference(atlas,choice)??tongueLabelReference(atlas,choice)??urinaryLabelReference(atlas,choice)??diaphragmLabelReference(atlas,choice)??cardiacSurfaceLabelReference(atlas,choice)??cardiacSiteLabelReference(atlas,choice)??liverSurfaceLabelReference(atlas,choice)??liverLandmarkLabelReference(atlas,choice)??liverCompletionLabelReference(atlas,choice));
+ const skull=selectedSkullRegion(atlas,choice);
+ const reference=choice&&(skull?.anchor??carotidSurfaceLabelReference(atlas,choice)??tongueLabelReference(atlas,choice)??urinaryLabelReference(atlas,choice)??diaphragmLabelReference(atlas,choice)??cardiacSurfaceLabelReference(atlas,choice)??cardiacSiteLabelReference(atlas,choice)??liverSurfaceLabelReference(atlas,choice)??liverLandmarkLabelReference(atlas,choice)??liverCompletionLabelReference(atlas,choice));
  if(reference&&choice&&choice.elements.every(id=>ids.has(id))){
-  result.push({id:choice.id,name:choice.name,members:[...choice.elements],components:[],choice,anchor:reference});
+  const name=skull?.region.variant&&!choice.name.endsWith(' (variant)')?choice.name+' (variant)':choice.name;
+  result.push({id:choice.id,name,members:[...choice.elements],components:[],choice,anchor:reference});
   choice.elements.forEach(id=>used.add(id));
  }
  const addGroup=(group:HierarchyChoice,children:string[])=>{

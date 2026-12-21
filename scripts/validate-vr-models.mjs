@@ -4,7 +4,7 @@ import {gunzipSync} from 'node:zlib';
 import {build} from 'esbuild';
 import * as T from 'three';
 
-const bundle=await build({entryPoints:['app/vr-anatomy.ts'],bundle:true,platform:'node',format:'esm',write:false,define:{'import.meta.env.BASE_URL':'"/"'}});
+const bundle=await build({entryPoints:['app/vr-anatomy.ts'],bundle:true,platform:'node',format:'esm',write:false,define:{'import.meta.env.BASE_URL':'"/"','import.meta.env.VITE_FEMALE_TA98_ASSETS':'undefined'}});
 const {loadVrAnatomy}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async url=>new Response(await readFile(`public${url}`));

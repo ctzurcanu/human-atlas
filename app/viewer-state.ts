@@ -1,3 +1,6 @@
+import type {HierarchyChoice} from './hierarchy-choice';
+import {selectedSkullRegion} from './skull-regions';
+import {virtualSelection} from './virtual-anatomy';
 import {bodySelection} from './body-selections';
 import {dermatomeTerritories} from './dermatome-colors';
 import {isSurfaceSystem,type Atlas,type Part,type SceneState,type SystemId,type View} from './anatomy';
@@ -64,6 +67,7 @@ export function partVisible(p:Part,s:SceneState,parts?:readonly Part[]){
  if(p.suppressed)return false;
  if(liverAlternativeActive(p,s))return false;
  const sets=visibilitySets(s);
+ if(/^DMT[AM]:/.test(p.id)&&!sets.selected.has(p.id))return false;
  const spinalReference=(p as Part&{spinalBoundaryReference?:{ownerPartId:string}}).spinalBoundaryReference;
  if(spinalReference&&(!sets.selected.has(p.id)||sets.selected.has(spinalReference.ownerPartId)))return false;
  // A wall assembly stays selected while peeling its constituent tissues.
@@ -81,6 +85,7 @@ export function partVisible(p:Part,s:SceneState,parts?:readonly Part[]){
 // lie entirely on either side of a cut. Selection alone must not add a piece.
 export function sectionPartVisible(p:Part,s:SceneState){
  const sets=visibilitySets(s);
+ if(/^DMT[AM]:/.test(p.id)&&!sets.selected.has(p.id))return false;
  const spinalReference=(p as Part&{spinalBoundaryReference?:{ownerPartId:string}}).spinalBoundaryReference;
  if(spinalReference&&(!sets.selected.has(p.id)||sets.selected.has(spinalReference.ownerPartId)))return false;
  if(p.suppressed||s.depth!==undefined&&sets.depthHidden.has(depthLayerFor(p)))return false;
@@ -129,11 +134,12 @@ export function readViewUrl(search:string,atlas:Atlas,base:SceneState):SceneStat
  const legacyDepth=LEGACY_PEEL_LAYERS.slice(0,Math.round(number(q.get('peel'),0,7,0))).flat();
  const depth=atlas.scope!=='cell'&&q.has('dp')?number(q.get('dp'),0,1,0):undefined;
  const depthHidden=atlas.scope==='cell'?[]:(q.has('depth')?q.get('depth')!.split(','):depth!==undefined?completedDepthLayers(depth):legacyDepth).filter(id=>DEPTH_LAYERS.some(layer=>layer.id===id));
- return {...base,dermatomeSelected:q.get('dermSelect')?.split(',').filter(id=>dermatomeTerritories.includes(id)),dermatomeHidden:q.get('dermHide')?.split(',').filter(id=>dermatomeTerritories.includes(id)),guestExtensions:q.get('bioExpand')?.split(',').filter(id=>/^HGNC:\d+$/.test(id)),guestView:q.get('bioView')?.slice(0,80)??undefined,guestQuery:q.get('bio')?.slice(0,200)??undefined,focus:number(q.get('focus'),0,1,0),selected,view:VIEWS.includes(view)?view:base.view,region:atlas.scope==='cell'?'all':REGIONS.includes(region as never)?region:'all',contextOpacity:number(q.get('context'),0,1,1),skinOpacity:number(q.get('skin'),0,1,base.skinOpacity??.1),peel:0,depth,depthHidden,hidden,isolate:q.get('isolate')==='1',explode:number(q.get('explode'),0,1,0),rotate:q.get('rotate')==='1',labels:q.get('labels')!=='0',visible,sections,activeSection,section:sections[activeSection],camera:cam&&validCamera(cam)?cam:!q.has('view')&&!q.has('focus')&&!selected.length?base.camera:undefined};
+ return {...base,virtual:virtualSelection(atlas,q.get('virtual')),dermatomeSelected:q.get('dermSelect')?.split(',').filter(id=>dermatomeTerritories.includes(id)),dermatomeHidden:q.get('dermHide')?.split(',').filter(id=>dermatomeTerritories.includes(id)),guestExtensions:q.get('bioExpand')?.split(',').filter(id=>/^HGNC:\d+$/.test(id)),guestView:q.get('bioView')?.slice(0,80)??undefined,guestQuery:q.get('bio')?.slice(0,200)??undefined,focus:number(q.get('focus'),0,1,0),selected,view:VIEWS.includes(view)?view:base.view,region:atlas.scope==='cell'?'all':REGIONS.includes(region as never)?region:'all',contextOpacity:number(q.get('context'),0,1,1),skinOpacity:number(q.get('skin'),0,1,base.skinOpacity??.1),peel:0,depth,depthHidden,hidden,isolate:q.get('isolate')==='1',explode:number(q.get('explode'),0,1,0),rotate:q.get('rotate')==='1',labels:q.get('labels')!=='0',visible,sections,activeSection,section:sections[activeSection],camera:cam&&validCamera(cam)?cam:!q.has('view')&&!q.has('focus')&&!selected.length?base.camera:undefined};
 }
-export function viewUrl(base:string,model:string,s:SceneState,camera?:number[],atlas?:Atlas){
+export function viewUrl(base:string,model:string,s:SceneState,camera?:number[],atlas?:Atlas,choice?:HierarchyChoice|null){
  const delivery=viewParameters(base).get('delivery');
  const url=new URL(base);url.search='';url.hash='';const q=url.searchParams;q.set('model',model);if(s.view!=='three-quarter')q.set('view',s.view);if(s.guestView)q.set('bioView',s.guestView);if(s.guestExtensions?.length)q.set('bioExpand',s.guestExtensions.join(','));if(s.guestQuery)q.set('bio',s.guestQuery);if(s.dermatomeHidden?.length)q.set('dermHide',s.dermatomeHidden.join(','));if(s.dermatomeSelected?.length)q.set('dermSelect',s.dermatomeSelected.join(','));
+ if(s.virtual?.length)q.set('virtual',s.virtual.join(','));
  if((model==='local-ta98'||model==='local-female-ta98')&&(delivery==='0'||delivery==='1'))q.set('delivery',delivery);
  const host=viewParameters(base).get('host');if(model==='brain-ta98'&&(host==='male-ta98'||host==='female-ta98'))q.set('host',host);
  if(model==='local-female-ta98'&&atlas?.hepaticBoundaryPreview?.localReviewOnly&&!atlas.hepaticBoundaryPreview.ordinaryAtlasInstalled)q.set('hepatic',atlas.hepaticBoundaryPreview.variant??'repair');
@@ -141,10 +147,13 @@ export function viewUrl(base:string,model:string,s:SceneState,camera?:number[],a
  // them as explicit hides would hide their replacements on the next load.
  const suppressed=atlas?new Set(atlas.parts.filter(part=>part.suppressed).map(part=>part.id)):undefined;
  const persistentHidden=(s.hidden??[]).filter(id=>!suppressed?.has(id));
- const packedSelection=atlas&&s.selected.length?packPartIds(s.selected,atlas,false):undefined;
+ // Packed part IDs alone cannot distinguish two regions on one bone.
+ const skull=atlas&&choice&&choice.elements.length===s.selected.length&&choice.elements.every(id=>s.selected.includes(id))
+  ?selectedSkullRegion(atlas,choice):undefined;
+ const packedSelection=!skull&&atlas&&s.selected.length?packPartIds(s.selected,atlas,false):undefined;
  const packedHidden=atlas&&persistentHidden.length?packPartIds(persistentHidden,atlas,true):undefined;
  if(packedSelection||packedHidden)q.set('p',partFingerprint(atlas!));
- if(packedSelection)q.set('s',packedSelection);else s.selected.forEach(id=>q.append('select',id));
+ if(skull)q.set('select',skull.code);else if(packedSelection)q.set('s',packedSelection);else s.selected.forEach(id=>q.append('select',id));
  if(packedHidden)q.set('h',packedHidden);else persistentHidden.forEach(id=>q.append('hide',id));
  if(atlas?.defaultHidden?.length&&!persistentHidden.length){q.set('p',partFingerprint(atlas));q.set('h','');}
  if(atlas&&s.visible.every(id=>URL_SYSTEMS.includes(id))){const mask=URL_SYSTEMS.reduce((value,id,index)=>s.visible.includes(id)?value+2**index:value,0);q.set('l',mask.toString(36));}else q.set('layers',s.visible.join(','));

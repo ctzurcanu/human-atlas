@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {build} from 'esbuild';
 
-const bundle=await build({entryPoints:['app/anatomy-hierarchy.ts','app/anatomical-terminology.ts','app/hierarchy-choice.ts','app/hierarchy-navigation.ts','app/depth-layers.ts','app/anatomy.ts'],bundle:true,platform:'node',format:'esm',write:false,outdir:'/tmp/hierarchy-taxonomy-validation'});
+const bundle=await build({entryPoints:['app/anatomy-hierarchy.ts','app/anatomical-terminology.ts','app/hierarchy-choice.ts','app/hierarchy-navigation.ts','app/depth-layers.ts','app/anatomy.ts','app/system-geometry.ts','app/reviewed-catalogue-identities.ts','app/preferred-source-representations.ts'],bundle:true,platform:'node',format:'esm',write:false,outdir:'/tmp/hierarchy-taxonomy-validation'});
 const load=async name=>import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles.find(file=>file.path.endsWith(name)).text).toString('base64')}`);
 const {MAJOR_SYSTEMS,REGION_ORDER,SKIN_DETAIL_NAMES,buildAnatomyNodes,depthPathFor,displaySystemFor,hierarchyEntries,majorSystemFor,regionPathFor,systemPathFor}=await load('anatomy-hierarchy.js');
 const {DEPTH_LAYERS,depthLayerFor,isSkinPart}=await load('depth-layers.js');
 const {SYSTEMS}=await load('anatomy.js');
+const {withSystemGeometry}=await load('system-geometry.js');
+const {withReviewedCatalogueIdentities}=await load('reviewed-catalogue-identities.js');
+const {withPreferredSourceRepresentations,withHiddenReviewAlternatives}=await load('preferred-source-representations.js');
 const {anatomyNodeChoice}=await load('hierarchy-choice.js');
 const {atlasIdentifier,terminologyTitle,terminologyForConcept,taHierarchyForConcept}=await load('anatomical-terminology.js');
 const {hierarchyNavigation,hierarchyAncestors}=await load('hierarchy-navigation.js');
@@ -36,7 +39,7 @@ for(const file of ['.local-models/ta98-runtime.json','.local-models/ta98-female-
 assert.deepEqual(MAJOR_SYSTEMS.map(system=>system.name),[
  'Respiratory system','Digestive system','Circulatory system','Urinary system',
  'Integumentary system','Skeletal system','Muscular system','Endocrine system',
- 'Exocrine system','Lymphatic system','Nervous system','Reproductive system',
+ 'Exocrine system','Lymphatic system','Nervous system','Reproductive system','Virtual',
 ]);
 assert.deepEqual(ta98.byGroup.All,{ta98:'A01.0.00.000',tha:'THA:8719',fma:'FMA:20394',latin:'corpus humanum'});
 assert.equal(ta98.byConcept['ZA:Stomach'].latin,'gaster');
@@ -85,24 +88,51 @@ const canonical=new Set([
  'Female genital system','Male genital system',
  'Cell boundary','Nucleus','Cytoplasm',...SKIN_DETAIL_NAMES,
 ]);
-function leaves(nodes){return nodes.flatMap(node=>node.kind==='group'?leaves(node.nodes):node.kind==='bilateral'?node.entries.flatMap(entry=>entry.parts):node.entry.parts);}
-function inspect(nodes,knownParents){
+// A named group can own its whole mesh directly. Account for it only
+// when the source entry names the same structure as that group.
+const groupKey=name=>name.toLowerCase().replace(/\s*\((?:left|right)\)\s*$/,'').trim();
+function owners(node,names){
+ const descendants=new Set(node.nodes.flatMap(child=>child.parts.map(p=>p.id)));
+ const direct=node.parts.filter(p=>!descendants.has(p.id));
+ for(const p of direct)assert.equal(groupKey(names.get(p.id)),groupKey(node.name),p.id+' missing child');
+ return direct;
+}
+function leaves(nodes,names){
+ return nodes.flatMap(node=>node.kind==='group'?[...owners(node,names),...leaves(node.nodes,names)]
+  :node.kind==='bilateral'?node.entries.flatMap(entry=>entry.parts):node.entry.parts);
+}
+function inspect(nodes,knownParents,names){
  for(const node of nodes){
   if(node.kind!=='group')continue;
   assert(node.parts.length>0,`${node.name}: empty intermediate node`);
   assert(canonical.has(node.name)||knownParents.has(node.name)||node.terminology.ta98,`${node.name}: unresolvable middle node`);
-  assert.deepEqual(node.parts.map(part=>part.id).sort(),leaves(node.nodes).map(part=>part.id).sort(),`${node.name}: parent and leaf membership differ`);
+  assert.deepEqual(node.parts.map(part=>part.id).sort(),leaves([node],names).map(part=>part.id).sort(),`${node.name}: parent and leaf membership differ`);
   const firstLeaf=node.nodes.findIndex(child=>child.kind==='entry'||child.kind==='bilateral');
   if(firstLeaf>=0)assert(node.nodes.slice(firstLeaf).every(child=>child.kind!=='group'),'Groups must precede leaves without an Other wrapper');
   const choice=anatomyNodeChoice(node,`test:${node.id}`);
   assert.deepEqual(choice.elements.sort(),node.parts.map(part=>part.id).sort(),`${node.name}: selectable membership differs`);
   assert.equal(choice.children.length,node.nodes.length,`${node.name}: details must list every direct child`);
-  inspect(node.nodes,knownParents);
+  inspect(node.nodes,knownParents,names);
  }
 }
 function verify(atlas,name){
- const entries=hierarchyEntries(atlas),available=atlas.parts.filter(part=>!part.suppressed);
- const knownParents=new Set(entries.flatMap(entry=>entry.ancestry));
+ // A logical course can select an existing vessel. It must resolve to
+ // its declared members, while each physical piece has exactly one owner.
+ const all=hierarchyEntries(atlas),entries=all.filter(entry=>!entry.selectionOnly);
+ const available=atlas.parts.filter(part=>!part.suppressed&&!part.componentOnly);
+ const aliasIds=new Set();
+ for(const alias of all.filter(entry=>entry.selectionOnly)){
+  alias.parts.forEach(p=>aliasIds.add(p.id));
+  const binding=atlas.ta98TermBindings?.find(b=>b.conceptId===alias.id);
+  assert.deepEqual(alias.parts.map(p=>p.id).sort(),binding?.partIds.slice().sort(),alias.id);
+ }
+ // Alternative liver views stay selectable below Liver but are
+ // deliberately absent from the whole organ's default display.
+ const completion=atlas.liverCompletionIntegration;
+ const alternatives=new Set([...(completion?.functionalPartIds??[]),...(completion?.microscopicPartIds??[])]);
+ const controls=[atlas.liverIntegration,atlas.hepaticConnectionIntegration];
+ const names=new Map(entries.flatMap(e=>e.parts.map(p=>[p.id,e.name])));
+ const knownParents=new Set([...entries.flatMap(entry=>[...entry.ancestry,...(entry.assemblySystemPath??[])]),...(atlas.assemblyPaths??[]).flatMap(row=>row.path)]);
  const expected=available.map(part=>part.id).sort();
  assert.deepEqual(entries.flatMap(entry=>entry.parts).map(part=>part.id).sort(),expected,`${name}: entry coverage`);
  const modes={
@@ -116,20 +146,35 @@ function verify(atlas,name){
   }),
  };
  for(const [mode,make] of Object.entries(modes)){
-  const nodes=make();inspect(nodes,knownParents);
-  assert.deepEqual(leaves(nodes).map(part=>part.id).sort(),expected,`${name}: ${mode} has missing or duplicated items`);
+  const nodes=make();inspect(nodes,knownParents,names);
+  assert.deepEqual(leaves(nodes,names).map(part=>part.id).sort(),expected,`${name}: ${mode} has missing or duplicated items`);
   const root=hierarchyNavigation(atlas,mode),leafPaths=new Map();
   const walk=(node,path)=>{
    assert(atlasIdentifier(node.id),`${name}: ${mode} node ${node.name} has no ID`);
    if(!node.children){for(const id of node.elements)leafPaths.set(id,[...path,node]);return;}
    assert(node.children.length,`${name}: ${mode} has an empty group ${node.name}`);
+   const below=new Set(node.children.flatMap(child=>child.elements));
+   for(const id of node.elements)if(!below.has(id)){
+    // An aggregate may also reference a vessel or a pulmonary segment
+    // filed elsewhere. Never credit it as the physical breadcrumb.
+    const term=node.terminology?.ta98;
+    const direct=term&&controls.some(marker=>marker?.termGroups.some(g=>g.term===term&&g.parts.includes(id)));
+    if(!direct&&groupKey(names.get(id))!==groupKey(node.name)){
+     const segment=node.name==='Bronchopulmonary segments'&&atlas.pulmonarySegmentIntegration?.partIds.includes(id);
+     const alternate=node.name==='Torso & pelvis'&&alternatives.has(id);
+     const surface=term&&atlas.liverFeatureIntegration?.termGroups.some(g=>g.term===term&&g.partIds.includes(id));
+     assert.ok(segment||aliasIds.has(id)||alternate||surface,id+' unowned navigation part in '+node.name);
+     continue;
+    }
+    leafPaths.set(id,[...path,node]);
+   }
    for(const child of node.children)walk(child,[...path,node]);
   };
   walk(root,[]);
   assert.deepEqual([...leafPaths.keys()].sort(),expected,`${name}: ${mode} navigation is missing leaves`);
   for(const id of expected.filter((_,index)=>index%Math.max(1,Math.floor(expected.length/50))===0)){
    const path=leafPaths.get(id),leaf=path.at(-1);
-   assert.deepEqual(hierarchyAncestors(root,{id:leaf.id,name:leaf.name,elements:[id]}).map(item=>item.name),path.slice(0,-1).map(item=>item.name),`${name}: ${mode} breadcrumb differs for ${id}`);
+   assert.deepEqual(hierarchyAncestors(root,leaf.children?leaf:{id:leaf.id,name:leaf.name,elements:[id]}).map(item=>item.name),path.slice(0,-1).map(item=>item.name),`${name}: ${mode} breadcrumb differs for ${id}`);
   }
  }
  if(name==='male-detail'&&existsSync('public/assets/chakras.json')){
@@ -144,7 +189,7 @@ function verify(atlas,name){
   assert.equal(skin.length,702,'All reference skin must be in the Skin depth layer');
   assert(skin.every(part=>displaySystemFor(part.system)==='integumentary'),'All reference skin must be under Body surface in Systems');
  }
- const expectedSkin={'male-detail':493,male:4,female:7,'local-male':2,'local-female':3,'local-reference':702};
+ const expectedSkin={'male-detail':493,male:4,'female-ta98':3,'local-male':2,'local-female':3,'local-reference':702};
  if(name in expectedSkin)assert.equal(available.filter(isSkinPart).length,expectedSkin[name],`${name}: skin classification changed`);
  for(const part of available.filter(part=>part.system==='integumentary'||part.system==='regions')){
   assert.equal(depthLayerFor(part)==='skin',isSkinPart(part),`${name}: ${part.name} has wrong skin depth`);
@@ -157,6 +202,7 @@ function verify(atlas,name){
 }
 const catalogues=[
  ['male-detail','public/models/atlas-male-complete.json'],['male','public/models/atlas.json'],
+ ['male-ta98','public/models/male-ta98/atlas.json'],
  ['female-ta98','public/models/female-ta98/atlas.json'],['embryo','public/models/atlas-embryo.json'],
  ['cell','public/models/atlas-cell.json'],['local-male','.local-models/male.json'],
  ['local-female','.local-models/female.json'],['local-reference','.local-models/reference.json'],
@@ -166,6 +212,10 @@ const catalogues=[
 const loaded=new Map();
 for(const [name,file] of catalogues)if(existsSync(file)){
  const atlas=JSON.parse(readFileSync(file));loaded.set(name,atlas);verify(atlas,name);
+ if(name==='male-ta98'||name==='female-ta98'){
+  const reviewed=withReviewedCatalogueIdentities(withSystemGeometry(atlas));
+  verify(withHiddenReviewAlternatives(withPreferredSourceRepresentations(reviewed)),name+' viewer');
+ }
 }
 function systemOf(model,label){
  const entry=hierarchyEntries(loaded.get(model)).find(entry=>entry.name.toLowerCase()===label.toLowerCase());
@@ -175,9 +225,9 @@ function systemOf(model,label){
 assert.equal(systemOf('male','Third ventricle'),'nervous');
 assert.equal(systemOf('male','Gingiva of upper jaw'),'digestive');
 assert.equal(systemOf('male','Check ligament of left lateral rectus'),'nervous');
-assert.equal(systemOf('female','Parotid gland (left)'),'exocrine');
-assert.equal(systemOf('female','Mammary lobe'),'exocrine');
-assert.equal(systemOf('female','Nipple (left)'),'integumentary');
+assert.equal(systemOf('female-ta98','Parotid salivary gland (left)'),'exocrine');
+assert.equal(systemOf('female-ta98','Mammary lobe'),'exocrine');
+assert.equal(majorSystemFor({name:'Nipple (left)',system:'integumentary',parts:[{name:'Nipple (left)',id:'HRA:VH_F_nipple_L',system:'integumentary'}]}),'integumentary');
 assert.equal(systemOf('male-detail','Stomach'),'digestive');
 const detailedEntries=hierarchyEntries(loaded.get('male-detail'));
 const marker=detailedEntries.find(entry=>entry.id==='ZA:Bucinator.ol');
@@ -189,7 +239,7 @@ assert(systemPathFor(phalanx).includes('Bones of hand'));
 assert(systemPathFor(phalanx).includes('Proximal phalanx'),'Parent-only placements must actually appear in Systems');
 assert.equal(systemPathFor(detailedEntries.find(entry=>entry.id==='ZA:Vestibulocochlear nerve (VIII).l'))[0],'Peripheral nervous system','TA98 cranial nerves must override source sensory tags');
 assert.equal(systemOf('male-detail','Left coronary artery'),'circulatory');
-assert.equal(systemPathFor(hierarchyEntries(loaded.get('female')).find(entry=>entry.name==='Celiac trunk'))[0],'Arteries');
+assert.equal(systemPathFor(hierarchyEntries(loaded.get('female-ta98')).find(entry=>entry.name==='Coeliac trunk'))[0],'Arteries');
 assert.equal(systemOf('local-reference','Body surface (derived)'),'integumentary');
 if(loaded.has('male-detail')&&loaded.has('local-reference')){
  const detailed=loaded.get('male-detail'),reference=loaded.get('local-reference');

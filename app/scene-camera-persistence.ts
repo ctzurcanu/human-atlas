@@ -19,7 +19,9 @@ export function captureRawSceneCamera(camera:PerspectiveCamera,target:Vector3):R
  return {...captureExplosionView(camera,target),aspect:camera.aspect,near:camera.near,far:camera.far,filmGauge:camera.filmGauge,filmOffset:camera.filmOffset};
 }
 export function restoreRawSceneCamera(camera:PerspectiveCamera,target:Vector3,pose:RawSceneCamera):void{
- // keep the canvas aspect: the saved one may come from another layout
+ // Restore the projection before normalizing its offset. The first
+ // layout pass adapts it to the canvas if the viewport actually changed.
+ camera.aspect=pose.aspect;
  camera.near=pose.near;camera.far=pose.far;camera.filmGauge=pose.filmGauge;camera.filmOffset=pose.filmOffset;
  restoreExplosionView(camera,target,pose);
 }

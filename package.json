@@ -32,7 +32,7 @@
     "test:hierarchies": "node scripts/validate-hierarchy-taxonomy.mjs",
     "build:terminology": "python3 scripts/build-ta98-metadata.py",
     "build:ta98": "python3 scripts/build-ta98-hierarchy.py",
-    "test:ta98": "node scripts/validate-ta98-hierarchy.mjs",
+    "test:ta98": "node server/validate-ta98-hierarchy.mjs",
     "audit:ta98": "node scripts/audit-ta98-hierarchy.mjs",
     "audit:ta98-completeness": "python3 scripts/audit-ta98-completeness.py",
     "test:ta98-completeness": "python3 scripts/test-ta98-completeness.py",

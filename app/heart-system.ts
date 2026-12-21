@@ -10,7 +10,11 @@ function withoutOwnedParts(nodes:AnatomyNode[],owned:Set<string>):AnatomyNode[]{
  const prune=(node:AnatomyNode):AnatomyNode[]=>{
   if(node.kind==='entry'){const parts=node.parts.filter(p=>!owned.has(p.id));return parts.length?[{...node,parts,entry:{...node.entry,parts}}]:[];}
   if(node.kind==='bilateral'){const entries=node.entries.flatMap(e=>{const parts=e.parts.filter(p=>!owned.has(p.id));return parts.length?[{...e,parts}]:[];});return entries.length?[{...node,entries,parts:unique(entries.flatMap(e=>e.parts))}]:[];}
-  const children=node.nodes.flatMap(prune);return children.length?[{...node,nodes:children,parts:unique(children.flatMap(child=>child.parts))}]:[];
+  const children=node.nodes.flatMap(prune);
+  // A same-name parent can own a mesh directly (e.g. the epiglottis).
+  // Only the parts moving to the dedicated organ tree leave the group.
+  const parts=unique(node.parts.filter(p=>!owned.has(p.id)));
+  return children.length?[{...node,nodes:children,parts}]:[];
  };
  return nodes.flatMap(prune).map(node=>node.kind==='group'&&node.name==='Heart'?{...node,name:'Other cardiac structures'}:node);
 }

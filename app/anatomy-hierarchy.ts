@@ -10,7 +10,7 @@ import {hepaticConnectionRegistry,hepaticConnectionRole} from './hepatic-connect
 import {spinalCordRegistry} from './spinal-cord-controls';
 import {tongueRegistry} from './tongue-controls';
 import {carotidSurfaceReferenceEntries} from './carotid-surface-features';
-import {catalogueTa98TermParts} from './ta98-term-bindings';
+import {catalogueTa98TermParts,type Ta98TermBinding} from './ta98-term-bindings';
 import {reviewedPancreaticVenousPair} from './pancreatic-venous-relations';
 
 export type AnatomyEntry={regionPrefix?:string[];regionAncestry?:string[];id:string;name:string;system:SystemId;region:string;location:string[];ancestry:string[];ancestryTerms?:Record<string,Terminology>;taParentConcept?:string;ta98Term?:string;ta98Kind?:'exact'|'parent';parts:Part[];terminology:Terminology;assemblySystemPath?:string[];assemblyMajorSystem?:MajorSystemId;selectionOnly?:true};
@@ -262,6 +262,12 @@ const GENERIC_TA_PARENTS=new Set(['human body','the integument','alimentary syst
 const GROUP_CHAPTERS:Record<MajorSystemId,string[]>={virtual:[],respiratory:['A06'],digestive:['A05'],circulatory:['A12'],urinary:['A08'],integumentary:['A01','A16'],skeletal:['A02','A03'],muscular:['A04'],endocrine:['A11'],exocrine:['A05','A15','A16'],lymphatic:['A13'],nervous:['A14','A15'],reproductive:['A09']};
 const normalizedGroup=(name:string)=>name.toLowerCase().replace(/\bmuscle\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function ancestryFor(entry:AnatomyEntry,groupCounts:Map<string,number>):string[]{
+ // The reference skin uses the same named region source objects as ZA.
+ // Reuse only their region hierarchy. Preserve the actual source identity.
+ if(!entry.ta98Term&&entry.id.startsWith('REF:')&&isSkin(entry)&&skinSourceRegions(entry)){
+  const id='ZA:'+entry.id.slice(4);
+  if(taChapterForConcept(id)==='A01'||taChapterForConcept(id)==='A16')return ancestryFor({...entry,id,terminology:terminologyForConcept(id)},groupCounts);
+ }
  const chapter=(entry.terminology.ta98??entry.ta98Term)?.slice(0,3)??taChapterForConcept(entry.id);
  const allowed=chapter?[chapter]:GROUP_CHAPTERS[majorSystemFor(entry)];
  const used=new Set([entry.name,...entry.location,entry.region,systemBranchFor(entry),systemName(entry.system),MAJOR_SYSTEMS.find(system=>system.id===majorSystemFor(entry))?.name??''].map(normalizedGroup));
@@ -292,7 +298,7 @@ export function hierarchyEntries(atlas:Atlas):AnatomyEntry[]{
  const concepts=new Map(atlas.concepts.map(concept=>[concept.id,concept]));
  const byConcept=new Map<string,Part[]>();
  const groupCounts=new Map<string,number>();
- for(const part of atlas.parts){if(part.suppressed||part.conceptId.startsWith('TA98COURSE:'))continue;const parts=byConcept.get(part.conceptId)??[];parts.push(part);byConcept.set(part.conceptId,parts);for(const group of new Set(part.groups??[]))groupCounts.set(group,(groupCounts.get(group)??0)+1);}
+ for(const part of atlas.parts){if(part.suppressed||part.componentOnly||part.conceptId.startsWith('TA98COURSE:'))continue;const parts=byConcept.get(part.conceptId)??[];parts.push(part);byConcept.set(part.conceptId,parts);for(const group of new Set(part.groups??[]))groupCounts.set(group,(groupCounts.get(group)??0)+1);}
  const entries=[...byConcept].map(([id,parts])=>{
   const region=regionFor(parts,atlas.scope);
   const location=atlas.scope==='cell'?[]:locationFor(parts,region);
@@ -304,9 +310,12 @@ export function hierarchyEntries(atlas:Atlas):AnatomyEntry[]{
  });
  // Logical source collections and singular courses retain canonical physical ownership.
  const entryIds=new Set(entries.map(entry=>entry.id));
- for(const binding of atlas.ta98TermBindings??[]){
-  if(!['source-collection-identity','source-course-identity'].includes(binding?.representation??'')||entryIds.has(binding.conceptId))continue;
-  const parts=catalogueTa98TermParts({...atlas,ta98TermBindings:[binding]}).get(binding.term);
+ const identities=new Map<Ta98TermBinding,Part[]>();
+ const bindings=atlas.ta98TermBindings?.filter(b=>b?.representation==='source-collection-identity'||b?.representation==='source-course-identity')??[];
+ if(bindings.length)catalogueTa98TermParts({...atlas,ta98TermBindings:bindings},identities);
+ for(const binding of bindings){
+  if(entryIds.has(binding.conceptId))continue;
+  const parts=identities.get(binding);
   const concept=concepts.get(binding.conceptId);
   if(!parts?.length||!concept)continue;
   const region=regionFor(parts,atlas.scope),location=atlas.scope==='cell'?[]:locationFor(parts,region);
@@ -494,9 +503,12 @@ export function buildAnatomyNodes(entries:AnatomyEntry[],path:(entry:AnatomyEntr
   for(let i=leaves.length-1;i>=0;i--){const target=named.get(groupKey(leaves[i].name));if(!target)continue;const [entry]=leaves.splice(i,1);if(!entry.selectionOnly)byGroup.get(target)!.push(entry);}
   const groups:AnatomyNode[]=[];
   for(const [name,members] of byGroup){
+   // A lone whole with no finer subdivisions is already a leaf.
+   const nodes=descend(members,depth+1,name);
+   if(!nodes.length){leaves.push(...members);continue;}
    const parents=members.map(entry=>entry.ancestryTerms?.[name]??taHierarchyForConcept(entry.id,entry.ta98Term,entry.ta98Kind).find(parent=>parent.name.toLowerCase()===name.toLowerCase())?.terminology);
    const common=parents[0]?.ta98&&parents.every(parent=>parent?.ta98===parents[0]?.ta98)?parents[0]:null;
-   groups.push({kind:'group',id:`group:${depth}:${name}`,name,nodes:descend(members,depth+1,name),parts:members.flatMap(entry=>entry.parts),terminology:common??terminologyForGroup(name)});
+   groups.push({kind:'group',id:`group:${depth}:${name}`,name,nodes,parts:members.flatMap(entry=>entry.parts),terminology:common??terminologyForGroup(name)});
   }
   groups.sort((a,b)=>{
    const ai=REGION_ORDER.indexOf(a.name),bi=REGION_ORDER.indexOf(b.name);

@@ -1,3 +1,5 @@
+import {skullSurfaceFeatures} from './skull-regions';
+import {createVirtualOverlay} from './virtual-overlay';
 import {surfaceCompanions,surfaceHidden} from './surface-companion';
 import {selectedLiverBoundary} from './liver-completion-controls';
 import {createLiverBoundaryOverlay} from './liver-boundary-overlay';
@@ -43,7 +45,7 @@ import {fetchAsset,loadModelBundle,rememberModelBundle} from './asset-cache';
 import {inRegion,partVisible,sectionPartVisible} from './viewer-state';
 import {useEffect,useMemo,useRef} from 'react';
 import * as T from 'three';
-import {drawableTriangles} from './triangle-indices';
+import {drawableNormals,drawableTriangles} from './triangle-indices';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
@@ -97,6 +99,8 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
  const selectLabelRef=useRef(onSelectLabel);selectLabelRef.current=onSelectLabel;
  const labelItemsRef=useRef(labelItems),showLabelComponentsRef=useRef(onShowLabelComponents);labelItemsRef.current=labelItems;showLabelComponentsRef.current=onShowLabelComponents;
  const liverBoundaryRef=useRef(selectedLiverBoundary(atlas,labelChoice));liverBoundaryRef.current=selectedLiverBoundary(atlas,labelChoice);
+ const skullFeatures=useMemo(()=>skullSurfaceFeatures(atlas,labelChoice),[atlas,labelChoice]);
+ const skullRef=useRef(skullFeatures);skullRef.current=skullFeatures;
  const liverSurfaceRef=useRef(selectedCarotidSurfaceFeature(atlas,labelChoice)??selectedTongueSurfaceFeature(atlas,labelChoice)??selectedCardiacSurfaceFeature(atlas,labelChoice)??selectedLiverSurfaceFeature(atlas,labelChoice));liverSurfaceRef.current=selectedCarotidSurfaceFeature(atlas,labelChoice)??selectedTongueSurfaceFeature(atlas,labelChoice)??selectedCardiacSurfaceFeature(atlas,labelChoice)??selectedLiverSurfaceFeature(atlas,labelChoice);
  const tongueFibreRef=useRef(tongueFibreWeights(atlas,labelChoice));tongueFibreRef.current=tongueFibreWeights(atlas,labelChoice);
  const cardiacReferenceRef=useRef(selectedCardiacLabelSite(atlas,labelChoice));cardiacReferenceRef.current=selectedCardiacLabelSite(atlas,labelChoice);
@@ -427,6 +431,9 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
   const capPalette:Record<string,number>={muscular:0xB0605A,cardiac:0xAE3239,skeletal:0xCBA286,arterial:0xC8393F,venous:0x466FBA,nervous:0xE7C55C,lymphatic:0x7FB894,connective:0xB7B4AB,fascia:0xBEA99C,serosa:0xBC8B82,adipose:0xD8BE91,cartilage:0x86AEBD,tendon:0xC3B79B,lung:0xD99DA3,liver:0xA85A62,spleen:0xCBA85E,cns:0xC4BBB2,organ:0xB98580,integumentary:0xBBAA9F,attachments:0x8E5049};
   const stencilCaps=createStencilCaps(desktopAnatomy,clipPlanes as [T.Plane,T.Plane],url=>textureFor(url));
   const surfaceFeatureOverlay=createSurfaceFeatureOverlay(desktopAnatomy,clipPlanes);
+  const skullOverlays:ReturnType<typeof createSurfaceFeatureOverlay>[]=[];
+  let lastSkull:typeof skullFeatures;
+  const virtualOverlay=createVirtualOverlay(desktopAnatomy,atlas);
   const cardiacReferenceOverlay=createCardiacReferenceOverlay(desktopAnatomy,clipPlanes,atlas);let lastCardiacReference:unknown;
   const liverBoundaryOverlay=createLiverBoundaryOverlay(desktopAnatomy,clipPlanes);let lastLiverBoundary='',liverBoundaryIndex=-1;
   let lastSurfaceFeature='',surfaceFeatureIndex=-1;
@@ -621,7 +628,13 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     const indices=new Uint32Array(buffer,offset+layout.indices,p.indexCount);
     // Partitioned walls reference ranges of the original index buffer.
     const independent=atlas.delivery?.mode==='on-demand'&&!p.pairedTissue&&!p.tissueDrawGroups;
-    g.setIndex(new T.BufferAttribute(independent?drawableTriangles(positions,indices):indices,1));
+    const faces=independent?drawableTriangles(positions,indices,p.id):indices;
+    g.setIndex(new T.BufferAttribute(faces,1));
+    if(independent&&layout.normalSigns===undefined&&!p.hairField&&!atlas.materials?.[p.material??'']?.screenLine){
+     const packed=g.getAttribute('normal').array as Int16Array;
+     const repaired=drawableNormals(positions,faces,packed);
+     if(repaired!==packed)g.setAttribute('normal',new T.BufferAttribute(repaired,3,true));
+    }
     if(p.sourceOffset)g.translate(p.sourceOffset[0],p.sourceOffset[1],p.sourceOffset[2]);
     if(innerFaceFor(p)){
      const position=g.getAttribute('position'),normal=g.getAttribute('normal'),innerSide=new Uint8Array(p.vertexCount);
@@ -1169,7 +1182,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     atlas.parts.forEach((p,i)=>{
      const c=centers[i],j=i*3,dx=amount===0?0:T.MathUtils.lerp(stages[from].positions[j],stages[to].positions[j],blend)-c.x,dy=amount===0?0:T.MathUtils.lerp(stages[from].positions[j+1],stages[to].positions[j+1],blend)-c.y,dz=amount===0?0:T.MathUtils.lerp(stages[from].positions[j+2],stages[to].positions[j+2],blend)-c.z;
      const selected=selection.has(p.id),checked=sectionPartVisible(p,s);
-     const companion=companions.has(p.id);data.set([dx,dy,dz,((activeCut?checked:partVisible(p,s,atlas.parts))||companion&&!p.suppressed)&&(!isSkinPart(p)||surfaceReady||selected||activeCut)&&(selected||(!surfaceHide.has(p.id)&&!/^DMT[AM]:/.test(p.id)))?1:0],i*4);selectedData[i*4]=selected||companion?255:0;selectedData[i*4+1]=Math.round(partLayerOpacity(p,s)*(companion?.3:1)*255);previewData[i*4]=!p.suppressed&&(hasSurfacePreview?isSkinPart(p):checked)?255:0;
+     const companion=companions.has(p.id);data.set([dx,dy,dz,((activeCut?checked:partVisible(p,s,atlas.parts))||companion&&!p.suppressed)&&(!isSkinPart(p)||surfaceReady||selected||activeCut)&&(selected||!surfaceHide.has(p.id))?1:0],i*4);selectedData[i*4]=selected||companion?255:0;selectedData[i*4+1]=Math.round(partLayerOpacity(p,s)*(companion?.3:1)*255);previewData[i*4]=!p.suppressed&&(hasSurfacePreview?isSkinPart(p):checked)?255:0;
      if(activeCut?checked:partVisible(p,s,atlas.parts)){explosionVisibleBounds.expandByPoint(framingPoint.set(bounds[i].min.x+dx,bounds[i].min.y+dy,bounds[i].min.z+dz));explosionVisibleBounds.expandByPoint(framingPoint.set(bounds[i].max.x+dx,bounds[i].max.y+dy,bounds[i].max.z+dz));}
      if(selection.size?selected:activeCut?checked:partVisible(p,s,atlas.parts)){viewBounds.expandByPoint(framingPoint.set(bounds[i].min.x+dx,bounds[i].min.y+dy,bounds[i].min.z+dz));viewBounds.expandByPoint(framingPoint.set(bounds[i].max.x+dx,bounds[i].max.y+dy,bounds[i].max.z+dz));}
      const mesh=pickers[i];if(mesh){mesh.quaternion.copy(organOrientation(atlas.parts[i]));mesh.position.copy(organOrigin(atlas.parts[i])).add(new T.Vector3(dx,dy,dz));mesh.updateMatrix();mesh.updateMatrixWorld(true);}
@@ -1295,10 +1308,19 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    if(boundaryKey!==lastLiverBoundary){lastLiverBoundary=boundaryKey;liverBoundaryIndex=boundary?atlas.parts.findIndex(p=>p.id===boundary.partIds[0]):-1;dirty=true;}
    const surfaceFeature=liverSurfaceRef.current,featureKey=surfaceFeature?.conceptId??'';
    if(featureKey!==lastSurfaceFeature){lastSurfaceFeature=featureKey;surfaceFeatureIndex=surfaceFeature?atlas.parts.findIndex(p=>p.id===surfaceFeatureCarrier(surfaceFeature)):-1;dirty=true;}
+   if(lastSkull!==skullRef.current){lastSkull=skullRef.current;dirty=true;}
+   if(virtualOverlay.update(s.virtual))dirty=true;
    if(lastCardiacReference!==cardiacReferenceRef.current){lastCardiacReference=cardiacReferenceRef.current;dirty=true;}
    if(dirty||presenting){
     liverBoundaryOverlay.update(boundary,liverBoundaryIndex>=0&&data[liverBoundaryIndex*4+3]>.5?pickers[liverBoundaryIndex]:undefined,liverBoundaryIndex>=0?atlas.parts[liverBoundaryIndex].geometryOrigin:undefined);
     surfaceFeatureOverlay.update(surfaceFeature,surfaceFeatureIndex>=0&&data[surfaceFeatureIndex*4+3]>.5?pickers[surfaceFeatureIndex]:undefined,atlas.parts[surfaceFeatureIndex]);
+    const features=skullRef.current;
+    while(skullOverlays.length>(features?.length??0))skullOverlays.pop()!.dispose();
+    features?.forEach((feature,k)=>{
+     const index=partIndices.get(feature.surface.partId)??-1;
+     const overlay=skullOverlays[k]??=createSurfaceFeatureOverlay(desktopAnatomy,clipPlanes);
+     overlay.update(feature,index>=0&&data[index*4+3]>.5?pickers[index]:undefined,atlas.parts[index]);
+    });
     cardiacReferenceOverlay.update(cardiacReferenceRef.current,id=>{const i=partIndices.get(id)??-1;return i>=0&&data[i*4+3]>.5?pickers[i]:undefined;});
     if(onDemand)for(const group of demandMeshes){
      const alpha=(i:number)=>data[i*4+3]>.5?(selectedData[i*4]>.5?1:contextUniform.value)*(selectedData[i*4+1]/255)*(atlas.materials?.[atlas.parts[i].material??'']?.opacity??1):0;
@@ -1306,7 +1328,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
      group.ghost.visible=group.indices.some(i=>alpha(i)>=.001&&alpha(i)<.999);
      group.preview.visible=group.indices.some(i=>previewData[i*4]>.5);
     }
-    renderer.getSize(screenLineResolution);renderer.render(scene,presenting?xrRenderCamera:camera);
+    renderer.getSize(screenLineResolution);virtualOverlay.layout(camera,screenLineResolution);renderer.render(scene,presenting?xrRenderCamera:camera);
     if(changed&&enabledSections(s).length){
      const dragging=!!studio.querySelector('#section-position[data-section-dragging="true"]');
      sectionRenderSamples.push({time:performance.now(),dragging,planes:clipPlanes.map(plane=>plane.constant),gpuCaps:stencilCaps.activeCount(),capPlaneError:stencilCaps.planeError(),pending:capQueue.length});
@@ -1356,7 +1378,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    return new Promise<Blob>((resolve,reject)=>output.toBlob(blob=>blob?resolve(blob):reject(new Error('The PNG could not be created.')),'image/png'));
   });
   const contextLost=(e:Event)=>{e.preventDefault();onError('The 3D session was paused by your device. Reload to continue.');};renderer.domElement.addEventListener('webglcontextlost',contextLost);
-  return()=>{if(appliedCameraIntent&&!remoteRef.current)rememberSceneCamera(cameraOwner,{intent:appliedCameraIntent,pose:captureRawSceneCamera(camera,controls.target),minDistance:controls.minDistance,maxDistance:controls.maxDistance,explosion:{amount,velocity:explosionVelocity,requested:lastExplode,start:explosionStartView,fitting:explosionFitActive}});onCapture?.(null);onFrameCapture?.(null);disposed=true;demand?.stop();abort.abort();vrAnatomy?.mesh.removeFromParent();vrAnatomy?.dispose();cancelAnimationFrame(frame);renderer.setAnimationLoop(null);renderer.xr.removeEventListener('sessionend',xrEnded);if(xrSession){xrSession.removeEventListener('select',xrSelect);xrSession.removeEventListener('selectstart',xrSelectStart);xrSession.removeEventListener('selectend',xrSelectEnd);void xrSession.end();}xrButton.remove();xrArButton.remove();delete (studio as HTMLElement).dataset.xrMode;xrRays.forEach(ray=>{ray.geometry.dispose();(ray.material as T.Material).dispose();});xrInfoTexture.dispose();(xrInfo.material as T.Material).dispose();clearTimeout(capTimer);clearTimeout(hoverTimer);clearCaps();cardiacReferenceOverlay.dispose();surfaceFeatureOverlay.dispose();liverBoundaryOverlay.dispose();stencilCaps.dispose();sectionAssemblies.dispose();observer.disconnect();layoutObserver.disconnect();studio.removeEventListener('beforexrselect',overlaySelect);theme.removeEventListener('change',applyTheme);themeObserver.disconnect();renderer.domElement.removeEventListener('wheel',cancelCameraTween);renderer.domElement.removeEventListener('wheel',abandonExplosionView);renderer.domElement.removeEventListener('wheel',sectionWheel,true);renderer.domElement.removeEventListener('contextmenu',preventContextMenu);previewCanvas?.removeEventListener('pointerdown',previewDown);previewCanvas?.removeEventListener('pointermove',previewMove);previewCanvas?.removeEventListener('pointerup',previewUp);previewCanvas?.removeEventListener('pointercancel',previewUp);controls.removeEventListener('start',discardSavedPose);controls.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());textureImages.forEach(image=>image.dispose());previewPlanes.forEach(({geometry,fill,edge})=>{geometry.dispose();edge.geometry.dispose();fill.material.dispose();edge.material.dispose();});visitMapLine.geometry.dispose();visitMapMaterial.dispose();visitMapMarker.geometry.dispose();visitMapMarker.material.dispose();previewTarget.dispose();scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();partTexture.dispose();selectionTexture.dispose();previewTexture.dispose();rotationTexture.dispose();rotationPivotTexture.dispose();hover.remove();labelLayer.remove();renderer.dispose();renderer.domElement.remove();};
+  return()=>{if(appliedCameraIntent&&!remoteRef.current)rememberSceneCamera(cameraOwner,{intent:appliedCameraIntent,pose:captureRawSceneCamera(camera,controls.target),minDistance:controls.minDistance,maxDistance:controls.maxDistance,explosion:{amount,velocity:explosionVelocity,requested:lastExplode,start:explosionStartView,fitting:explosionFitActive}});onCapture?.(null);onFrameCapture?.(null);disposed=true;demand?.stop();abort.abort();vrAnatomy?.mesh.removeFromParent();vrAnatomy?.dispose();cancelAnimationFrame(frame);renderer.setAnimationLoop(null);renderer.xr.removeEventListener('sessionend',xrEnded);if(xrSession){xrSession.removeEventListener('select',xrSelect);xrSession.removeEventListener('selectstart',xrSelectStart);xrSession.removeEventListener('selectend',xrSelectEnd);void xrSession.end();}xrButton.remove();xrArButton.remove();delete (studio as HTMLElement).dataset.xrMode;xrRays.forEach(ray=>{ray.geometry.dispose();(ray.material as T.Material).dispose();});xrInfoTexture.dispose();(xrInfo.material as T.Material).dispose();clearTimeout(capTimer);clearTimeout(hoverTimer);clearCaps();virtualOverlay.dispose();cardiacReferenceOverlay.dispose();surfaceFeatureOverlay.dispose();skullOverlays.forEach(overlay=>overlay.dispose());liverBoundaryOverlay.dispose();stencilCaps.dispose();sectionAssemblies.dispose();observer.disconnect();layoutObserver.disconnect();studio.removeEventListener('beforexrselect',overlaySelect);theme.removeEventListener('change',applyTheme);themeObserver.disconnect();renderer.domElement.removeEventListener('wheel',cancelCameraTween);renderer.domElement.removeEventListener('wheel',abandonExplosionView);renderer.domElement.removeEventListener('wheel',sectionWheel,true);renderer.domElement.removeEventListener('contextmenu',preventContextMenu);previewCanvas?.removeEventListener('pointerdown',previewDown);previewCanvas?.removeEventListener('pointermove',previewMove);previewCanvas?.removeEventListener('pointerup',previewUp);previewCanvas?.removeEventListener('pointercancel',previewUp);controls.removeEventListener('start',discardSavedPose);controls.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());textureImages.forEach(image=>image.dispose());previewPlanes.forEach(({geometry,fill,edge})=>{geometry.dispose();edge.geometry.dispose();fill.material.dispose();edge.material.dispose();});visitMapLine.geometry.dispose();visitMapMaterial.dispose();visitMapMarker.geometry.dispose();visitMapMarker.material.dispose();previewTarget.dispose();scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();partTexture.dispose();selectionTexture.dispose();previewTexture.dispose();rotationTexture.dispose();rotationPivotTexture.dispose();hover.remove();labelLayer.remove();renderer.dispose();renderer.domElement.remove();};
  },[atlas]);
  return <div className="scene" ref={host}/>;
 }

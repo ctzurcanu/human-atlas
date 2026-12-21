@@ -210,7 +210,21 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
    }
   }
   const selectors=node.matchFrom?graph.get(node.matchFrom)!:node;
-  let directParts=directCache.get(selectors);
+  // Reviewed A01–A04 and nail sets own their membership. Re-expanding children
+  // would put the duplicate landmark overlays and unrelated matches back.
+  const reviewedBody=hierarchy.id==='ta98'?concepts.get('TA98BODY:'+selectors.id):undefined;
+  const explicit=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&/^(?:A0[1-4]\.|A16\.0\.01\.00[19]$)/.test(selectors.id??'')
+   &&!replacementTermParts.has(selectors.id??'')&&!finiteTermParts.has(selectors.id??'')
+   &&reviewedBody.elements.every(id=>byId.has(id));
+  // A generic alias such as “urethra” must never override a sex-specific
+  // TA98 entity, even if the opposite source is the only name match.
+  const incompatible=hierarchy.id==='ta98'&&atlas.sex&&/^A\d{2}\.\d\.\d{2}\.\d{3}[FM]$/.test(selectors.id??'')&&
+   selectors.id?.endsWith(atlas.sex==='male'?'F':'M');
+  let directParts=incompatible?[]:directCache.get(selectors);
+  if(!directParts&&explicit){
+   directParts=reviewedBody.elements.map(id=>byId.get(id)!);
+   directCache.set(selectors,directParts);
+  }
   if(!directParts){
    const matched=replacementTermParts.get(selectors.id??'')??[...(finiteTermParts.get(selectors.id??'')??[]),...(hierarchy.id==='ta98'?aliased(selectors.id??''):[]),...[...(selectors.partIds??[]),...(selectors.matches??[])].flatMap(aliased),...(selectors.partIds??[]).flatMap(id=>byId.has(id)?[byId.get(id)!]:byName.get(guestAnatomyAlias(id))??[]),...(selectors.matchBases??[]).flatMap(term=>byBase.get(guestAnatomyBase(term))??[]),...(selectors.matches??[]).flatMap(term=>{
     const concept=concepts.get(term);return concept?concept.elements.map(id=>byId.get(id)).filter((part):part is Part=>!!part):byId.has(term)?[byId.get(term)!]:byName.get(term.toLocaleLowerCase())??byName.get(guestAnatomyAlias(term))??[];
@@ -223,7 +237,7 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
    }
    directCache.set(selectors,directParts);
   }
-  const parts=eyePresentationParts(atlas,liverWholePresentationParts(atlas,selectors.id??'',children.every(child=>child.parts===directParts)?directParts:[...new Map([...directParts,...children.flatMap(child=>child.parts)].map(part=>[part.id,part])).values()]),{id:selectors.id,name:node.name,term:hierarchy.id==='ta98'?selectors.id:undefined});
+  const parts=eyePresentationParts(atlas,liverWholePresentationParts(atlas,selectors.id??'',explicit||children.every(child=>child.parts===directParts)?directParts:[...new Map([...directParts,...children.flatMap(child=>child.parts)].map(part=>[part.id,part])).values()]),{id:selectors.id,name:node.name,term:hierarchy.id==='ta98'?selectors.id:undefined});
   const prototypeRepresented=!!atlas.bowelWallPrototype&&path.startsWith('SIW:')&&parts.some(p=>atlas.bowelWallPrototype!.partIds.includes(p.id));
   const foldCore=prototypeRepresented&&path.endsWith(':mucosa')&&parts.some(p=>p.id.endsWith(':circular-folds:submucosa'));
   const finiteColon=hierarchy.id==='ta98'&&path.startsWith('CW:colon:')&&parts.length>0&&parts.every(p=>p.caecocolicWallAssembly&&p.pairedTissue&&atlas.bowelWallPrototype?.partIds.includes(p.id));
@@ -237,7 +251,6 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   const eyeTerm=hierarchy.id==='ta98'&&selectors.id?.startsWith('A15.2.')&&atlas.hierarchyAliases?.['A15.2.00.001']?.[0]==='TA:A15.2.00.001';
   const eyeDescription=eyeTerm&&directParts.length===1?directParts[0].description:undefined;
   const fromBody=directParts.length&&directParts===bodyTerms?.get(selectors.id??'');
-  const reviewedBody=hierarchy.id==='ta98'?concepts.get('TA98BODY:'+selectors.id):undefined;
   const currentDescription=reviewedBody&&directParts.length?[(node.description??'').split('\n')[0],reviewedBody.coverageLimitation].filter(Boolean).join('\n'):fromBody?[(node.description??'').split('\n')[0],
    `Mapped by TA98 catalogue identity to ${directParts.length} selectable ${directParts.length===1?'part':'parts'}.`,
    ...new Set(directParts.map(p=>p.coverageLimitation).filter(Boolean))].filter(Boolean).join('\n')
@@ -270,7 +283,8 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   }
   // The named TA98 choice already selects the complete tissue region. Its
   // segment fragments are storage/sectioning pieces, not more anatomy rows.
-  const showAnatomyLeaves=spinalTerms.has(selectors.id??'')?false:undefined;
+  const skullFeature=reviewedBody&&/^A02\.1\.(07|15)\./.test(selectors.id??'');
+  const showAnatomyLeaves=skullFeature||spinalTerms.has(selectors.id??'')?false:undefined;
   const result={id:path,name:node.name,synonyms:node.synonyms,description:cardiacDescription,source:node.source,extension:node.extension,links:node.links,parts,directParts,children,itemCount,showAnatomyLeaves};memo.set(path,result);return result;
  };
  if(hierarchy.schema==='human-atlas-hierarchy/v2'){

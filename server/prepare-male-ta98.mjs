@@ -1,3 +1,4 @@
+import {bakeSkullRepairs} from './ta98-skull-repairs.mjs';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
 import {extname, resolve, sep} from 'node:path';
@@ -137,6 +138,8 @@ atlas.systems = Object.entries(systems).sort().map(([id,items]) => ({
  id, items, chunks:chunks.flatMap((c,i) => c.system === id ? [i] : []),
 }));
 atlas.delivery = {...atlas.delivery, mode:'on-demand', sourceAtlasSha256:sha(sourceBytes)};
+await bakeSkullRepairs(atlas, url=>readFile(resolve(target,url.slice(prefix.length))),
+ (url,data)=>store(url.slice(prefix.length),data));
 const json = JSON.stringify(atlas).replaceAll(root + '/', '').replace(/\/Users\/[^/"\\]+\//g, '~/');
 const temporary = resolve(target, 'atlas.' + process.pid + '.tmp');
 await writeFile(temporary, json);

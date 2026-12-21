@@ -28,7 +28,7 @@ export function ta98PartOfChoice(choice:HierarchyChoice,ancestors:HierarchyChoic
 
 /** Build browser parentage, retaining unmodeled TA98 terms for inspection. */
 export function hierarchyNavigation(atlas:Atlas,mode:NavigationMode,guest?:GuestHierarchy):HierarchyChoice{
- const available=atlas.parts.filter(part=>!part.suppressed);
+ const available=atlas.parts.filter(part=>!part.suppressed&&!part.componentOnly);
  if(mode.startsWith('guest:')&&guest){
   const nodes=resolveGuestHierarchy(atlas,guest);
   return hierarchyChoice(`guest:${guest.id}:all`,'All',[...new Map(nodes.flatMap(node=>node.parts).map(part=>[part.id,part])).values()],nodes.filter(node=>guest.id==='ta98'||node.parts.length).map(node=>guestNodeChoice(guest.id,node)),terminologyForGroup('All'));

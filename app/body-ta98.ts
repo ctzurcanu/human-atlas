@@ -17,7 +17,10 @@ export function bodyTermParts(atlas:Atlas){
  for(const c of atlas.concepts){
   if(c.ta98Kind==='parent'||c.id.startsWith('TAGROUP:')||/parent-placement|unreviewed/i.test((c as Concept&{ta98Method?:string}).ta98Method??''))continue;
   const code=c.ta98Kind==='exact'?c.ta98Term:taExactEntityForConcept(c.id);
-  if(!code||reserved.has(code)||code.endsWith(atlas.sex==='female'?'M':'F'))continue;
+  // An explicit reviewed source set can share a term with a legacy
+  // parent placement (e.g. the left-only renal artery donor). Valid
+  // catalogue bindings still take precedence in the hierarchy.
+  if(!code||(reserved.has(code)&&c.id!=='TA98BODY:'+code)||code.endsWith(atlas.sex==='female'?'M':'F'))continue;
   const members=c.elements.map(id=>parts.get(id));
   if(!members.length||!members.every((p):p is Part=>!!p))continue;
   const group=grouped.get(code)??new Set<Part>();

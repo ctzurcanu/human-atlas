@@ -76,7 +76,10 @@ export function withPulmonarySystem(atlas:Atlas,nodes:AnatomyNode[]):AnatomyNode
    return entries.length?[{...node,entries,parts:unique(entries.flatMap(member=>member.parts))}]:[];
   }
   const children=node.nodes.flatMap(prune);
-  return children.length?[{...node,nodes:children,parts:unique(children.flatMap(child=>child.parts))}]:[];
+  // A same-name parent can own a mesh directly (e.g. the epiglottis).
+  // Only the parts moving to the dedicated organ tree leave the group.
+  const parts=unique(node.parts.filter(p=>!owned.has(p.id)));
+  return children.length?[{...node,nodes:children,parts}]:[];
  };
  const rest=nodes.flatMap(prune),previous=rest.find(node=>node.kind==='group'&&node.name==='Lungs');
  if(previous?.kind==='group')lung.nodes.push(...previous.nodes);

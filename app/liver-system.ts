@@ -18,6 +18,20 @@ export function withLiverSystem(atlas:Atlas,nodes:AnatomyNode[]):AnatomyNode[]{
  const identities=new Map(atlas.concepts.filter(c=>c.ta98Kind==='exact'&&c.ta98Term).map(c=>[c.ta98Term!,c.id]));
  const nodeFor=(term:typeof inventory.terms[number]):AnatomyNode=>{
   const children=inventory.terms.filter(t=>t.parent===term.id).map(nodeFor);
+  // Retain the complete carrier as its own Systems control and the
+  // hilar patch as a separately inspectable part of the common duct.
+  if(term.id==='A05.8.01.061'&&hepatic?.marker.wholePartIds.length===1){
+   const wall=hepatic.byId.get(hepatic.marker.wholePartIds[0])!;
+   const network:AnatomyEntry={id:wall.conceptId,name:wall.name,parts:[wall],system:'digestive',
+    region:'Torso & pelvis',location:[],ancestry:[],terminology:terminologyForConcept(wall.conceptId)};
+   children.push({kind:'entry',id:network.id,name:network.name,parts:network.parts,entry:network});
+   const id='TA98HEPATIC:male:region:'+term.id,part=hepatic.byId.get(id);
+   if(part&&hepatic.marker.regionPartIds.includes(id)){
+    const entry:AnatomyEntry={id,name:part.name,parts:[part],system:'digestive',region:'Torso & pelvis',
+     location:[],ancestry:[],terminology:terminologyForConcept(id,term.id,'exact')};
+    children.unshift({kind:'entry',id,name:entry.name,parts:entry.parts,entry});
+   }
+  }
   const parts=liverWholePresentationParts(atlas,term.id,unique([...(direct.get(term.id)??[]),...children.flatMap(c=>c.parts)])),name=term.name.replace(/^./,c=>c.toUpperCase());
   const id=identities.get(term.id)??`systems:liver:${term.id}`;
   const entry:AnatomyEntry={id,name,system:'digestive',region:'Torso & pelvis',location:[],ancestry:[],parts,

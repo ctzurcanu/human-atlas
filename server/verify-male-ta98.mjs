@@ -1,3 +1,4 @@
+import {expectedSkullArrays,expectedRepairMetadata} from './ta98-skull-repairs.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -27,7 +28,9 @@ for (const [index,rows] of pairs) {
   const {chunk,...sourceLayout}=atlas.sourceGeometry.parts[part.id];
   assert.equal(chunk,index);
   assert.equal(part.id,before.id);
-  for (const key of ['name','system','conceptId','ta98Term','ta98Kind','bounds','suppressed','indexCount','vertexCount']) assert.deepEqual(part[key],before[key],part.id);
+  const edits=expectedSkullArrays('male',before,raw);
+  const reference=edits?{...before,...expectedRepairMetadata('male',part.id),indexCount:edits.indices.length,vertexCount:edits.positions.length/3}:before;
+  for (const key of ['name','system','conceptId','ta98Term','ta98Kind','bounds','geometryOrigin','sectionSolid','suppressed','indexCount','vertexCount']) assert.deepEqual(part[key],reference[key],part.id);
   systemCounts.set(part.system,(systemCounts.get(part.system)??0)+1);
   const bank=atlas.chunks[part.chunk];
   assert.equal(bank.system,part.system);
@@ -45,10 +48,10 @@ for (const [index,rows] of pairs) {
    const length=(key==='indices'?part.indexCount:part.vertexCount)*width;
    const target=packed.get(part.chunk).subarray(part[key],part[key]+length);
    assert.equal(target.length,length);
-   assert.ok(target.equals(raw.subarray(before[key],before[key]+length)),part.id+' '+key);
+   assert.ok(target.equals(edits?.[key]?Buffer.from(edits[key].buffer):raw.subarray(before[key],before[key]+length)),part.id+' '+key);
   }
  }
 }
 assert.equal(verified.size,atlas.chunks.length);
 assert.deepEqual(Object.fromEntries(systemCounts),Object.fromEntries(atlas.systems.map(s=>[s.id,s.items])));
-console.log('Verified original geometry and labels for',atlas.parts.length,'parts in',systemCounts.size,'systems.');
+console.log('Verified source geometry, skull repairs and labels for',atlas.parts.length,'parts in',systemCounts.size,'systems.');

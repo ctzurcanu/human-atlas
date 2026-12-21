@@ -40,7 +40,9 @@ function sourceCoursePart(atlas:Atlas,binding:Ta98TermBinding,parts:Map<string,P
  return p;
 }
 
-export function catalogueTa98TermParts(atlas:Atlas):Map<string,Part[]>{
+// Several identities can share a term. Keep their individual validated
+// memberships as well as the term union, building the source maps once.
+export function catalogueTa98TermParts(atlas:Atlas,identities?:Map<Ta98TermBinding,Part[]>):Map<string,Part[]>{
  const result=new Map<string,Part[]>();
  if(!Array.isArray(atlas.ta98TermBindings))return result;
  const parts=new Map(atlas.parts.map(p=>[p.id,p])),concepts=new Map(atlas.concepts.map(c=>[c.id,c]));
@@ -94,6 +96,7 @@ export function catalogueTa98TermParts(atlas:Atlas):Map<string,Part[]>{
   if(binding.representation&&!['finite-tissue','source-surface-reference','source-identity','source-parent-placement','source-collection-identity','source-course-identity'].includes(binding.representation))continue;
   if(sourceCourse){
    const p=sourceCoursePart(atlas,binding,parts,concepts,hidden);
+   if(p)identities?.set(binding,[p]);
    if(p)result.set(binding.term,[...new Map([...(result.get(binding.term)??[]),p].map(p=>[p.id,p])).values()]);
    continue;
   }
@@ -134,6 +137,7 @@ export function catalogueTa98TermParts(atlas:Atlas):Map<string,Part[]>{
     if(!member||p.sourceId!==member.sourceId||p.conceptId!==member.conceptId||p.ta98Term!==member.ta98Term||!leaf||(!parentOnly&&leaf.ta98Term!==p.ta98Term)||!leaf.elements.includes(p.id)||!p.sourceGroups?.includes(manifest.sourceAnchorConceptId))return true;
     return !Number.isInteger(p.vertexCount)||p.vertexCount<=0||!Number.isInteger(p.indexCount)||p.indexCount<=0||p.indexCount%3!==0||!Number.isInteger(p.chunk)||!atlas.chunks[p.chunk]||[p.positions,p.normals,p.indices].some(offset=>!Number.isInteger(offset)||offset<0);
    }))continue;
+   identities?.set(binding,members as Part[]);
    result.set(binding.term,[...new Map([...(result.get(binding.term)??[]),...members as Part[]].map(p=>[p.id,p])).values()]);
    continue;
   }

@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/postcss';
 import {build as buildScript} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
+import {execFileSync} from 'node:child_process';
 import {unpackRenderer} from './packed-ui.mjs';
 export const UI_FILE = new URL('../cloudflare/generated/mcp-view.html', import.meta.url);
 export const IFRAME_FILE = new URL('../cloudflare/generated/mcp-iframe-view.html', import.meta.url);
@@ -24,11 +25,21 @@ export function buildIframeUi() {
   return html;
  })();
 }
+function repositoryAssets() {
+ if (process.env.VITE_FEMALE_TA98_ASSETS !== undefined) return process.env.VITE_FEMALE_TA98_ASSETS;
+ // Match the revision used by Pages. An exported source archive has no checkout.
+ let revision = 'main';
+ try {
+  revision = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
+   cwd: new URL('../', import.meta.url), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000,
+  }).trim();
+ } catch {}
+ return `https://raw.githubusercontent.com/ctzurcanu/human-atlas/${revision}/public/`;
+}
 export function buildMcpUi() {
  return building ??= (async () => {
   const path = value => fileURLToPath(new URL(value, import.meta.url));
-  // This release includes the female, brain and Visible Korean geometry banks used by Pages.
-  const femaleAssets=process.env.VITE_FEMALE_TA98_ASSETS??'https://raw.githubusercontent.com/ctzurcanu/human-atlas/e28785e3ca17d6c9372df66e6932374169693b86/public/';
+  const femaleAssets=repositoryAssets();
   const bundle = await build({
    configFile: false, logLevel: 'silent', root: path('../'), publicDir: false,
    base: 'https://ctzurcanu.github.io/human-atlas/',

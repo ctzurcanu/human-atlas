@@ -44,8 +44,13 @@ export function anatomicalComponentIds(choice:HierarchyChoice,relations:Resolved
  const carrierAssembly=parent&&parent.name===stored?.name&&choice.elements.length>0&&choice.elements.every(id=>stored.elements.includes(id)&&parent.elements.includes(id))
   ?parent.elements.filter(id=>!choice.elements.includes(id)&&parts.has(id)&&!parts.get(id)!.suppressed):[];
  const declared=stored?.componentElements;
+ // Provisional subdivisions share the carrier's triangles and are
+ // inspectable separately even when the whole uses only its native mesh.
+ const nativeWhole=stored?.elements.length&&stored.elements.every(id=>choice.elements.includes(id));
  const explicit=Array.isArray(declared)&&declared.length>1&&new Set(declared).size===declared.length&&
-  declared.every(id=>stored!.elements.includes(id)&&choice.elements.includes(id)&&parts.has(id)&&!parts.get(id)!.suppressed)
+  declared.every(id=>parts.has(id)&&!parts.get(id)!.suppressed&&(
+   stored!.elements.includes(id)&&choice.elements.includes(id)||
+   nativeWhole&&parts.get(id)!.componentOnly&&parts.get(id)!.conceptId===stored!.id))
   ?declared:[];
  // A stored, named multi-part assembly can be selected directly, outside its
  // hierarchy node. Distinct member concepts establish subdivisions; several

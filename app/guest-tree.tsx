@@ -1,3 +1,5 @@
+import VirtualTree from './virtual-tree';
+import {toggleGuide,virtualGroups} from './virtual-anatomy';
 import {meshCount,separateOrganModels} from './organ-models';
 import SeparateOrganModelLinks from './separate-organ-model-links';
 import HierarchyCount from './hierarchy-count';
@@ -22,6 +24,7 @@ const hierarchyNames:Record<string,string>={genes:'Genes','cell-types':'Cell Typ
 
 export default function GuestTree({atlas,hierarchy,state,setState,onChoose,onNavigate,onLoadExtension,dermatomeReference,choice}:Props){
  const nodes=useMemo(()=>resolveGuestHierarchy(atlas,hierarchy),[atlas,hierarchy]);
+ const guides=useMemo(()=>new Map((hierarchy.id==='ta98'?virtualGroups(atlas):[]).flatMap(g=>g.guides.map(guide=>[guide.code,guide] as const))),[atlas,hierarchy.id]);
  const references=useMemo(()=>liverReferenceChoices(atlas),[atlas]);
  const anatomyNames=useMemo(()=>new Map(atlas.concepts.map(concept=>[concept.id,concept.name])),[atlas]);
  const all=useMemo(()=>[...new Map(nodes.flatMap(node=>node.parts).map(part=>[part.id,part])).values()],[nodes]);
@@ -84,20 +87,21 @@ export default function GuestTree({atlas,hierarchy,state,setState,onChoose,onNav
  const renderNode=(node:ResolvedGuestNode,depth:number,subtree=false)=>{
   if(search&&renderedSearch.has(node.id))return null;if(search)renderedSearch.add(node.id);
   const visibleChildren=guestVisibleChildren(hierarchy.id,node);
+  const guide=guides.get(node.id);
   const description=itemDescription(node.description);
   const hasSeparateModel=separateOrganModels(atlas,{id:node.id,name:node.name,term:node.synonyms?.find(s=>s.startsWith('TA98:'))?.slice(5)}).length>0;
   const open=search?(search.included.has(node.id)&&!searchClosed.has(node.id))||expanded.has(node.id):expanded.has(node.id),hasChildren=hasSeparateModel||visibleChildren.length>0||!!node.extension||(hierarchy.schema==='human-atlas-hierarchy/v2'&&(!isCatalogueLeaf(node)&&guestDirectAnatomyParts(hierarchy.id,node).length>0||!!node.links?.length||hierarchy.id==='ta98'&&!!description)),display=displayLaterality(node.name);
-  const chooseDirect=(toggle=false)=>onChoose(guestChoice(node),toggle);
+  const chooseDirect=(toggle=false)=>guide?setState(s=>toggleGuide(s,guide.code)):onChoose(guestChoice(node),toggle);
   const includeSubtree=subtree||!!search?.matches.has(node.id)||(visibleChildren!==node.children&&node.children.some(child=>search?.matches.has(child.id))),showDetails=!search||includeSubtree;
   const leaves=open&&!isCatalogueLeaf(node)&&hierarchy.schema==='human-atlas-hierarchy/v2'&&showDetails?anatomyLeaves(node):[],leafLimit=limits[node.id+':anatomy']??150;
   const children=search&&!includeSubtree?visibleChildren.filter(child=>search.included.has(child.id)):visibleChildren,limit=limits[node.id]??150;
   return <div key={node.id}>
-   <div className={`tree-row ${hasChildren?'tree-region':'tree-leaf'} ${node.parts.length?'':'guest-unmodeled'}`} style={style(depth)}>
+   <div className={`tree-row ${hasChildren?'tree-region':'tree-leaf'} ${node.parts.length||guide?'':'guest-unmodeled'}`} style={style(depth)}>
     {hasChildren&&<button type="button" className="tree-expander" aria-label={`${open?'Collapse':'Expand'} ${node.name}`} data-connect-key={node.id} aria-expanded={open} onClick={()=>{if(!open&&node.extension)void loadExtension(node.id);toggleOpen(node.id);}}>{open?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>}
-    <button type="button" className="tree-label" title={hierarchy.id==='ta98'||hierarchy.id==='dermatomes-myotomes'?description||node.name:node.name} aria-label={node.name} onClick={event=>node.parts.length||hierarchy.id==='ta98'||hierarchy.id==='dermatomes-myotomes'?chooseDirect(event.ctrlKey||event.metaKey):hasChildren?toggleOpen(node.id):undefined} onContextMenu={event=>{if(event.ctrlKey&&node.parts.length){event.preventDefault();chooseDirect(true);}}}>
-     {hierarchy.id==='dermatomes-myotomes'&&dermatomeColors[dermatomeSelection(node.id).level??'']&&<span aria-hidden="true" style={{width:7,height:7,borderRadius:'50%',flexShrink:0,background:`rgb(${dermatomeColors[dermatomeSelection(node.id).level!].join(',')})`}}/>}<span className={`tree-name ${lateralityClass(display.side)}`}>{display.label}</span><HierarchyCount parts={node.parts} itemCount={node.itemCount}/>
+    <button type="button" className="tree-label" title={guide?'Virtual · '+guide.name+' · '+guide.code:hierarchy.id==='ta98'||hierarchy.id==='dermatomes-myotomes'?description||node.name:node.name} aria-label={node.name} onClick={event=>node.parts.length||hierarchy.id==='ta98'||hierarchy.id==='dermatomes-myotomes'?chooseDirect(event.ctrlKey||event.metaKey):hasChildren?toggleOpen(node.id):undefined} onContextMenu={event=>{if(event.ctrlKey&&node.parts.length){event.preventDefault();chooseDirect(true);}}}>
+     {hierarchy.id==='dermatomes-myotomes'&&dermatomeColors[dermatomeSelection(node.id).level??'']&&<span aria-hidden="true" style={{width:7,height:7,borderRadius:'50%',flexShrink:0,background:`rgb(${dermatomeColors[dermatomeSelection(node.id).level!].join(',')})`}}/>}<span className={`tree-name ${lateralityClass(display.side)}`}>{display.label}</span>{guide?<span className="tree-count">Virtual</span>:<HierarchyCount parts={node.parts} itemCount={node.itemCount}/>}
     </button>
-    {usesTerritories(node.id)?territoryCheck(node.name,node.id):check(node.name,node.parts,guestChoice(node))}
+    {guide?<button type="button" className="tree-check" role="checkbox" aria-label={'Show '+guide.name} aria-checked={!!state.virtual?.includes(guide.code)} data-state={!!state.virtual?.includes(guide.code)} onClick={()=>chooseDirect()}>{state.virtual?.includes(guide.code)&&<Check size={12}/>}</button>:usesTerritories(node.id)?territoryCheck(node.name,node.id):check(node.name,node.parts,guestChoice(node))}
    </div>
    {open&&<>
     <SeparateOrganModelLinks atlas={atlas} id={node.id} name={node.name} term={node.synonyms?.find(s=>s.startsWith('TA98:'))?.slice(5)} depth={depth+1}/>
@@ -122,6 +126,7 @@ export default function GuestTree({atlas,hierarchy,state,setState,onChoose,onNav
    {search&&<span role="status">{search.total.toLocaleString()} matches{search.total>200?' · first 200 shown':''}</span>}
   </div>}
   {import.meta.env.DEV&&hierarchy.id==='dermatomes-myotomes'&&<p className="search-note">Dermatome overlay · 80% · approximate territories</p>}
+  {hierarchy.id==='ta98'&&!search&&<VirtualTree tree="ta98" atlas={atlas} state={state} setState={setState}/>}
   <div className="tree-row tree-root" style={style(0)}>
    <button type="button" className="tree-expander" aria-label={`${expanded.has('all')?'Collapse':'Expand'} All`} data-connect-key="all" aria-expanded={expanded.has('all')} onClick={()=>toggleOpen('all')}>{expanded.has('all')?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>
    <button type="button" className="tree-label" onClick={()=>onChoose(hierarchyChoice(`guest:${hierarchy.id}:all`,'All',all,nodes.filter(node=>hierarchy.id==='ta98'||node.parts.length).map(guestChoice),terminologyForGroup('All')))} title={terminologyTitle('All',terminologyForGroup('All'),`hierarchy:guest:${hierarchy.id}:all`)}><span className="tree-name">All</span><span className="tree-count">{meshCount(all).toLocaleString()}</span></button>
