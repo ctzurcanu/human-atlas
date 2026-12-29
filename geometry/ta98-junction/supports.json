@@ -1,0 +1,143 @@
+{
+  "source": {
+    "system": "respiratory",
+    "url": "/models/male-ta98/geometry/respiratory/d51edc2c75de255705aa1df791fb90a4d8d330f44418c8aef288b1dbddc48d36.bin.gz",
+    "gzip": "/models/male-ta98/geometry/respiratory/d51edc2c75de255705aa1df791fb90a4d8d330f44418c8aef288b1dbddc48d36.bin.gz",
+    "bytes": 41616,
+    "gzipBytes": 21839,
+    "sha256": "d51edc2c75de255705aa1df791fb90a4d8d330f44418c8aef288b1dbddc48d36"
+  },
+  "result": "29490ffe243db7526f07349a67ccea6076b654275e9c306e544285bcabd4da3f",
+  "parts": {
+    "CRICOTRACHEAL:male:ligament": {
+      "positions": 0,
+      "normals": 15648,
+      "indices": 23472,
+      "normalSigns": 41904,
+      "indexCount": 4608,
+      "triangles": 1536,
+      "vertexCount": 1304,
+      "bounds": [
+        [
+          -0.009705514647066593,
+          1.5575000010430813,
+          0.002729418221861124
+        ],
+        [
+          0.009585919789969921,
+          1.5640570297837257,
+          0.018699461594223976
+        ]
+      ],
+      "tissueDrawGroups": [
+        {
+          "start": 0,
+          "count": 4212
+        },
+        {
+          "start": 4212,
+          "count": 396,
+          "neighbor": "TRACHEALCART:male:first"
+        }
+      ]
+    },
+    "TRACHEALCART:male:first": {
+      "positions": 0,
+      "normals": 15648,
+      "indices": 43208,
+      "normalSigns": 56024,
+      "indexCount": 3204,
+      "triangles": 1068,
+      "vertexCount": 1304,
+      "bounds": [
+        [
+          -0.009822376072406769,
+          1.5534499995410442,
+          0.004759248346090317
+        ],
+        [
+          0.008364525623619556,
+          1.5580878220498562,
+          0.01774202100932598
+        ]
+      ],
+      "tissueDrawGroups": [
+        {
+          "start": 0,
+          "count": 2808
+        },
+        {
+          "start": 2808,
+          "count": 396,
+          "neighbor": "CRICOTRACHEAL:male:ligament"
+        }
+      ]
+    }
+  },
+  "previousParts": {
+    "CRICOTRACHEAL:male:ligament": {
+      "positions": 0,
+      "normals": 13536,
+      "indices": 20304,
+      "normalSigns": 27768,
+      "indexCount": 1866,
+      "triangles": 622,
+      "vertexCount": 1128,
+      "bounds": [
+        [
+          -0.011089542880654335,
+          1.5581503808498383,
+          -0.0017424830002710223
+        ],
+        [
+          0.01109430380165577,
+          1.5659545212984085,
+          0.017168810591101646
+        ]
+      ],
+      "tissueDrawGroups": [
+        {
+          "count": 1617,
+          "start": 0
+        },
+        {
+          "count": 249,
+          "neighbor": "TRACHEALCART:male:first",
+          "start": 1617
+        }
+      ]
+    },
+    "TRACHEALCART:male:first": {
+      "positions": 0,
+      "normals": 13536,
+      "indices": 28896,
+      "normalSigns": 40488,
+      "indexCount": 2898,
+      "triangles": 966,
+      "vertexCount": 1128,
+      "bounds": [
+        [
+          -0.010009120218455791,
+          1.5541205517947674,
+          3.667331475298852e-05
+        ],
+        [
+          0.007529117166996002,
+          1.56075045093894,
+          0.011344612576067448
+        ]
+      ],
+      "tissueDrawGroups": [
+        {
+          "count": 2649,
+          "start": 0
+        },
+        {
+          "count": 249,
+          "neighbor": "CRICOTRACHEAL:male:ligament",
+          "start": 2649
+        }
+      ]
+    }
+  }
+}

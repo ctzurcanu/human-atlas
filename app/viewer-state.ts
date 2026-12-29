@@ -1,3 +1,4 @@
+import {permanentToothAlias} from './permanent-teeth';
 import type {HierarchyChoice} from './hierarchy-choice';
 import {selectedSkullRegion} from './skull-regions';
 import {virtualSelection} from './virtual-anatomy';
@@ -111,7 +112,8 @@ export function resolveSelection(atlas:Atlas,terms:string[]){
   const eye=detailedEyeConcept(atlas,term)?.elements??eyeSelectionForTerm(atlas,term);if(eye)return eye;
   const body=bodySelection(atlas,term);if(body)return body.elements;
   const sourceName=term.startsWith('DETAIL:')?term.slice(7):term;
-  const concept=atlas.concepts.find(c=>c.id===term||c.id==='DETAIL:'+term||c.id==='ZA:'+sourceName||c.name.toLowerCase()===sourceName.toLowerCase());
+  const concept=atlas.concepts.find(c=>c.id===term||c.id==='DETAIL:'+term||c.id==='ZA:'+sourceName||c.name.toLowerCase()===sourceName.toLowerCase())
+   ??permanentToothAlias(atlas.concepts,sourceName);
   if(concept?.elements.length)return concept.elements;
   return atlas.parts.filter(p=>p.id===term||p.sourceId===sourceName||p.sourceGroups?.includes(term)).map(p=>p.id);
  }));

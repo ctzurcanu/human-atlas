@@ -213,15 +213,25 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   // Reviewed A01–A04 and nail sets own their membership. Re-expanding children
   // would put the duplicate landmark overlays and unrelated matches back.
   const reviewedBody=hierarchy.id==='ta98'?concepts.get('TA98BODY:'+selectors.id):undefined;
-  const explicit=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&/^(?:A0[1-4]\.|A16\.0\.01\.00[19]$)/.test(selectors.id??'')
+  const explicit=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&
+   (/^(?:A0[1-4]\.|A16\.0\.01\.00[19]$)/.test(selectors.id??'')||
+    atlas.sex==='female'&&selectors.id==='A05.3.01.103')
    &&!replacementTermParts.has(selectors.id??'')&&!finiteTermParts.has(selectors.id??'')
    &&reviewedBody.elements.every(id=>byId.has(id));
+  // Keep the reviewed organ subtrees. A reviewed group may
+  // extend a finite selection only if it includes every stored member and
+  // does not supersede a binding.
+  const reviewedGroup=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&
+   (/^A05\.(?:0\.00\.000|1\.00\.001|1\.03\.007|3\.01\.003|6\.01\.001|7\.(?:01\.00[146]|02\.00[17]|03\.00[12467]))$/.test(selectors.id??'')||
+    (atlas.sex==='male'&&selectors.id==='A06.2.09.024'))&&
+   !replacementTermParts.has(selectors.id??'')&&reviewedBody.elements.every(id=>byId.has(id))&&
+   (finiteTermParts.get(selectors.id??'')??[]).every(p=>reviewedBody.elements.includes(p.id));
   // A generic alias such as “urethra” must never override a sex-specific
   // TA98 entity, even if the opposite source is the only name match.
   const incompatible=hierarchy.id==='ta98'&&atlas.sex&&/^A\d{2}\.\d\.\d{2}\.\d{3}[FM]$/.test(selectors.id??'')&&
    selectors.id?.endsWith(atlas.sex==='male'?'F':'M');
   let directParts=incompatible?[]:directCache.get(selectors);
-  if(!directParts&&explicit){
+  if(!directParts&&(explicit||reviewedGroup)){
    directParts=reviewedBody.elements.map(id=>byId.get(id)!);
    directCache.set(selectors,directParts);
   }

@@ -3407,218 +3407,6 @@
      "ZA:Plantar tendon sheath of fibularis longus muscle.r"
     ]
    },
-   "A05.1.02.002": {
-    "name": "Major salivary glands",
-    "count": 6,
-    "concepts": [
-     "ZA:Parotid gland.l",
-     "ZA:Parotid gland.r",
-     "ZA:Sublingual gland.l",
-     "ZA:Sublingual gland.r",
-     "ZA:Submandibular gland.l",
-     "ZA:Submandibular gland.r"
-    ],
-    "note": "Parotid, sublingual and submandibular glands. Ducts are separate."
-   },
-   "A05.1.03.002": {
-    "name": "Maxillary dental arcade",
-    "count": 28,
-    "concepts": [
-     "ZA:Upper canine.l",
-     "ZA:Upper canine.r",
-     "ZA:Upper first molar tooth.l",
-     "ZA:Upper first molar tooth.r",
-     "ZA:Upper first premolar.l",
-     "ZA:Upper first premolar.r",
-     "ZA:Upper lateral incisor.l",
-     "ZA:Upper lateral incisor.r",
-     "ZA:Upper medial incisor.l",
-     "ZA:Upper medial incisor.r",
-     "ZA:Upper second molar tooth.l",
-     "ZA:Upper second molar tooth.r",
-     "ZA:Upper second premolar.l",
-     "ZA:Upper second premolar.r"
-    ],
-    "note": "The male specimen has 28 teeth. Third molars are absent."
-   },
-   "A05.1.03.003": {
-    "name": "Mandibular dental arcade",
-    "count": 30,
-    "concepts": [
-     "ZA:Lower canine.l",
-     "ZA:Lower canine.r",
-     "ZA:Lower first molar tooth.l",
-     "ZA:Lower first molar tooth.r",
-     "ZA:Lower first premolar.l",
-     "ZA:Lower first premolar.r",
-     "ZA:Lower lateral incisor.l",
-     "ZA:Lower lateral incisor.r",
-     "ZA:Lower medial incisor.l",
-     "ZA:Lower medial incisor.r",
-     "ZA:Lower second molar tooth.l",
-     "ZA:Lower second molar tooth.r",
-     "ZA:Lower second premolar.l",
-     "ZA:Lower second premolar.r"
-    ],
-    "note": "The male specimen has 28 teeth. Third molars are absent."
-   },
-   "A05.1.03.004": {
-    "name": "Incisor tooth",
-    "count": 16,
-    "concepts": [
-     "ZA:Lower lateral incisor.l",
-     "ZA:Lower lateral incisor.r",
-     "ZA:Lower medial incisor.l",
-     "ZA:Lower medial incisor.r",
-     "ZA:Upper lateral incisor.l",
-     "ZA:Upper lateral incisor.r",
-     "ZA:Upper medial incisor.l",
-     "ZA:Upper medial incisor.r"
-    ]
-   },
-   "A05.1.03.006": {
-    "name": "Premolar tooth",
-    "count": 16,
-    "concepts": [
-     "ZA:Lower first premolar.l",
-     "ZA:Lower first premolar.r",
-     "ZA:Lower second premolar.l",
-     "ZA:Lower second premolar.r",
-     "ZA:Upper first premolar.l",
-     "ZA:Upper first premolar.r",
-     "ZA:Upper second premolar.l",
-     "ZA:Upper second premolar.r"
-    ]
-   },
-   "A05.1.03.007": {
-    "name": "Molar tooth",
-    "count": 18,
-    "concepts": [
-     "ZA:Lower first molar tooth.l",
-     "ZA:Lower first molar tooth.r",
-     "ZA:Lower second molar tooth.l",
-     "ZA:Lower second molar tooth.r",
-     "ZA:Upper first molar tooth.l",
-     "ZA:Upper first molar tooth.r",
-     "ZA:Upper second molar tooth.l",
-     "ZA:Upper second molar tooth.r"
-    ],
-    "note": "The male specimen has 28 teeth. Third molars are absent."
-   },
-   "A05.1.03.009": {
-    "name": "Tooth crowns",
-    "count": 28,
-    "parts": [
-     "ZA:Lower canine.l:Teeth",
-     "ZA:Lower canine.r:Teeth",
-     "ZA:Lower first molar tooth.l:Teeth",
-     "ZA:Lower first molar tooth.r:Teeth",
-     "ZA:Lower first premolar.l:Teeth",
-     "ZA:Lower first premolar.r:Teeth",
-     "ZA:Lower lateral incisor.l:Teeth",
-     "ZA:Lower lateral incisor.r:Teeth",
-     "ZA:Lower medial incisor.l:Teeth",
-     "ZA:Lower medial incisor.r:Teeth",
-     "ZA:Lower second molar tooth.l:Teeth",
-     "ZA:Lower second molar tooth.r:Teeth",
-     "ZA:Lower second premolar.l:Teeth",
-     "ZA:Lower second premolar.r:Teeth",
-     "ZA:Upper canine.l:Teeth",
-     "ZA:Upper canine.r:Teeth",
-     "ZA:Upper first molar tooth.l:Teeth",
-     "ZA:Upper first molar tooth.r:Teeth",
-     "ZA:Upper first premolar.l:Teeth",
-     "ZA:Upper first premolar.r:Teeth",
-     "ZA:Upper lateral incisor.l:Teeth",
-     "ZA:Upper lateral incisor.r:Teeth",
-     "ZA:Upper medial incisor.l:Teeth",
-     "ZA:Upper medial incisor.r:Teeth",
-     "ZA:Upper second molar tooth.l:Teeth",
-     "ZA:Upper second molar tooth.r:Teeth",
-     "ZA:Upper second premolar.l:Teeth",
-     "ZA:Upper second premolar.r:Teeth"
-    ],
-    "note": "External coronal surfaces. No separate enamel thickness."
-   },
-   "A05.1.03.031": {
-    "name": "Tooth roots",
-    "count": 28,
-    "parts": [
-     "ZA:Lower canine.l:Teeth-roots",
-     "ZA:Lower canine.r:Teeth-roots",
-     "ZA:Lower first molar tooth.l:Teeth-roots",
-     "ZA:Lower first molar tooth.r:Teeth-roots",
-     "ZA:Lower first premolar.l:Teeth-roots",
-     "ZA:Lower first premolar.r:Teeth-roots",
-     "ZA:Lower lateral incisor.l:Teeth-roots",
-     "ZA:Lower lateral incisor.r:Teeth-roots",
-     "ZA:Lower medial incisor.l:Teeth-roots",
-     "ZA:Lower medial incisor.r:Teeth-roots",
-     "ZA:Lower second molar tooth.l:Teeth-roots",
-     "ZA:Lower second molar tooth.r:Teeth-roots",
-     "ZA:Lower second premolar.l:Teeth-roots",
-     "ZA:Lower second premolar.r:Teeth-roots",
-     "ZA:Upper canine.l:Teeth-roots",
-     "ZA:Upper canine.r:Teeth-roots",
-     "ZA:Upper first molar tooth.l:Teeth-roots",
-     "ZA:Upper first molar tooth.r:Teeth-roots",
-     "ZA:Upper first premolar.l:Teeth-roots",
-     "ZA:Upper first premolar.r:Teeth-roots",
-     "ZA:Upper lateral incisor.l:Teeth-roots",
-     "ZA:Upper lateral incisor.r:Teeth-roots",
-     "ZA:Upper medial incisor.l:Teeth-roots",
-     "ZA:Upper medial incisor.r:Teeth-roots",
-     "ZA:Upper second molar tooth.l:Teeth-roots",
-     "ZA:Upper second molar tooth.r:Teeth-roots",
-     "ZA:Upper second premolar.l:Teeth-roots",
-     "ZA:Upper second premolar.r:Teeth-roots"
-    ],
-    "note": "Root surfaces only. No claim about pulp, root canal or cementum."
-   },
-   "A05.1.03.055": {
-    "name": "Dentine",
-    "count": 2,
-    "parts": [
-     "ZA:Lower first molar tooth.l:Dentine",
-     "ZA:Lower first molar tooth.r:Dentine"
-    ],
-    "note": "Source dentine surfaces of lower first molars only."
-   },
-   "A05.1.03.077": {
-    "name": "Permanent teeth",
-    "count": 58,
-    "concepts": [
-     "ZA:Lower canine.l",
-     "ZA:Lower canine.r",
-     "ZA:Lower first molar tooth.l",
-     "ZA:Lower first molar tooth.r",
-     "ZA:Lower first premolar.l",
-     "ZA:Lower first premolar.r",
-     "ZA:Lower lateral incisor.l",
-     "ZA:Lower lateral incisor.r",
-     "ZA:Lower medial incisor.l",
-     "ZA:Lower medial incisor.r",
-     "ZA:Lower second molar tooth.l",
-     "ZA:Lower second molar tooth.r",
-     "ZA:Lower second premolar.l",
-     "ZA:Lower second premolar.r",
-     "ZA:Upper canine.l",
-     "ZA:Upper canine.r",
-     "ZA:Upper first molar tooth.l",
-     "ZA:Upper first molar tooth.r",
-     "ZA:Upper first premolar.l",
-     "ZA:Upper first premolar.r",
-     "ZA:Upper lateral incisor.l",
-     "ZA:Upper lateral incisor.r",
-     "ZA:Upper medial incisor.l",
-     "ZA:Upper medial incisor.r",
-     "ZA:Upper second molar tooth.l",
-     "ZA:Upper second molar tooth.r",
-     "ZA:Upper second premolar.l",
-     "ZA:Upper second premolar.r"
-    ],
-    "note": "The male specimen has 28 teeth. Third molars are absent."
-   },
    "A06.1.01.006": {
     "name": "Nasal cartilages",
     "count": 5,
@@ -4125,6 +3913,419 @@
     ],
     "count": 4,
     "note": "Perionyx surfaces of the fingers and toes."
+   },
+   "A05.1.01.102": {
+    "name": "Palate",
+    "count": 2,
+    "parts": [
+     "ZA:Soft palate",
+     "ZA:Uvula of palate"
+    ],
+    "note": "Soft palate and uvula. The bony hard palate lacks independently reviewed surfaces."
+   },
+   "A05.1.02.001": {
+    "name": "Glands of mouth",
+    "count": 8,
+    "includes": [
+     "A05.1.02.002"
+    ],
+    "parts": [
+     "ZA:(Accessory parotid gland).l",
+     "ZA:(Accessory parotid gland).r"
+    ],
+    "note": "Major glands and paired accessory parotid tissue. Ducts are separate. Minor glands are not isolated."
+   },
+   "A05.1.02.002": {
+    "name": "Major salivary glands",
+    "count": 6,
+    "concepts": [
+     "ZA:Parotid gland.l",
+     "ZA:Parotid gland.r",
+     "ZA:Sublingual gland.l",
+     "ZA:Sublingual gland.r",
+     "ZA:Submandibular gland.l",
+     "ZA:Submandibular gland.r"
+    ],
+    "note": "Parotid, sublingual and submandibular glands. Ducts are separate."
+   },
+   "A05.1.03.002": {
+    "name": "Maxillary dental arcade",
+    "count": 28,
+    "concepts": [
+     "ZA:Upper canine.l",
+     "ZA:Upper canine.r",
+     "ZA:Upper first molar tooth.l",
+     "ZA:Upper first molar tooth.r",
+     "ZA:Upper first premolar.l",
+     "ZA:Upper first premolar.r",
+     "ZA:Upper lateral incisor.l",
+     "ZA:Upper lateral incisor.r",
+     "ZA:Upper medial incisor.l",
+     "ZA:Upper medial incisor.r",
+     "ZA:Upper second molar tooth.l",
+     "ZA:Upper second molar tooth.r",
+     "ZA:Upper second premolar.l",
+     "ZA:Upper second premolar.r"
+    ],
+    "note": "The male specimen has 28 teeth. Third molars are absent."
+   },
+   "A05.1.03.003": {
+    "name": "Mandibular dental arcade",
+    "count": 30,
+    "concepts": [
+     "ZA:Lower canine.l",
+     "ZA:Lower canine.r",
+     "ZA:Lower first molar tooth.l",
+     "ZA:Lower first molar tooth.r",
+     "ZA:Lower first premolar.l",
+     "ZA:Lower first premolar.r",
+     "ZA:Lower lateral incisor.l",
+     "ZA:Lower lateral incisor.r",
+     "ZA:Lower medial incisor.l",
+     "ZA:Lower medial incisor.r",
+     "ZA:Lower second molar tooth.l",
+     "ZA:Lower second molar tooth.r",
+     "ZA:Lower second premolar.l",
+     "ZA:Lower second premolar.r"
+    ],
+    "note": "The male specimen has 28 teeth. Third molars are absent."
+   },
+   "A05.1.03.004": {
+    "name": "Incisor tooth",
+    "count": 16,
+    "concepts": [
+     "ZA:Lower lateral incisor.l",
+     "ZA:Lower lateral incisor.r",
+     "ZA:Lower medial incisor.l",
+     "ZA:Lower medial incisor.r",
+     "ZA:Upper lateral incisor.l",
+     "ZA:Upper lateral incisor.r",
+     "ZA:Upper medial incisor.l",
+     "ZA:Upper medial incisor.r"
+    ]
+   },
+   "A05.1.03.006": {
+    "name": "Premolar tooth",
+    "count": 16,
+    "concepts": [
+     "ZA:Lower first premolar.l",
+     "ZA:Lower first premolar.r",
+     "ZA:Lower second premolar.l",
+     "ZA:Lower second premolar.r",
+     "ZA:Upper first premolar.l",
+     "ZA:Upper first premolar.r",
+     "ZA:Upper second premolar.l",
+     "ZA:Upper second premolar.r"
+    ]
+   },
+   "A05.1.03.007": {
+    "name": "Molar tooth",
+    "count": 18,
+    "concepts": [
+     "ZA:Lower first molar tooth.l",
+     "ZA:Lower first molar tooth.r",
+     "ZA:Lower second molar tooth.l",
+     "ZA:Lower second molar tooth.r",
+     "ZA:Upper first molar tooth.l",
+     "ZA:Upper first molar tooth.r",
+     "ZA:Upper second molar tooth.l",
+     "ZA:Upper second molar tooth.r"
+    ],
+    "note": "The male specimen has 28 teeth. Third molars are absent."
+   },
+   "A05.1.03.009": {
+    "name": "Tooth crowns",
+    "count": 28,
+    "parts": [
+     "ZA:Lower canine.l:Teeth",
+     "ZA:Lower canine.r:Teeth",
+     "ZA:Lower first molar tooth.l:Teeth",
+     "ZA:Lower first molar tooth.r:Teeth",
+     "ZA:Lower first premolar.l:Teeth",
+     "ZA:Lower first premolar.r:Teeth",
+     "ZA:Lower lateral incisor.l:Teeth",
+     "ZA:Lower lateral incisor.r:Teeth",
+     "ZA:Lower medial incisor.l:Teeth",
+     "ZA:Lower medial incisor.r:Teeth",
+     "ZA:Lower second molar tooth.l:Teeth",
+     "ZA:Lower second molar tooth.r:Teeth",
+     "ZA:Lower second premolar.l:Teeth",
+     "ZA:Lower second premolar.r:Teeth",
+     "ZA:Upper canine.l:Teeth",
+     "ZA:Upper canine.r:Teeth",
+     "ZA:Upper first molar tooth.l:Teeth",
+     "ZA:Upper first molar tooth.r:Teeth",
+     "ZA:Upper first premolar.l:Teeth",
+     "ZA:Upper first premolar.r:Teeth",
+     "ZA:Upper lateral incisor.l:Teeth",
+     "ZA:Upper lateral incisor.r:Teeth",
+     "ZA:Upper medial incisor.l:Teeth",
+     "ZA:Upper medial incisor.r:Teeth",
+     "ZA:Upper second molar tooth.l:Teeth",
+     "ZA:Upper second molar tooth.r:Teeth",
+     "ZA:Upper second premolar.l:Teeth",
+     "ZA:Upper second premolar.r:Teeth"
+    ],
+    "note": "External coronal surfaces. No separate enamel thickness."
+   },
+   "A05.1.03.031": {
+    "name": "Tooth roots",
+    "count": 28,
+    "parts": [
+     "ZA:Lower canine.l:Teeth-roots",
+     "ZA:Lower canine.r:Teeth-roots",
+     "ZA:Lower first molar tooth.l:Teeth-roots",
+     "ZA:Lower first molar tooth.r:Teeth-roots",
+     "ZA:Lower first premolar.l:Teeth-roots",
+     "ZA:Lower first premolar.r:Teeth-roots",
+     "ZA:Lower lateral incisor.l:Teeth-roots",
+     "ZA:Lower lateral incisor.r:Teeth-roots",
+     "ZA:Lower medial incisor.l:Teeth-roots",
+     "ZA:Lower medial incisor.r:Teeth-roots",
+     "ZA:Lower second molar tooth.l:Teeth-roots",
+     "ZA:Lower second molar tooth.r:Teeth-roots",
+     "ZA:Lower second premolar.l:Teeth-roots",
+     "ZA:Lower second premolar.r:Teeth-roots",
+     "ZA:Upper canine.l:Teeth-roots",
+     "ZA:Upper canine.r:Teeth-roots",
+     "ZA:Upper first molar tooth.l:Teeth-roots",
+     "ZA:Upper first molar tooth.r:Teeth-roots",
+     "ZA:Upper first premolar.l:Teeth-roots",
+     "ZA:Upper first premolar.r:Teeth-roots",
+     "ZA:Upper lateral incisor.l:Teeth-roots",
+     "ZA:Upper lateral incisor.r:Teeth-roots",
+     "ZA:Upper medial incisor.l:Teeth-roots",
+     "ZA:Upper medial incisor.r:Teeth-roots",
+     "ZA:Upper second molar tooth.l:Teeth-roots",
+     "ZA:Upper second molar tooth.r:Teeth-roots",
+     "ZA:Upper second premolar.l:Teeth-roots",
+     "ZA:Upper second premolar.r:Teeth-roots"
+    ],
+    "note": "Root surfaces only. No claim about pulp, root canal or cementum."
+   },
+   "A05.1.03.055": {
+    "name": "Dentine",
+    "count": 2,
+    "parts": [
+     "ZA:Lower first molar tooth.l:Dentine",
+     "ZA:Lower first molar tooth.r:Dentine"
+    ],
+    "note": "Source dentine surfaces of lower first molars only."
+   },
+   "A05.1.03.077": {
+    "name": "Permanent teeth",
+    "count": 58,
+    "concepts": [
+     "ZA:Lower canine.l",
+     "ZA:Lower canine.r",
+     "ZA:Lower first molar tooth.l",
+     "ZA:Lower first molar tooth.r",
+     "ZA:Lower first premolar.l",
+     "ZA:Lower first premolar.r",
+     "ZA:Lower lateral incisor.l",
+     "ZA:Lower lateral incisor.r",
+     "ZA:Lower medial incisor.l",
+     "ZA:Lower medial incisor.r",
+     "ZA:Lower second molar tooth.l",
+     "ZA:Lower second molar tooth.r",
+     "ZA:Lower second premolar.l",
+     "ZA:Lower second premolar.r",
+     "ZA:Upper canine.l",
+     "ZA:Upper canine.r",
+     "ZA:Upper first molar tooth.l",
+     "ZA:Upper first molar tooth.r",
+     "ZA:Upper first premolar.l",
+     "ZA:Upper first premolar.r",
+     "ZA:Upper lateral incisor.l",
+     "ZA:Upper lateral incisor.r",
+     "ZA:Upper medial incisor.l",
+     "ZA:Upper medial incisor.r",
+     "ZA:Upper second molar tooth.l",
+     "ZA:Upper second molar tooth.r",
+     "ZA:Upper second premolar.l",
+     "ZA:Upper second premolar.r"
+    ],
+    "note": "The male specimen has 28 teeth. Third molars are absent."
+   },
+   "A05.3.01.001": {
+    "name": "Pharynx",
+    "count": 3,
+    "parts": [
+     "ZA:Laryngopharynx",
+     "ZA:Nasopharynx",
+     "ZA:Oropharynx"
+    ],
+    "note": "Nasopharyngeal, oropharyngeal and laryngopharyngeal surfaces. Wall coverage is partial. Constrictor muscles remain separately selectable."
+   },
+   "A05.6.01.001": {
+    "name": "Small intestine",
+    "count": 37,
+    "concepts": [
+     "ZA:Duodenum",
+     "ZA:Jejunum",
+     "LOCAL:male:small_intestine_illium"
+    ],
+    "parts": [
+     "GASTRIC:male:pyloric-connection"
+    ],
+    "note": "Duodenum, jejunum and ileum with the adjoining proximal duodenal connection. The connector has no distinct layers. Regional boundaries and wall thickness remain provisional. The jejunal layers have known self-intersections."
+   },
+   "A05.7.01.001": {
+    "name": "Large intestine",
+    "count": 68,
+    "concepts": [
+     "CAECOWALL:male:caecum:wall-assembly",
+     "CAECOWALL:male:appendix:wall-assembly",
+     "CAECOWALL:male:colon",
+     "CAECOWALL:male:rectum:wall-assembly"
+    ],
+    "note": "Available wall regions of the caecum, appendix, colon and rectum. Anal canal tissue is incomplete. Regional connections and layer thickness are provisional."
+   },
+   "A05.7.01.004": {
+    "name": "Muscular layer of large intestine",
+    "count": 26,
+    "parts": [
+     "LOCAL:male:CAECOWALL:caecum:longitudinal-muscle",
+     "LOCAL:male:CAECOWALL:caecum:circular-muscle",
+     "LOCAL:male:CAECOWALL:appendix:longitudinal-muscle",
+     "LOCAL:male:CAECOWALL:appendix:circular-muscle",
+     "LOCAL:male:CAECOWALL:ascending:circular-muscle",
+     "LOCAL:male:CAECOWALL:transverse:circular-muscle",
+     "LOCAL:male:CAECOWALL:descending:circular-muscle",
+     "LOCAL:male:CAECOWALL:sigmoid:circular-muscle",
+     "LOCAL:male:CAECOWALL:ascending:longitudinal-muscle:interband",
+     "LOCAL:male:CAECOWALL:ascending:longitudinal-muscle:free-taenia",
+     "LOCAL:male:CAECOWALL:ascending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:male:CAECOWALL:ascending:longitudinal-muscle:omental-taenia",
+     "LOCAL:male:CAECOWALL:transverse:longitudinal-muscle:interband",
+     "LOCAL:male:CAECOWALL:transverse:longitudinal-muscle:free-taenia",
+     "LOCAL:male:CAECOWALL:transverse:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:male:CAECOWALL:transverse:longitudinal-muscle:omental-taenia",
+     "LOCAL:male:CAECOWALL:descending:longitudinal-muscle:interband",
+     "LOCAL:male:CAECOWALL:descending:longitudinal-muscle:free-taenia",
+     "LOCAL:male:CAECOWALL:descending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:male:CAECOWALL:descending:longitudinal-muscle:omental-taenia",
+     "LOCAL:male:CAECOWALL:sigmoid:longitudinal-muscle:interband",
+     "LOCAL:male:CAECOWALL:sigmoid:longitudinal-muscle:free-taenia",
+     "LOCAL:male:CAECOWALL:sigmoid:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:male:CAECOWALL:sigmoid:longitudinal-muscle:omental-taenia",
+     "LOCAL:male:CAECOWALL:rectum:longitudinal-muscle",
+     "LOCAL:male:CAECOWALL:rectum:circular-muscle"
+    ],
+    "note": "Longitudinal and circular muscle of the caecum, appendix, colon and rectum. Taenia boundaries and thickness remain provisional."
+   },
+   "A06.0.00.000": {
+    "name": "Respiratory system",
+    "count": 96,
+    "includes": [
+     "A06.1.01.001",
+     "A06.2.01.001",
+     "A06.3.01.001",
+     "A06.4.01.001",
+     "A06.5.01.001"
+    ],
+    "note": "Available nasal structures, larynx, trachea, bronchi and lungs. Selection follows the five respiratory divisions. Small airways, wall layers and several boundaries remain incomplete."
+   },
+   "A06.2.01.001": {
+    "name": "Larynx",
+    "count": 23,
+    "includes": [
+     "A06.2.02.001",
+     "A06.2.09.021"
+    ],
+    "parts": [
+     "ZA:Epiglottis"
+    ],
+    "note": "Cartilaginous framework, associated ligaments, epiglottis and quadrangular membranes. Intrinsic muscles are available under Laryngeal muscles. The mucosal lining is incomplete."
+   },
+   "A06.2.02.001": {
+    "name": "Laryngeal cartilages and joints",
+    "count": 20,
+    "parts": [
+     "FJ2773",
+     "FJ2795",
+     "ZA:Arytenoid cartilage.l",
+     "ZA:Arytenoid cartilage.r",
+     "ZA:Corniculate cartilage.l",
+     "ZA:Corniculate cartilage.r",
+     "ZA:Cricopharyngeal ligament.l",
+     "ZA:Cricopharyngeal ligament.r",
+     "ZA:Lateral thyrohyoid ligament.l",
+     "ZA:Lateral thyrohyoid ligament.r",
+     "ZA:Median cricothyroid ligament",
+     "ZA:Median thyrohyoid ligament",
+     "ZA:Thyroid cartilage"
+    ],
+    "note": "Thyroid, cricoid, arytenoid, corniculate and cuneiform cartilages with available supporting structures. Cuneiform positions are provisional. Joint spaces are excluded.",
+    "includes": [
+     "A06.2.03.001",
+     "A06.2.03.010"
+    ]
+   },
+   "A06.2.09.021": {
+    "name": "Fibro-elastic membrane of larynx",
+    "count": 2,
+    "parts": [
+     "ZA:Quadrangular membrane.l",
+     "ZA:Quadrangular membrane.r"
+    ],
+    "note": "Paired quadrangular membranes only. The lower membrane lacks a separate male source."
+   },
+   "A05.1.00.001": {
+    "name": "Mouth",
+    "count": 95,
+    "includes": [
+     "A05.1.01.102",
+     "A05.1.02.001",
+     "A05.1.02.007",
+     "A05.1.02.012",
+     "A05.1.03.001",
+     "A05.1.04.001",
+     "A05.1.01.007",
+     "A05.1.01.008",
+     "A05.1.01.012",
+     "A05.1.01.013",
+     "A05.1.01.108"
+    ],
+    "note": "Available oral tissues, teeth, salivary glands, ducts and tongue. The palate is incomplete. No separate oral cavity solid is implied."
+   },
+   "A05.0.00.000": {
+    "name": "Alimentary system",
+    "count": 302,
+    "includes": [
+     "A05.1.00.001",
+     "A05.3.01.001",
+     "A05.3.01.103",
+     "A05.3.01.108",
+     "A05.3.01.111",
+     "A05.3.01.114",
+     "A05.4.01.001",
+     "A05.5.01.001",
+     "A05.6.01.001",
+     "A05.7.01.001",
+     "A04.5.04.012",
+     "A05.8.01.001",
+     "A05.8.01.062",
+     "A05.8.01.065",
+     "A05.8.02.001",
+     "A05.8.02.013",
+     "A05.9.01.001",
+     "A05.8.01.011",
+     "A05.8.01.015",
+     "A05.8.01.061",
+     "A05.8.01.069",
+     "A05.8.02.011"
+    ],
+    "note": "Available digestive organs, selected pharyngeal tissues, ducts and the anal sphincter context. Alternative liver and donor views remain separate. Individual boundaries and lumen continuity are provisional."
+   },
+   "A04.5.04.012": {
+    "name": "External anal sphincter",
+    "count": 2,
+    "parts": [
+     "ZA:External anal sphincter.l",
+     "ZA:External anal sphincter.r"
+    ],
+    "note": "Paired sources. Attachment contours remain provisional."
    }
   },
   "vascular": {
@@ -4262,6 +4463,237 @@
    "BDM:male:human_20_male_cardiovascular_system-arcuate_veins_of_right_kidney_ID": "Arcuate veins (right)",
    "BDM:male:human_20_male_cardiovascular_system-interlobular_veins_of_left_kidney_ID": "Cortical radiate veins (left)",
    "BDM:male:human_20_male_cardiovascular_system-interlobular_veins_of_right_kidney_ID": "Cortical radiate veins (right)"
+  },
+  "alimentary": {
+   "A05.1.01.007": 2,
+   "A05.1.01.008": 2,
+   "A05.1.01.012": 4,
+   "A05.1.01.013": 2,
+   "A05.1.01.104": [
+    "ZA:Soft palate"
+   ],
+   "A05.1.01.108": 1,
+   "A05.1.02.003": 2,
+   "A05.1.02.006": 2,
+   "A05.1.02.007": 2,
+   "A05.1.02.008": 2,
+   "A05.1.02.011": 2,
+   "A05.1.02.012": 2,
+   "A05.1.03.001": [
+    "ZA:Lower canine.l:Teeth",
+    "ZA:Lower canine.l:Teeth-roots",
+    "ZA:Lower canine.r:Teeth",
+    "ZA:Lower canine.r:Teeth-roots",
+    "ZA:Lower first molar tooth.l:Dentine",
+    "ZA:Lower first molar tooth.l:Teeth",
+    "ZA:Lower first molar tooth.l:Teeth-roots",
+    "ZA:Lower first molar tooth.r:Dentine",
+    "ZA:Lower first molar tooth.r:Teeth",
+    "ZA:Lower first molar tooth.r:Teeth-roots",
+    "ZA:Lower first premolar.l:Teeth",
+    "ZA:Lower first premolar.l:Teeth-roots",
+    "ZA:Lower first premolar.r:Teeth",
+    "ZA:Lower first premolar.r:Teeth-roots",
+    "ZA:Lower lateral incisor.l:Teeth",
+    "ZA:Lower lateral incisor.l:Teeth-roots",
+    "ZA:Lower lateral incisor.r:Teeth",
+    "ZA:Lower lateral incisor.r:Teeth-roots",
+    "ZA:Lower medial incisor.l:Teeth",
+    "ZA:Lower medial incisor.l:Teeth-roots",
+    "ZA:Lower medial incisor.r:Teeth",
+    "ZA:Lower medial incisor.r:Teeth-roots",
+    "ZA:Lower second molar tooth.l:Teeth",
+    "ZA:Lower second molar tooth.l:Teeth-roots",
+    "ZA:Lower second molar tooth.r:Teeth",
+    "ZA:Lower second molar tooth.r:Teeth-roots",
+    "ZA:Lower second premolar.l:Teeth",
+    "ZA:Lower second premolar.l:Teeth-roots",
+    "ZA:Lower second premolar.r:Teeth",
+    "ZA:Lower second premolar.r:Teeth-roots",
+    "ZA:Upper canine.l:Teeth",
+    "ZA:Upper canine.l:Teeth-roots",
+    "ZA:Upper canine.r:Teeth",
+    "ZA:Upper canine.r:Teeth-roots",
+    "ZA:Upper first molar tooth.l:Teeth",
+    "ZA:Upper first molar tooth.l:Teeth-roots",
+    "ZA:Upper first molar tooth.r:Teeth",
+    "ZA:Upper first molar tooth.r:Teeth-roots",
+    "ZA:Upper first premolar.l:Teeth",
+    "ZA:Upper first premolar.l:Teeth-roots",
+    "ZA:Upper first premolar.r:Teeth",
+    "ZA:Upper first premolar.r:Teeth-roots",
+    "ZA:Upper lateral incisor.l:Teeth",
+    "ZA:Upper lateral incisor.l:Teeth-roots",
+    "ZA:Upper lateral incisor.r:Teeth",
+    "ZA:Upper lateral incisor.r:Teeth-roots",
+    "ZA:Upper medial incisor.l:Teeth",
+    "ZA:Upper medial incisor.l:Teeth-roots",
+    "ZA:Upper medial incisor.r:Teeth",
+    "ZA:Upper medial incisor.r:Teeth-roots",
+    "ZA:Upper second molar tooth.l:Teeth",
+    "ZA:Upper second molar tooth.l:Teeth-roots",
+    "ZA:Upper second molar tooth.r:Teeth",
+    "ZA:Upper second molar tooth.r:Teeth-roots",
+    "ZA:Upper second premolar.l:Teeth",
+    "ZA:Upper second premolar.l:Teeth-roots",
+    "ZA:Upper second premolar.r:Teeth",
+    "ZA:Upper second premolar.r:Teeth-roots"
+   ],
+   "A05.1.03.005": 8,
+   "A05.2.01.003": [
+    "ZA:Soft palate"
+   ],
+   "A05.2.01.004": 1,
+   "A05.2.01.011": 2,
+   "A05.2.01.105": 2,
+   "A05.3.01.003": 1,
+   "A05.3.01.019": 1,
+   "A05.3.01.023": 1,
+   "A05.3.01.103": 2,
+   "A05.3.01.108": 2,
+   "A05.3.01.111": 2,
+   "A05.3.01.114": 2,
+   "A05.4.01.001": 14,
+   "A05.4.01.010": 4,
+   "A05.4.01.014": 2,
+   "A05.4.01.015": 6,
+   "A05.4.01.016": 2,
+   "A05.5.01.001": 33,
+   "A05.5.01.007": 8,
+   "A05.5.01.009": 8,
+   "A05.5.01.012": 8,
+   "A05.5.01.014": 9,
+   "A05.5.01.019": 4,
+   "A05.5.01.020": 4,
+   "A05.5.01.021": 13,
+   "A05.5.01.022": 4,
+   "A05.5.01.023": 5,
+   "A05.5.01.024": 1,
+   "A05.5.01.025": 4,
+   "A05.5.01.026": 4,
+   "A05.5.01.027": 8,
+   "A05.5.01.029": 4,
+   "A05.6.01.002": 2,
+   "A05.6.01.003": 2,
+   "A05.6.01.004": 6,
+   "A05.6.01.005": 3,
+   "A05.6.01.006": 3,
+   "A05.6.01.007": 12,
+   "A05.6.01.008": 6,
+   "A05.6.01.009": 18,
+   "A05.6.01.010": 6,
+   "A05.6.02.001": 12,
+   "A05.6.02.002": [
+    "LOCAL:male:BOWELWALL:duodenum:serosa",
+    "LOCAL:male:BOWELWALL:duodenum:subserosa",
+    "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:circular-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:epithelium",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds",
+    "GASTRIC:male:pyloric-connection"
+   ],
+   "A05.6.02.005": [
+    "LOCAL:male:BOWELWALL:duodenum:serosa",
+    "LOCAL:male:BOWELWALL:duodenum:subserosa",
+    "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:circular-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:epithelium",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds"
+   ],
+   "A05.6.02.007": [
+    "LOCAL:male:BOWELWALL:duodenum:serosa",
+    "LOCAL:male:BOWELWALL:duodenum:subserosa",
+    "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:circular-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:epithelium",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds"
+   ],
+   "A05.6.02.008": [
+    "LOCAL:male:BOWELWALL:duodenum:serosa",
+    "LOCAL:male:BOWELWALL:duodenum:subserosa",
+    "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:circular-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:epithelium",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds"
+   ],
+   "A05.6.03.001": 12,
+   "A05.6.04.001": 12,
+   "A05.7.01.002": 6,
+   "A05.7.01.003": 6,
+   "A05.7.01.005": 7,
+   "A05.7.01.006": 21,
+   "A05.7.01.007": 7,
+   "A05.7.02.001": 8,
+   "A05.7.02.007": 8,
+   "A05.7.03.001": 44,
+   "A05.7.03.002": 11,
+   "A05.7.03.004": 11,
+   "A05.7.03.006": 11,
+   "A05.7.03.007": 11,
+   "A05.7.03.011": 20,
+   "A05.7.03.012": 16,
+   "A05.7.03.013": 12,
+   "A05.7.03.014": 4,
+   "A05.7.03.015": 4,
+   "A05.7.03.016": 4,
+   "A05.7.03.017": 4,
+   "A05.7.04.001": 8,
+   "A05.7.04.009": 2,
+   "A05.7.04.010": 1,
+   "A05.7.04.015": 1,
+   "A05.8.02.001": 16,
+   "A05.8.02.002": 4,
+   "A05.8.02.003": 4,
+   "A05.8.02.004": 4,
+   "A05.8.02.005": 4,
+   "A05.8.02.007": 4,
+   "A05.8.02.008": 4,
+   "A05.8.02.009": 4,
+   "A05.8.02.010": 4,
+   "A05.8.02.011": 2,
+   "A05.8.02.012": 1,
+   "A05.8.02.013": 1,
+   "A05.9.01.001": 7,
+   "A05.9.01.002": [
+    "TA98PART:ZA:Pancreas:head",
+    "TA98PART:ZA:Pancreas:uncinate-process"
+   ],
+   "A05.9.01.003": [
+    "TA98PART:ZA:Pancreas:uncinate-process"
+   ],
+   "A05.9.01.005": [
+    "TA98PART:ZA:Pancreas:neck"
+   ],
+   "A05.9.01.006": [
+    "TA98PART:ZA:Pancreas:body"
+   ],
+   "A05.9.01.014": [
+    "TA98PART:ZA:Pancreas:tail"
+   ]
   }
  },
  "female": {
@@ -8205,187 +8637,6 @@
      "BDF:female:human_20_female_connective_tissue-right_flexor_hallucis_longus_tendon_sheath_ID"
     ]
    },
-   "A05.1.02.002": {
-    "name": "Major salivary glands",
-    "count": 6,
-    "concepts": [
-     "LOCAL:female:l_parotid_salivary_gland",
-     "LOCAL:female:l_sublingual_salivary_gland",
-     "LOCAL:female:l_submandibular_salivary_gland",
-     "LOCAL:female:r_parotid_salivary_gland",
-     "LOCAL:female:r_sublingual_salivary_gland",
-     "LOCAL:female:r_submandibular_salivary_gland"
-    ],
-    "note": "Parotid, sublingual and submandibular glands. Ducts are separate."
-   },
-   "A05.1.03.002": {
-    "name": "Maxillary dental arcade",
-    "count": 16,
-    "concepts": [
-     "LOCAL:female:tooth_1",
-     "LOCAL:female:tooth_10",
-     "LOCAL:female:tooth_11",
-     "LOCAL:female:tooth_12",
-     "LOCAL:female:tooth_13",
-     "LOCAL:female:tooth_14",
-     "LOCAL:female:tooth_15",
-     "LOCAL:female:tooth_16",
-     "LOCAL:female:tooth_2",
-     "LOCAL:female:tooth_3",
-     "LOCAL:female:tooth_4",
-     "LOCAL:female:tooth_5",
-     "LOCAL:female:tooth_6",
-     "LOCAL:female:tooth_7",
-     "LOCAL:female:tooth_8",
-     "LOCAL:female:tooth_9"
-    ]
-   },
-   "A05.1.03.003": {
-    "name": "Mandibular dental arcade",
-    "count": 16,
-    "concepts": [
-     "LOCAL:female:tooth_17",
-     "LOCAL:female:tooth_18",
-     "LOCAL:female:tooth_19",
-     "LOCAL:female:tooth_20",
-     "LOCAL:female:tooth_21",
-     "LOCAL:female:tooth_22",
-     "LOCAL:female:tooth_23",
-     "LOCAL:female:tooth_24",
-     "LOCAL:female:tooth_25",
-     "LOCAL:female:tooth_26",
-     "LOCAL:female:tooth_27",
-     "LOCAL:female:tooth_28",
-     "LOCAL:female:tooth_29",
-     "LOCAL:female:tooth_30",
-     "LOCAL:female:tooth_31",
-     "LOCAL:female:tooth_32"
-    ]
-   },
-   "A05.1.03.077": {
-    "name": "Permanent teeth",
-    "count": 32,
-    "concepts": [
-     "LOCAL:female:tooth_1",
-     "LOCAL:female:tooth_10",
-     "LOCAL:female:tooth_11",
-     "LOCAL:female:tooth_12",
-     "LOCAL:female:tooth_13",
-     "LOCAL:female:tooth_14",
-     "LOCAL:female:tooth_15",
-     "LOCAL:female:tooth_16",
-     "LOCAL:female:tooth_17",
-     "LOCAL:female:tooth_18",
-     "LOCAL:female:tooth_19",
-     "LOCAL:female:tooth_2",
-     "LOCAL:female:tooth_20",
-     "LOCAL:female:tooth_21",
-     "LOCAL:female:tooth_22",
-     "LOCAL:female:tooth_23",
-     "LOCAL:female:tooth_24",
-     "LOCAL:female:tooth_25",
-     "LOCAL:female:tooth_26",
-     "LOCAL:female:tooth_27",
-     "LOCAL:female:tooth_28",
-     "LOCAL:female:tooth_29",
-     "LOCAL:female:tooth_3",
-     "LOCAL:female:tooth_30",
-     "LOCAL:female:tooth_31",
-     "LOCAL:female:tooth_32",
-     "LOCAL:female:tooth_4",
-     "LOCAL:female:tooth_5",
-     "LOCAL:female:tooth_6",
-     "LOCAL:female:tooth_7",
-     "LOCAL:female:tooth_8",
-     "LOCAL:female:tooth_9"
-    ]
-   },
-   "A05.3.01.111": {
-    "name": "Inferior constrictor",
-    "count": 4,
-    "parts": [
-     "BDF:female:human_20_female_muscular_system-left_inferior_pharyngeal_constrictor_ID",
-     "BDF:female:human_20_female_muscular_system-right_inferior_pharyngeal_constrictor_ID"
-    ],
-    "includes": [
-     "A05.3.01.113"
-    ],
-    "note": "Both inferior constrictors and their lower cricopharyngeal segments. The thyropharyngeal boundary is unresolved."
-   },
-   "A05.3.01.113": {
-    "name": "Cricopharyngeal part of inferior constrictor",
-    "count": 2,
-    "concepts": [
-     "BDF:female:human_20_female_muscular_system-left_lower_part_of_cricopharyngeus_ID",
-     "BDF:female:human_20_female_muscular_system-right_lower_part_of_cricopharyngeus_ID"
-    ],
-    "note": "Reconstructed lower cricopharyngeus only. The full cricoid attachment is unresolved."
-   },
-   "A05.3.01.116": {
-    "name": "Buccopharyngeal fascia",
-    "count": 2,
-    "parts": [
-     "BDF:female:human_20_female_fascia-left_buccopharyngeal_fascia_ID",
-     "BDF:female:human_20_female_fascia-right_buccopharyngeal_fascia_ID"
-    ]
-   },
-   "A05.6.01.001": {
-    "name": "Small intestine",
-    "count": 3,
-    "parts": [
-     "LOCAL:female:intestine_duodenum:183",
-     "LOCAL:female:small_intestine_jejunum:182",
-     "LOCAL:female:small_intestine_ileum:181"
-    ],
-    "note": "Duodenal, jejunal and ileal source surfaces. Wall layers and lumen continuity are unverified."
-   },
-   "A05.7.03.013": {
-    "name": "Taeniae coli",
-    "count": 12,
-    "parts": [
-     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:mesocolic-taenia",
-     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:mesocolic-taenia",
-     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:mesocolic-taenia",
-     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:mesocolic-taenia",
-     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:omental-taenia",
-     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:omental-taenia",
-     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:omental-taenia",
-     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:omental-taenia",
-     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:free-taenia",
-     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:free-taenia",
-     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:free-taenia",
-     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:free-taenia"
-    ],
-    "note": "Three longitudinal bands on the four modelled colon regions. Regional ends and wall continuity remain provisional."
-   },
-   "A05.8.01.063": {
-    "name": "Anterior branch of right hepatic duct",
-    "count": 1,
-    "concepts": [
-     "GAP:bd:anterior_branch_of_right_hepatic_duct"
-    ]
-   },
-   "A05.8.01.064": {
-    "name": "Posterior branch of right hepatic duct",
-    "count": 1,
-    "concepts": [
-     "GAP:bd:posterior_branch_of_right_hepatic_duct"
-    ]
-   },
-   "A05.8.01.066": {
-    "name": "Lateral branch of left hepatic duct",
-    "count": 1,
-    "concepts": [
-     "GAP:bd:lateral_branch_of_left_hepatic_duct"
-    ]
-   },
-   "A05.8.01.067": {
-    "name": "Medial branch of left hepatic duct",
-    "count": 1,
-    "concepts": [
-     "GAP:bd:medial_branch_of_left_hepatic_duct"
-    ]
-   },
    "A06.1.02.015": {
     "name": "Inferior nasal concha",
     "count": 2,
@@ -9090,6 +9341,610 @@
     ],
     "count": 2,
     "note": "Left and right orbital pulley surfaces at the bend of the superior oblique. The tendon sheath and a patent tunnel are not resolved."
+   },
+   "A05.1.01.102": {
+    "name": "Palate",
+    "count": 5,
+    "includes": [
+     "A05.1.01.103"
+    ],
+    "parts": [
+     "LOCAL:female:uvula:1088"
+    ],
+    "note": "Bony hard palate and uvula. The complete soft palate and mucosal layers lack distinct surfaces."
+   },
+   "A05.1.01.103": {
+    "name": "Hard palate",
+    "count": 4,
+    "parts": [
+     "BONE:BDX_skull_maxilla_left:A02.1.12.029",
+     "BONE:BDX_skull_maxilla_right:A02.1.12.029",
+     "BONE:BDX_skull_palatine_bone_left:A02.1.13.013",
+     "BONE:BDX_skull_palatine_bone_right:A02.1.13.013"
+    ],
+    "note": "Paired palatine processes of the maxillae and horizontal plates of the palatine bones. Regional boundaries are provisional. The mucosa is not isolated."
+   },
+   "A05.1.02.001": {
+    "name": "Glands of mouth",
+    "count": 6,
+    "includes": [
+     "A05.1.02.002"
+    ],
+    "note": "Three pairs of major glands. Ducts are separate. Minor glands are not isolated."
+   },
+   "A05.1.02.002": {
+    "name": "Major salivary glands",
+    "count": 6,
+    "concepts": [
+     "LOCAL:female:l_parotid_salivary_gland",
+     "LOCAL:female:l_sublingual_salivary_gland",
+     "LOCAL:female:l_submandibular_salivary_gland",
+     "LOCAL:female:r_parotid_salivary_gland",
+     "LOCAL:female:r_sublingual_salivary_gland",
+     "LOCAL:female:r_submandibular_salivary_gland"
+    ],
+    "note": "Parotid, sublingual and submandibular glands. Ducts are separate."
+   },
+   "A05.1.03.002": {
+    "name": "Maxillary dental arcade",
+    "count": 16,
+    "concepts": [
+     "LOCAL:female:tooth_1",
+     "LOCAL:female:tooth_10",
+     "LOCAL:female:tooth_11",
+     "LOCAL:female:tooth_12",
+     "LOCAL:female:tooth_13",
+     "LOCAL:female:tooth_14",
+     "LOCAL:female:tooth_15",
+     "LOCAL:female:tooth_16",
+     "LOCAL:female:tooth_2",
+     "LOCAL:female:tooth_3",
+     "LOCAL:female:tooth_4",
+     "LOCAL:female:tooth_5",
+     "LOCAL:female:tooth_6",
+     "LOCAL:female:tooth_7",
+     "LOCAL:female:tooth_8",
+     "LOCAL:female:tooth_9"
+    ]
+   },
+   "A05.1.03.003": {
+    "name": "Mandibular dental arcade",
+    "count": 16,
+    "concepts": [
+     "LOCAL:female:tooth_17",
+     "LOCAL:female:tooth_18",
+     "LOCAL:female:tooth_19",
+     "LOCAL:female:tooth_20",
+     "LOCAL:female:tooth_21",
+     "LOCAL:female:tooth_22",
+     "LOCAL:female:tooth_23",
+     "LOCAL:female:tooth_24",
+     "LOCAL:female:tooth_25",
+     "LOCAL:female:tooth_26",
+     "LOCAL:female:tooth_27",
+     "LOCAL:female:tooth_28",
+     "LOCAL:female:tooth_29",
+     "LOCAL:female:tooth_30",
+     "LOCAL:female:tooth_31",
+     "LOCAL:female:tooth_32"
+    ]
+   },
+   "A05.1.03.007": {
+    "name": "Molar teeth",
+    "count": 12,
+    "parts": [
+     "LOCAL:female:tooth_2:962",
+     "LOCAL:female:tooth_3:963",
+     "LOCAL:female:tooth_30:974",
+     "LOCAL:female:tooth_31:975",
+     "LOCAL:female:tooth_15:978",
+     "LOCAL:female:tooth_14:979",
+     "LOCAL:female:tooth_19:990",
+     "LOCAL:female:tooth_18:991",
+     "LOCAL:female:tooth_1:961",
+     "LOCAL:female:tooth_32:976",
+     "LOCAL:female:tooth_16:977",
+     "LOCAL:female:tooth_17:992"
+    ],
+    "note": "First, second and third molars in the permanent dentition. These are exterior tooth surfaces. Internal tissue boundaries are unverified."
+   },
+   "A05.1.03.077": {
+    "name": "Permanent teeth",
+    "count": 32,
+    "concepts": [
+     "LOCAL:female:tooth_1",
+     "LOCAL:female:tooth_10",
+     "LOCAL:female:tooth_11",
+     "LOCAL:female:tooth_12",
+     "LOCAL:female:tooth_13",
+     "LOCAL:female:tooth_14",
+     "LOCAL:female:tooth_15",
+     "LOCAL:female:tooth_16",
+     "LOCAL:female:tooth_17",
+     "LOCAL:female:tooth_18",
+     "LOCAL:female:tooth_19",
+     "LOCAL:female:tooth_2",
+     "LOCAL:female:tooth_20",
+     "LOCAL:female:tooth_21",
+     "LOCAL:female:tooth_22",
+     "LOCAL:female:tooth_23",
+     "LOCAL:female:tooth_24",
+     "LOCAL:female:tooth_25",
+     "LOCAL:female:tooth_26",
+     "LOCAL:female:tooth_27",
+     "LOCAL:female:tooth_28",
+     "LOCAL:female:tooth_29",
+     "LOCAL:female:tooth_3",
+     "LOCAL:female:tooth_30",
+     "LOCAL:female:tooth_31",
+     "LOCAL:female:tooth_32",
+     "LOCAL:female:tooth_4",
+     "LOCAL:female:tooth_5",
+     "LOCAL:female:tooth_6",
+     "LOCAL:female:tooth_7",
+     "LOCAL:female:tooth_8",
+     "LOCAL:female:tooth_9"
+    ]
+   },
+   "A05.3.01.111": {
+    "name": "Inferior constrictor",
+    "count": 4,
+    "parts": [
+     "BDF:female:human_20_female_muscular_system-left_inferior_pharyngeal_constrictor_ID",
+     "BDF:female:human_20_female_muscular_system-right_inferior_pharyngeal_constrictor_ID"
+    ],
+    "includes": [
+     "A05.3.01.113"
+    ],
+    "note": "Both inferior constrictors and their lower cricopharyngeal segments. The thyropharyngeal boundary is unresolved."
+   },
+   "A05.3.01.113": {
+    "name": "Cricopharyngeal part of inferior constrictor",
+    "count": 2,
+    "concepts": [
+     "BDF:female:human_20_female_muscular_system-left_lower_part_of_cricopharyngeus_ID",
+     "BDF:female:human_20_female_muscular_system-right_lower_part_of_cricopharyngeus_ID"
+    ],
+    "note": "Reconstructed lower cricopharyngeus only. The full cricoid attachment is unresolved."
+   },
+   "A05.3.01.116": {
+    "name": "Buccopharyngeal fascia",
+    "count": 2,
+    "parts": [
+     "BDF:female:human_20_female_fascia-left_buccopharyngeal_fascia_ID",
+     "BDF:female:human_20_female_fascia-right_buccopharyngeal_fascia_ID"
+    ]
+   },
+   "A05.6.01.001": {
+    "name": "Small intestine",
+    "count": 3,
+    "parts": [
+     "LOCAL:female:intestine_duodenum:183",
+     "LOCAL:female:small_intestine_jejunum:182",
+     "LOCAL:female:small_intestine_ileum:181"
+    ],
+    "note": "Duodenal, jejunal and ileal source surfaces. Wall layers and lumen continuity are unverified."
+   },
+   "A05.7.01.001": {
+    "name": "Large intestine",
+    "count": 68,
+    "includes": [
+     "A05.7.02.001",
+     "A05.7.02.007",
+     "A05.7.03.001"
+    ],
+    "concepts": [
+     "CAECOWALL:female:rectum:wall-assembly"
+    ],
+    "note": "Available wall regions of the caecum, appendix, colon and rectum. Anal canal tissue is incomplete. Regional connections and layer thickness are provisional."
+   },
+   "A05.7.01.004": {
+    "name": "Muscular layer of large intestine",
+    "count": 26,
+    "parts": [
+     "LOCAL:female:CAECOWALL:caecum:longitudinal-muscle",
+     "LOCAL:female:CAECOWALL:caecum:circular-muscle",
+     "LOCAL:female:CAECOWALL:appendix:longitudinal-muscle",
+     "LOCAL:female:CAECOWALL:appendix:circular-muscle",
+     "LOCAL:female:CAECOWALL:ascending:circular-muscle",
+     "LOCAL:female:CAECOWALL:transverse:circular-muscle",
+     "LOCAL:female:CAECOWALL:descending:circular-muscle",
+     "LOCAL:female:CAECOWALL:sigmoid:circular-muscle",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:rectum:longitudinal-muscle",
+     "LOCAL:female:CAECOWALL:rectum:circular-muscle"
+    ],
+    "note": "Longitudinal and circular muscle of the caecum, appendix, colon and rectum. Taenia boundaries and thickness remain provisional."
+   },
+   "A05.7.01.006": {
+    "name": "Mucosa of large intestine",
+    "count": 21,
+    "parts": [
+     "LOCAL:female:CAECOWALL:caecum:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:caecum:lamina-propria",
+     "LOCAL:female:CAECOWALL:caecum:epithelium",
+     "LOCAL:female:CAECOWALL:appendix:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:appendix:lamina-propria",
+     "LOCAL:female:CAECOWALL:appendix:epithelium",
+     "LOCAL:female:CAECOWALL:ascending:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:ascending:lamina-propria",
+     "LOCAL:female:CAECOWALL:ascending:epithelium",
+     "LOCAL:female:CAECOWALL:transverse:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:transverse:lamina-propria",
+     "LOCAL:female:CAECOWALL:transverse:epithelium",
+     "LOCAL:female:CAECOWALL:descending:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:descending:lamina-propria",
+     "LOCAL:female:CAECOWALL:descending:epithelium",
+     "LOCAL:female:CAECOWALL:sigmoid:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:sigmoid:lamina-propria",
+     "LOCAL:female:CAECOWALL:sigmoid:epithelium",
+     "LOCAL:female:CAECOWALL:rectum:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:rectum:lamina-propria",
+     "LOCAL:female:CAECOWALL:rectum:epithelium"
+    ],
+    "note": "Mucosal epithelium, lamina propria and muscularis mucosae from the caecum through the rectum, including the appendix. Thickness and microstructure remain unverified."
+   },
+   "A05.7.02.001": {
+    "name": "Caecum",
+    "count": 8,
+    "parts": [
+     "LOCAL:female:CAECOWALL:caecum:serosa",
+     "LOCAL:female:CAECOWALL:caecum:subserosa",
+     "LOCAL:female:CAECOWALL:caecum:longitudinal-muscle",
+     "LOCAL:female:CAECOWALL:caecum:circular-muscle",
+     "LOCAL:female:CAECOWALL:caecum:submucosa",
+     "LOCAL:female:CAECOWALL:caecum:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:caecum:lamina-propria",
+     "LOCAL:female:CAECOWALL:caecum:epithelium"
+    ],
+    "note": "Stored wall parts. Lumen continuity, regional boundaries, external covering and thickness remain provisional."
+   },
+   "A05.7.02.007": {
+    "name": "Appendix",
+    "count": 8,
+    "parts": [
+     "LOCAL:female:CAECOWALL:appendix:serosa",
+     "LOCAL:female:CAECOWALL:appendix:subserosa",
+     "LOCAL:female:CAECOWALL:appendix:longitudinal-muscle",
+     "LOCAL:female:CAECOWALL:appendix:circular-muscle",
+     "LOCAL:female:CAECOWALL:appendix:submucosa",
+     "LOCAL:female:CAECOWALL:appendix:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:appendix:lamina-propria",
+     "LOCAL:female:CAECOWALL:appendix:epithelium"
+    ],
+    "note": "Stored wall parts. Lumen continuity, regional boundaries, external covering and thickness remain provisional."
+   },
+   "A05.7.03.001": {
+    "name": "Colon",
+    "count": 44,
+    "includes": [
+     "A05.7.03.002",
+     "A05.7.03.004",
+     "A05.7.03.006",
+     "A05.7.03.007"
+    ],
+    "note": "Ascending, transverse, descending and sigmoid colon. The two flexures and exact regional boundaries remain provisional."
+   },
+   "A05.7.03.002": {
+    "name": "Ascending colon",
+    "count": 11,
+    "parts": [
+     "LOCAL:female:CAECOWALL:ascending:serosa",
+     "LOCAL:female:CAECOWALL:ascending:subserosa",
+     "LOCAL:female:CAECOWALL:ascending:circular-muscle",
+     "LOCAL:female:CAECOWALL:ascending:submucosa",
+     "LOCAL:female:CAECOWALL:ascending:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:ascending:lamina-propria",
+     "LOCAL:female:CAECOWALL:ascending:epithelium",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:omental-taenia"
+    ],
+    "note": "Stored wall parts. Lumen continuity, regional boundaries, external covering and thickness remain provisional."
+   },
+   "A05.7.03.004": {
+    "name": "Transverse colon",
+    "count": 11,
+    "parts": [
+     "LOCAL:female:CAECOWALL:transverse:serosa",
+     "LOCAL:female:CAECOWALL:transverse:subserosa",
+     "LOCAL:female:CAECOWALL:transverse:circular-muscle",
+     "LOCAL:female:CAECOWALL:transverse:submucosa",
+     "LOCAL:female:CAECOWALL:transverse:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:transverse:lamina-propria",
+     "LOCAL:female:CAECOWALL:transverse:epithelium",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:omental-taenia"
+    ],
+    "note": "Stored wall parts. Lumen continuity, regional boundaries, external covering and thickness remain provisional."
+   },
+   "A05.7.03.006": {
+    "name": "Descending colon",
+    "count": 11,
+    "parts": [
+     "LOCAL:female:CAECOWALL:descending:serosa",
+     "LOCAL:female:CAECOWALL:descending:subserosa",
+     "LOCAL:female:CAECOWALL:descending:circular-muscle",
+     "LOCAL:female:CAECOWALL:descending:submucosa",
+     "LOCAL:female:CAECOWALL:descending:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:descending:lamina-propria",
+     "LOCAL:female:CAECOWALL:descending:epithelium",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:omental-taenia"
+    ],
+    "note": "Stored wall parts. Lumen continuity, regional boundaries, external covering and thickness remain provisional."
+   },
+   "A05.7.03.007": {
+    "name": "Sigmoid colon",
+    "count": 11,
+    "parts": [
+     "LOCAL:female:CAECOWALL:sigmoid:serosa",
+     "LOCAL:female:CAECOWALL:sigmoid:subserosa",
+     "LOCAL:female:CAECOWALL:sigmoid:circular-muscle",
+     "LOCAL:female:CAECOWALL:sigmoid:submucosa",
+     "LOCAL:female:CAECOWALL:sigmoid:muscularis-mucosae",
+     "LOCAL:female:CAECOWALL:sigmoid:lamina-propria",
+     "LOCAL:female:CAECOWALL:sigmoid:epithelium",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:omental-taenia"
+    ],
+    "note": "Stored wall parts. Lumen continuity, regional boundaries, external covering and thickness remain provisional."
+   },
+   "A05.7.03.011": {
+    "name": "Muscular layer of colon",
+    "count": 20,
+    "includes": [
+     "A05.7.03.012"
+    ],
+    "parts": [
+     "LOCAL:female:CAECOWALL:ascending:circular-muscle",
+     "LOCAL:female:CAECOWALL:descending:circular-muscle",
+     "LOCAL:female:CAECOWALL:sigmoid:circular-muscle",
+     "LOCAL:female:CAECOWALL:transverse:circular-muscle"
+    ],
+    "note": "Circular and longitudinal muscle in the ascending, transverse, descending and sigmoid colon. The modelled regional ends remain provisional."
+   },
+   "A05.7.03.012": {
+    "name": "Longitudinal layer of colon",
+    "count": 16,
+    "includes": [
+     "A05.7.03.013"
+    ],
+    "parts": [
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:interband",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:interband"
+    ],
+    "note": "Four interband muscle surfaces and all twelve taeniae of the modelled colon. Band widths and terminal transitions are provisional."
+   },
+   "A05.7.03.013": {
+    "name": "Taeniae coli",
+    "count": 12,
+    "parts": [
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:mesocolic-taenia",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:omental-taenia",
+     "LOCAL:female:CAECOWALL:ascending:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:descending:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:sigmoid:longitudinal-muscle:free-taenia",
+     "LOCAL:female:CAECOWALL:transverse:longitudinal-muscle:free-taenia"
+    ],
+    "note": "Three longitudinal bands on the four modelled colon regions. Regional ends and wall continuity remain provisional."
+   },
+   "A05.8.01.033": {
+    "name": "Hepatic segmentation",
+    "count": 8,
+    "includes": [
+     "A05.8.01.037",
+     "A05.8.01.045"
+    ],
+    "note": "Functional territories grouped according to the TA98 hierarchy. Segment boundaries are provisional. No separate fissure surfaces are included."
+   },
+   "A05.8.01.037": {
+    "name": "Left liver",
+    "count": 4,
+    "includes": [
+     "A05.8.01.038",
+     "A05.8.01.041",
+     "A05.8.01.043"
+    ],
+    "note": "Functional territories grouped according to the TA98 hierarchy. Segment boundaries are provisional. No separate fissure surfaces are included."
+   },
+   "A05.8.01.038": {
+    "name": "Left lateral division of liver",
+    "count": 2,
+    "parts": [
+     "BDX:liver:segment_II",
+     "BDX:liver:segment_III"
+    ],
+    "note": "TA98 functional territory. Segment boundaries are provisional."
+   },
+   "A05.8.01.041": {
+    "name": "Left medial division of liver",
+    "count": 1,
+    "parts": [
+     "BDX:liver:segment_IV"
+    ],
+    "note": "TA98 functional territory. Segment boundaries are provisional."
+   },
+   "A05.8.01.043": {
+    "name": "Posterior liver",
+    "count": 1,
+    "parts": [
+     "BDX:liver:segment_I"
+    ],
+    "note": "TA98 functional territory. Segment boundaries are provisional."
+   },
+   "A05.8.01.045": {
+    "name": "Right liver",
+    "count": 4,
+    "includes": [
+     "A05.8.01.046",
+     "A05.8.01.049"
+    ],
+    "note": "Functional territories grouped according to the TA98 hierarchy. Segment boundaries are provisional. No separate fissure surfaces are included."
+   },
+   "A05.8.01.046": {
+    "name": "Right medial division of liver",
+    "count": 2,
+    "parts": [
+     "BDX:liver:segment_V",
+     "BDX:liver:segment_VIII"
+    ],
+    "note": "TA98 functional territory. Segment boundaries are provisional."
+   },
+   "A05.8.01.049": {
+    "name": "Right lateral division of liver",
+    "count": 2,
+    "parts": [
+     "BDX:liver:segment_VI",
+     "BDX:liver:segment_VII"
+    ],
+    "note": "TA98 functional territory. Segment boundaries are provisional."
+   },
+   "A05.8.01.063": {
+    "name": "Anterior branch of right hepatic duct",
+    "count": 1,
+    "concepts": [
+     "GAP:bd:anterior_branch_of_right_hepatic_duct"
+    ]
+   },
+   "A05.8.01.064": {
+    "name": "Posterior branch of right hepatic duct",
+    "count": 1,
+    "concepts": [
+     "GAP:bd:posterior_branch_of_right_hepatic_duct"
+    ]
+   },
+   "A05.8.01.066": {
+    "name": "Lateral branch of left hepatic duct",
+    "count": 1,
+    "concepts": [
+     "GAP:bd:lateral_branch_of_left_hepatic_duct"
+    ]
+   },
+   "A05.8.01.067": {
+    "name": "Medial branch of left hepatic duct",
+    "count": 1,
+    "concepts": [
+     "GAP:bd:medial_branch_of_left_hepatic_duct"
+    ]
+   },
+   "A05.3.01.003": {
+    "name": "Nasopharynx",
+    "count": 1,
+    "parts": [
+     "GAP:pharynx:nasopharynx"
+    ],
+    "note": "Nasopharyngeal region of the three-part pharynx. The larger alternate source includes nasal structures and intersects this surface."
+   },
+   "A05.3.01.001": {
+    "name": "Pharynx",
+    "count": 3,
+    "includes": [
+     "A05.3.01.003",
+     "A05.3.01.019",
+     "A05.3.01.023"
+    ],
+    "note": "Three regions share a continuous wall surface. The individual tissue layers and continuity with adjoining organs remain unverified."
+   },
+   "A05.3.01.103": {
+    "name": "Superior constrictor",
+    "count": 2,
+    "parts": [
+     "BDF:female:human_20_female_muscular_system-left_superior_pharyngeal_constrictor_ID",
+     "BDF:female:human_20_female_muscular_system-right_superior_pharyngeal_constrictor_ID"
+    ],
+    "note": "Paired superior constrictors. The glossopharyngeal portions are alternate surfaces that can be inspected separately."
+   },
+   "A05.1.00.001": {
+    "name": "Mouth",
+    "count": 50,
+    "includes": [
+     "A05.1.01.102",
+     "A05.1.02.001",
+     "A05.1.02.007",
+     "A05.1.02.012",
+     "A05.1.03.001",
+     "A05.1.04.001",
+     "A05.1.01.015"
+    ],
+    "note": "Available oral tissues, teeth, salivary glands, ducts and tongue. The palate is incomplete. No separate oral cavity solid is implied."
+   },
+   "A05.0.00.000": {
+    "name": "Alimentary system",
+    "count": 211,
+    "includes": [
+     "A05.1.00.001",
+     "A05.3.01.001",
+     "A05.3.01.103",
+     "A05.3.01.108",
+     "A05.3.01.111",
+     "A05.3.01.114",
+     "A05.4.01.001",
+     "A05.5.01.001",
+     "A05.6.01.001",
+     "A05.7.01.001",
+     "A04.5.04.012",
+     "A05.8.01.001",
+     "A05.8.01.062",
+     "A05.8.01.065",
+     "A05.8.02.001",
+     "A05.8.02.013",
+     "A05.9.01.001",
+     "A05.3.01.027",
+     "A05.3.01.101",
+     "A05.3.01.102",
+     "A05.3.01.115",
+     "A05.3.01.116",
+     "A05.7.05.011",
+     "A05.7.05.013",
+     "A05.8.01.063",
+     "A05.8.01.064",
+     "A05.8.01.066",
+     "A05.8.01.067",
+     "A05.9.01.015",
+     "A05.9.01.017"
+    ],
+    "note": "Available digestive organs, selected pharyngeal tissues, ducts and the anal sphincter context. Alternative liver and donor views remain separate. Individual boundaries and lumen continuity are provisional."
+   },
+   "A04.5.04.012": {
+    "name": "External anal sphincter",
+    "count": 3,
+    "parts": [
+     "BDF:female:human_20_female_muscular_system-subcutaneous_part_of_external_anal_sphincter_muscle_ID",
+     "BDF:female:human_20_female_muscular_system-superficial_part_of_external_anal_sphincter_muscle_ID",
+     "BDF:female:human_20_female_muscular_system-deep_part_of_external_anal_sphincter_muscle_ID"
+    ],
+    "note": "Subcutaneous, superficial and deep parts of the external anal sphincter. Their shared boundaries remain provisional."
    }
   },
   "ribLabels": [
@@ -9130,6 +9985,140 @@
    "BDF:female:human_20_female_connective_tissue-right_common_sheath_of_extensor_digitorum_longus_and_fibularis_tertius_ID": "Common sheath of extensor digitorum longus and fibularis tertius (right)",
    "BDF:female:human_20_female_connective_tissue-inferior_longitudinal_band_of_cruciate_ligament_of_atlas_ID": "Inferior longitudinal band of cruciate ligament of atlas",
    "BDF:female:human_20_female_connective_tissue-superior_longitudinal_band_of_cruciate_ligament_of_atlas_ID": "Superior longitudinal band of cruciate ligament of atlas"
+  },
+  "alimentary": {
+   "A05.1.01.015": 2,
+   "A05.1.02.003": 2,
+   "A05.1.02.007": 2,
+   "A05.1.02.008": 2,
+   "A05.1.02.011": 2,
+   "A05.1.02.012": 2,
+   "A05.1.03.001": [
+    "LOCAL:female:tooth_10:983",
+    "LOCAL:female:tooth_11:982",
+    "LOCAL:female:tooth_12:981",
+    "LOCAL:female:tooth_13:980",
+    "LOCAL:female:tooth_14:979",
+    "LOCAL:female:tooth_15:978",
+    "LOCAL:female:tooth_16:977",
+    "LOCAL:female:tooth_17:992",
+    "LOCAL:female:tooth_18:991",
+    "LOCAL:female:tooth_19:990",
+    "LOCAL:female:tooth_1:961",
+    "LOCAL:female:tooth_20:989",
+    "LOCAL:female:tooth_21:988",
+    "LOCAL:female:tooth_22:987",
+    "LOCAL:female:tooth_23:986",
+    "LOCAL:female:tooth_24:985",
+    "LOCAL:female:tooth_25:969",
+    "LOCAL:female:tooth_26:970",
+    "LOCAL:female:tooth_27:971",
+    "LOCAL:female:tooth_28:972",
+    "LOCAL:female:tooth_29:973",
+    "LOCAL:female:tooth_2:962",
+    "LOCAL:female:tooth_30:974",
+    "LOCAL:female:tooth_31:975",
+    "LOCAL:female:tooth_32:976",
+    "LOCAL:female:tooth_3:963",
+    "LOCAL:female:tooth_4:964",
+    "LOCAL:female:tooth_5:965",
+    "LOCAL:female:tooth_6:966",
+    "LOCAL:female:tooth_7:967",
+    "LOCAL:female:tooth_8:968",
+    "LOCAL:female:tooth_9:984"
+   ],
+   "A05.1.03.004": 8,
+   "A05.1.03.005": 4,
+   "A05.1.03.006": 8,
+   "A05.1.03.008": 4,
+   "A05.1.04.001": 1,
+   "A05.1.04.022": 2,
+   "A05.1.04.101": 2,
+   "A05.1.04.102": 2,
+   "A05.1.04.105": 2,
+   "A05.1.04.110": 2,
+   "A05.2.01.004": 1,
+   "A05.2.01.011": 2,
+   "A05.2.01.102": 2,
+   "A05.2.01.103": 2,
+   "A05.2.01.104": 2,
+   "A05.2.01.105": 2,
+   "A05.3.01.006": [
+    "LOCAL:female:adenoids:1066"
+   ],
+   "A05.3.01.016": 2,
+   "A05.3.01.019": 1,
+   "A05.3.01.023": 1,
+   "A05.3.01.027": 2,
+   "A05.3.01.101": 2,
+   "A05.3.01.102": 2,
+   "A05.3.01.107": 2,
+   "A05.3.01.108": 2,
+   "A05.3.01.114": 2,
+   "A05.3.01.115": 2,
+   "A05.4.01.001": 7,
+   "A05.4.01.009": 1,
+   "A05.4.01.010": 2,
+   "A05.4.01.014": 1,
+   "A05.4.01.015": 3,
+   "A05.4.01.016": 1,
+   "A05.5.01.001": 33,
+   "A05.5.01.007": 8,
+   "A05.5.01.009": 8,
+   "A05.5.01.012": 8,
+   "A05.5.01.014": 9,
+   "A05.5.01.019": 4,
+   "A05.5.01.020": 4,
+   "A05.5.01.021": 13,
+   "A05.5.01.022": 4,
+   "A05.5.01.023": 5,
+   "A05.5.01.024": 1,
+   "A05.5.01.025": 4,
+   "A05.5.01.026": 4,
+   "A05.5.01.027": 8,
+   "A05.5.01.029": 4,
+   "A05.6.02.001": 1,
+   "A05.6.03.001": 1,
+   "A05.6.04.001": 1,
+   "A05.7.01.002": 6,
+   "A05.7.01.003": 6,
+   "A05.7.01.005": 7,
+   "A05.7.01.007": 7,
+   "A05.7.03.014": 4,
+   "A05.7.03.015": 4,
+   "A05.7.03.016": 4,
+   "A05.7.03.017": [
+    "LOCAL:female:CAECOWALL:ascending:circular-muscle",
+    "LOCAL:female:CAECOWALL:descending:circular-muscle",
+    "LOCAL:female:CAECOWALL:sigmoid:circular-muscle",
+    "LOCAL:female:CAECOWALL:transverse:circular-muscle"
+   ],
+   "A05.7.04.001": 8,
+   "A05.7.04.009": 2,
+   "A05.7.04.010": 1,
+   "A05.7.04.015": 1,
+   "A05.7.05.011": 1,
+   "A05.7.05.013": 1,
+   "A05.8.01.001": 8,
+   "A05.8.01.039": 1,
+   "A05.8.01.040": 1,
+   "A05.8.01.042": 1,
+   "A05.8.01.044": 1,
+   "A05.8.01.047": 1,
+   "A05.8.01.048": 1,
+   "A05.8.01.050": 1,
+   "A05.8.01.051": 1,
+   "A05.8.01.062": 1,
+   "A05.8.01.065": 1,
+   "A05.8.02.001": 4,
+   "A05.8.02.002": 1,
+   "A05.8.02.003": 1,
+   "A05.8.02.004": 1,
+   "A05.8.02.005": 1,
+   "A05.8.02.013": 1,
+   "A05.9.01.001": 1,
+   "A05.9.01.015": 1,
+   "A05.9.01.017": 1
   }
  }
 }

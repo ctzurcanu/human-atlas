@@ -1,3 +1,4 @@
+import {liverCompletionRegistry} from '../app/liver-completion-controls';
 import {hepaticConnectionRegistry} from '../app/hepatic-connection-controls';
 import type {Atlas} from '../app/anatomy';
 import {withReviewedCatalogueIdentities} from '../app/reviewed-catalogue-identities';
@@ -12,6 +13,8 @@ export function selectableCatalogue(data:Atlas & {selectableHidden?:string[]}) {
  for(const id of data.selectableHidden??[])hidden.delete(id);
  const ducts=hepaticConnectionRegistry(atlas);
  if(ducts?.marker.wholePartIds.length===1)for(const id of ducts.marker.regionPartIds)hidden.delete(id);
+ // Only validated liver reference controls can be selected independently.
+ for(const id of liverCompletionRegistry(atlas)?.partIds??[])hidden.delete(id);
  const parts=atlas.parts.filter(part=>!part.suppressed&&!hidden.has(part.id));
  const available=new Set(parts.map(part=>part.id));
  const concepts=atlas.concepts.flatMap(concept=>{

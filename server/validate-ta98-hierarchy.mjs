@@ -82,10 +82,18 @@ for(const [model,file] of Object.entries({'male-detail':'public/models/atlas-mal
  api.resolveGuestHierarchy(atlas,tree).forEach(visit)
  for(const [code,n] of resolved){
   if(!/^A\d\d\./.test(code))continue
-  const g=nodes.get(code),reviewed=concepts.get('TA98BODY:'+code),exact=reviewed&&/^(A0[1-4]\.|A16\.0\.01\.00[19])/.test(code)
+  const g=nodes.get(code),reviewed=concepts.get('TA98BODY:'+code)
+  const exact=reviewed&&(/^(A0[1-4]\.|A16\.0\.01\.00[19])/.test(code)||atlas.sex==='female'&&code==='A05.3.01.103')
   let expected=new Set((g.matches??[]).flatMap(id=>concepts.get(id)?.elements??(parts.has(id)?[id]:byName.get(id.toLowerCase())??byName.get(api.guestAnatomyAlias(id))??[])).filter(id=>parts.has(id)))
   if(bound.has(code))expected=new Set(bound.get(code).map(p=>p.id))
   if(!expected.size)expected=new Set((terms.get(code)??[]).map(p=>p.id))
+  // These reviewed sets own direct membership, while their descendants
+  // still contribute to the full selection.
+  if(reviewed&&(/^A05\.(?:0\.00\.000|1\.00\.001|1\.03\.007|3\.01\.003|6\.01\.001|7\.(?:01\.00[146]|02\.00[17]|03\.00[12467]))$/.test(code)||
+    (atlas.sex==='male'&&code==='A06.2.09.024'))){
+   if(bound.has(code))assert.deepEqual(new Set(reviewed.elements),expected);
+   expected=new Set(reviewed.elements);
+  }
   if(exact)expected=new Set(reviewed.elements)
   if(atlas.sex&&code.endsWith(atlas.sex==='female'?'M':'F'))expected.clear()
   const label=model+' '+code;

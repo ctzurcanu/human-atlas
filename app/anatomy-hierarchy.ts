@@ -466,7 +466,8 @@ export function entryLabel(entry:AnatomyEntry){
 }
 function bilateral(name:string){
  const suffix=/^(.*) \((left|right)\)$/i.exec(name);
- if(suffix)return {base:suffix[1],side:suffix[2].toLowerCase()};
+ // FDI codes identify individual teeth, so keep them on the leaves only.
+ if(suffix)return {base:suffix[1].replace(/ \[FDI [1-4][1-8]\]$/,''),side:suffix[2].toLowerCase()};
  const prefix=/^(left|right) (.+)$/i.exec(name);
  return prefix?{base:prefix[2].replace(/^./,letter=>letter.toUpperCase()),side:prefix[1].toLowerCase()}:null;
 }

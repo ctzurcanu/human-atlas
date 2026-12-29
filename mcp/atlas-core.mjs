@@ -93,12 +93,27 @@ export function resolveAnatomy(structure, model = 'male-ta98') {
   const terms = termsFor(structure), term = terms.at(-1);
   if (!term) throw new Error('Enter an anatomical structure or atlas ID.');
   const atlas = catalogue(model);
-  const byId = atlas.concepts.find(concept => terms.includes(normalize(concept.id)));
-  if (byId) return [byId];
-  if(model==='male-ta98'||model==='female-ta98'){
-    const code=/^(?:ta98:)?(a\d{2}\.\d\.\d{2}\.\d{3}[fm]?)$/.exec(term)?.[1].toUpperCase();
-    const selection=code&&atlas.concepts.find(c=>c.id==='TA98BODY:'+code&&c.ta98Term===code&&c.ta98Kind==='exact');
+  const code=/^(?:ta98:)?(a\d{2}\.\d\.\d{2}\.\d{3}[fm]?)$/.exec(term)?.[1].toUpperCase();
+  if(code&&(model==='male-ta98'||model==='female-ta98')){
+    // Index only code lookups. Keep literal IDs ahead of reviewed groups
+    // and retain the first matching concept when imported IDs repeat.
+    // The catalogue cache entry is replaced on revision or loader change.
+    const entry=catalogues.get(model);
+    if(!entry.codes){
+      const ids=new Map(),groups=new Map(),contexts=new Map();
+      for(const c of atlas.concepts){
+        const key=normalize(c.id);
+        if(/^(?:ta98:)?a\d{2}\./.test(key)&&!ids.has(key))ids.set(key,c);
+        if(c.ta98Kind==='parent'&&c.ta98Term&&c.id==='TA98CONTEXT:'+c.ta98Term&&!contexts.has(c.ta98Term))contexts.set(c.ta98Term,c);
+        if(c.ta98Kind==='exact'&&c.ta98Term&&c.id==='TA98BODY:'+c.ta98Term&&!groups.has(c.ta98Term))groups.set(c.ta98Term,c);
+      }
+      entry.codes={ids,groups,contexts};
+    }
+    const selection=entry.codes.ids.get(term)??entry.codes.groups.get(code)??entry.codes.contexts.get(code);
     if(selection)return [selection];
+  }else{
+    const byId=atlas.concepts.find(concept=>terms.includes(normalize(concept.id)));
+    if(byId)return [byId];
   }
   // A detailed ocular model can tag both the whole TA selection and its
   // individual constituent parts with the same code. Use the authored set.

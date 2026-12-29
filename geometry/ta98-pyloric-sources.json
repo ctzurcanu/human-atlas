@@ -1,0 +1,40 @@
+{
+  "male": {
+    "previous": {
+      "system": "digestive",
+      "url": "/models/male-ta98/geometry/digestive/c6f89c71ac2b634c199012dea5750ef18289f72786c0235545f11c7f748a49f6.bin.gz",
+      "gzip": "/models/male-ta98/geometry/digestive/c6f89c71ac2b634c199012dea5750ef18289f72786c0235545f11c7f748a49f6.bin.gz",
+      "bytes": 1741068,
+      "gzipBytes": 788193,
+      "sha256": "c6f89c71ac2b634c199012dea5750ef18289f72786c0235545f11c7f748a49f6"
+    },
+    "installed": {
+      "system": "digestive",
+      "url": "/models/male-ta98/geometry/digestive/2dfdd4c1a8bdff95b7ea14d9b0b59bd12490476841d724c9837b7b1eee6cdb32.bin.gz",
+      "gzip": "/models/male-ta98/geometry/digestive/2dfdd4c1a8bdff95b7ea14d9b0b59bd12490476841d724c9837b7b1eee6cdb32.bin.gz",
+      "bytes": 1741068,
+      "gzipBytes": 805784,
+      "sha256": "2dfdd4c1a8bdff95b7ea14d9b0b59bd12490476841d724c9837b7b1eee6cdb32"
+    },
+    "priorAtlas": "e37cbe82fb72e0fd8408a9a564b2fe7c5cd4c10d4b13db74b6500dae0d79ad68",
+    "atlas": "bcd0fb1ff1a8c07599014662a59553ac4d330e6d6a3a6e6035da1282d19efef9"
+  },
+  "female": {
+    "previous": {
+      "url": "/models/female-ta98/geometry/digestive-49daf0e0bdcb6186.bin.gz",
+      "gzip": "/models/female-ta98/geometry/digestive-49daf0e0bdcb6186.bin.gz",
+      "bytes": 10440068,
+      "gzipBytes": 4768402,
+      "sha256": "49daf0e0bdcb6186780f124fee26bc2e96fac394f2dd0d9a8f79a6565bd2f7b2"
+    },
+    "installed": {
+      "url": "/models/female-ta98/geometry/digestive-6b08b4f727419111.bin.gz",
+      "gzip": "/models/female-ta98/geometry/digestive-6b08b4f727419111.bin.gz",
+      "bytes": 10440068,
+      "gzipBytes": 4768425,
+      "sha256": "6b08b4f72741911103c09991fa3d9733e5443b218e65c5741a1d97d36dc45dca"
+    },
+    "priorAtlas": "26593b8601925a8c83b1d6021e36d767e6a0361e57694ec67b54e044e4abf5e6",
+    "atlas": "1fa189fc339c7f4e5ef257a8294477c58dca3fb973fb6ab6c6241fc660a7080d"
+  }
+}

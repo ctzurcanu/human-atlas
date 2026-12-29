@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {readdir,readFile,rename,unlink,writeFile} from 'node:fs/promises';
+import {readdir,readFile,rename,stat,unlink,writeFile} from 'node:fs/promises';
 import {resolve,sep} from 'node:path';
 import {gzipSync,gunzipSync} from 'node:zlib';
 
@@ -14,11 +14,29 @@ export async function compactPagesGeometry(directory) {
  }
  const manifestFile=resolve(directory,'asset-manifest.json');
  const manifest=JSON.parse(await readFile(manifestFile,'utf8'));
+ // The source package retains immutable reconstruction inputs. Ship only
+ // referenced male system banks in the generated site. Other catalogues
+ // may reuse them, including a compressed catalogue served by Pages.
+ const references=new Set();
+ let installed=false;
  const rawFiles=new Set();
  const models=resolve(directory,'models');
  for (const entry of await readdir(models,{recursive:true,withFileTypes:true})) {
-  if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
-  const file=resolve(entry.parentPath,entry.name), atlas=JSON.parse(await readFile(file,'utf8'));
+  if (!entry.isFile() || !/\.json(?:\.gz)?$/.test(entry.name)) continue;
+  const file=resolve(entry.parentPath,entry.name);
+  const compressed=entry.name.endsWith('.gz');
+  const source=compressed?gunzipSync(await readFile(file)).toString():await readFile(file,'utf8');
+  for(const match of source.matchAll(/models\/male-ta98\/geometry\/[\w-]+\/[a-f0-9]{64}\.bin\.gz/g))references.add(match[0]);
+  if(compressed)continue;
+  const atlas=JSON.parse(source);
+  if(file===resolve(models,'male-ta98/atlas.json')&&atlas.parts?.length&&atlas.chunks?.length&&
+     atlas.chunks.every(c=>c.gzip?.startsWith('/models/male-ta98/geometry/')&&references.has(c.gzip.slice(1)))){
+   for(const c of atlas.chunks){
+    const bank=resolve(directory,'.'+c.gzip);
+    if(!manifest.files[c.gzip.slice(1)]||(await stat(bank)).size!==c.gzipBytes)throw Error('Missing or incomplete bank '+c.gzip);
+   }
+   installed=true;
+  }
   if (!Array.isArray(atlas.parts) || !Array.isArray(atlas.chunks)) continue;
   let changed=false;
   for (const chunk of atlas.chunks??[]) {
@@ -47,6 +65,13 @@ export async function compactPagesGeometry(directory) {
  for (const file of rawFiles) {
   await unlink(file);
   delete manifest.files[file.slice(directory.length+1).split(sep).join('/')];
+ }
+ if(installed){
+  for(const key of Object.keys(manifest.files)){
+   if(!/^models\/male-ta98\/geometry\/[\w-]+\/[a-f0-9]{64}\.bin\.gz$/.test(key)||references.has(key))continue;
+   await unlink(resolve(directory,key));
+   delete manifest.files[key];
+  }
  }
  await replace(manifestFile,JSON.stringify(manifest));
 }

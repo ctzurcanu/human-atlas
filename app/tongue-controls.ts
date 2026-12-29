@@ -65,6 +65,10 @@ export function selectedTongueFeature(atlas:Atlas,choice:HierarchyChoice|undefin
  if(exact)return exact;
  const native=atlas.concepts.find(c=>c.id===choice.id);
  if(native){
+  // A reviewed code link uses the same complete group and marker as
+  // the corresponding hierarchy choice. Unrelated native IDs stay literal.
+  if(native.ta98Kind==='exact'&&native.ta98Term&&native.id==='TA98BODY:'+native.ta98Term)
+   return groups.find(g=>g.term===native.ta98Term&&equalIds(g.partIds,native.elements)&&equalIds(g.partIds,choice.elements));
   // Only an explicitly declared, suppressed original source may redirect its
   // legacy concept. Native concepts often have no TA98 field; term equality is
   // neither necessary nor sufficient to establish this source-bound alias.

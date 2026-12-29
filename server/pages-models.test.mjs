@@ -7,7 +7,7 @@ import {build} from 'esbuild';
 import {ocularPackage} from './package-ocular.mjs';
 import {DEFAULT_MODELS,MODELS,resolveAnatomy} from '../mcp/atlas-data.mjs';
 
-const modules=['model-catalogues','guest-hierarchy','guest-choice','system-geometry','reviewed-catalogue-identities',
+const modules=['body-selections','model-catalogues','guest-hierarchy','guest-choice','system-geometry','reviewed-catalogue-identities',
  'preferred-source-representations','triangle-indices','viewer-state','body-ta98','anatomy-label-plan','virtual-anatomy','virtual-overlay','anatomical-components','anatomy-hierarchy','skull-regions','surface-feature-overlay','hepatic-connection-controls'];
 const bundle=await build({stdin:{contents:modules.map(id=>"export * from './app/"+id+".ts';").join(''),
  resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
@@ -83,7 +83,7 @@ for(const [model,parts,triangles,terms,textureCount] of [
  }
 });
 
-for(const [sex,minimum,collapsed] of [['male',2636,13206],['female',2795,3432]])test(sex+' TA98 coverage, sides and drawable faces',()=>{
+for(const [sex,minimum,collapsed] of [['male',2636,13206],['female',2795,3340]])test(sex+' TA98 coverage, sides and drawable faces',()=>{
  const raw=read('models/'+sex+'-ta98/atlas.json');
  const atlas=api.withHiddenReviewAlternatives(api.withPreferredSourceRepresentations(
   api.withReviewedCatalogueIdentities(api.withSystemGeometry(raw))));
@@ -95,8 +95,56 @@ for(const [sex,minimum,collapsed] of [['male',2636,13206],['female',2795,3432]])
  for(const [i,count] of chapterMinimum.entries()){
   assert.ok(direct.filter(n=>Number(n.id.slice(1,3))===i+1).length>=count,sex+' chapter '+(i+1));
  }
+ const female=sex==='female';
+ const directIds=term=>nodes.get(term).directParts.map(p=>p.id);
+ const hasBiliaryTree=female&&atlas.concepts.some(c=>c.id==='BILIARY:female:hepatic-tree');
+ assert.equal(!!hasBiliaryTree,female);
+ const retiredDuct=Number(hasBiliaryTree);
+ const alimentary=direct.filter(n=>n.id.startsWith('A05.'));
+ assert.equal(alimentary.length,female?134-retiredDuct:201);
+ if(hasBiliaryTree){
+  const tree=atlas.concepts.find(c=>c.id==='BILIARY:female:hepatic-tree');
+  assert.equal(tree.ta98Term,'A05.8.01.061');
+  assert.equal(tree.ta98Kind,'parent');
+  assert.deepEqual(directIds('A05.9.01.017'),[]);
+  assert.deepEqual(api.resolveSelection(atlas,['Accessory pancreatic duct']),[]);
+  assert.deepEqual(api.resolveSelection(atlas,['Hepatic duct tree']),tree.elements);
+  assert.ok(tree.elements.every(id=>directIds('A05.0.00.000').includes(id)));
+  assert.deepEqual(directIds('A05.9.01.015'),['GAP:bile_duct:pancreatic_duct']);
+  assert.deepEqual(directIds('A05.8.02.013'),['GAP:bile_duct:bile_duct']);
+ }
+ for(const {id,directParts} of alimentary){
+  const expected=new Set(directParts.map(p=>p.id));
+  assert.deepEqual(new Set(api.bodySelection(atlas,id)?.elements),expected,id);
+  for(const term of [id,'TA98:'+id]){
+   assert.deepEqual(new Set(api.resolveSelection(atlas,[term])),expected,term);
+   assert.deepEqual(new Set(resolveAnatomy(term,sex+'-ta98').flatMap(c=>c.elements)),expected,term);
+  }
+ }
+ const tract='A05.0.00.000',mouth='A05.1.00.001',tongue='A05.1.04.001';
+ for(const [code,n] of [[tract,female?211:302],[mouth,female?50:95]]){
+  assert.equal(directIds(code).length,n);
+  assert.deepEqual(new Set(directIds(code)),new Set(nodes.get(code).parts.map(p=>p.id)),code);
+ }
+ for(const term of [tongue,'A05.1.03.001','A05.1.02.001'])
+  assert.ok(directIds(term).every(id=>directIds(mouth).includes(id)));
+ if(!female){
+  const regions=['ZA:Nasopharynx','ZA:Oropharynx','ZA:Laryngopharynx'];
+  assert.deepEqual(new Set(directIds('A05.3.01.001')),new Set(regions));
+  for(const [i,code] of ['A05.3.01.003','A05.3.01.019','A05.3.01.023'].entries()){
+   assert.deepEqual(directIds(code),[regions[i]]);
+   assert.match(api.bodySelection(atlas,code).coverageLimitation,/left side was reconstructed/i);
+  }
+  const inspection=api.withReviewedCatalogueIdentities(api.withSystemGeometry(raw));
+  for(const id of ['LOCAL:male:mouth','LOCAL:male:pharynx']){
+   assert.ok(!atlas.concepts.some(c=>c.id===id));
+   const c=inspection.concepts.find(c=>c.id===id);
+   assert.match(c.name,/alternate source/);
+   assert.ok(c.elements.every(p=>!directIds(tract).includes(p)));
+  }
+ }
  const reviewed=atlas.concepts.filter(c=>c.id.startsWith('TA98BODY:'));
- assert.equal(reviewed.length,sex==='male'?334:296);
+ assert.equal(reviewed.length,sex==='male'?518:417);
  for(const c of reviewed){
   const code=c.ta98Term,expected=new Set(c.elements);
   assert.ok(expected.size>0);
@@ -503,10 +551,12 @@ for(const [sex,minimum,collapsed] of [['male',2636,13206],['female',2795,3432]])
   }
  }
  assert.equal(corrected,sex==='male'?6:10);
+ // Repairs removed 82 collapsed female duct faces and 10 collapsed tooth faces.
  assert.equal(removed,collapsed);
  assert.equal(ribbons,sex==='male'?0:47);
  assert.equal(repeated,sex==='male'?0:4000);
- assert.equal(normalCount,sex==='male'?0:4755);
+ // Four duct and fourteen pharyngeal normals are now in the banks.
+ assert.equal(normalCount,sex==='male'?0:4737);
  assert.ok(extraBytes<originalBytes);
 });
 

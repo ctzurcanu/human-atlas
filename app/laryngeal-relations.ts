@@ -75,16 +75,65 @@ function identity(p:Part):{frame:string;region:Region;term:string}|undefined{
   if(row&&p.sourceId===source&&p.conceptId===`LOCAL:female:${source}`&&p.name===row[1])return {frame:'LOCAL:female:',region:row[0],term:row[2]};
  }
 }
-/** Display classification only; borrow every existing geometry/material bank. */
+// Only the newly registered pair can replace the hidden donor positions.
+// Keep the source bank and part IDs for replay, picking and saved views.
+const cuneiformBank='ba4b99626d4e912ff040e78f6843019517d5f92eb5dc343a2e78f14d6814d2b2';
+function registeredCuneiforms(atlas:Atlas):Set<string>{
+ if(atlas.sex!=='male'||!atlas.delivery)return new Set();
+ const pair=atlas.parts.filter(p=>p.id==='FJ2773'||p.id==='FJ2795');
+ if(pair.length!==2||pair[0].id===pair[1].id)return new Set();
+ for(const p of pair){
+  const left=p.id==='FJ2773';
+  const packed=atlas.systemGeometry?.parts.get(p.id)??p;
+  const bank=(atlas.systemGeometry?.chunks??atlas.chunks)[packed.chunk];
+  if(p.suppressed||p.sourceOffset||p.geometryOrigin||p.ta98Term!=='A06.2.06.001'
+   ||p.conceptId!==(left?'FMA55118':'FMA55117')||p.vertexCount!==(left?91:88)
+   ||p.indexCount!==(left?522:510)||!bank?.gzip?.endsWith('/'+cuneiformBank+'.bin.gz'))return new Set();
+ }
+ return new Set(pair.map(p=>p.id));
+}
+
+export const infraglotticParts={
+ lining:'LOCAL:male:larynx:1936',
+ membrane:['FJ2777','FJ2794'],
+ vocal:['FJ2787','FJ2805']
+};
+
+// Earlier packages contain unregistered donors under the same IDs.
+export function registeredInfraglottis(atlas:Atlas,available?:Set<string>){
+ if(atlas.sex!=='male')return false;
+ const {lining,membrane,vocal}=infraglotticParts;
+ const pending=new Set([lining,...membrane,...vocal]);
+ for(const part of atlas.parts){
+  if(part.reviewStatus==='native-infraglottic-reconstruction'&&!part.suppressed&&part.indexCount>0&&
+     (!available||available.has(part.id)))
+   pending.delete(part.id);
+ }
+ return pending.size===0;
+}
+
+/** Classify the registered laryngeal framework without changing its bank layout. */
 export function withLaryngealSystems(atlas:Atlas):Atlas{
- let changed=false;
+ const registered=registeredCuneiforms(atlas);
+ if(atlas.delivery&&registeredInfraglottis(atlas)){
+  const {membrane,vocal}=infraglotticParts;
+  for(const id of [...membrane,...vocal])registered.add(id);
+ }
+ const hidden=atlas.defaultHidden;
+ const defaultHidden=hidden?.some(id=>registered.has(id))?hidden.filter(id=>!registered.has(id)):hidden;
+ let changed=defaultHidden!==hidden;
  const parts=atlas.parts.map(p=>{
-  if(!identity(p)||!['skeletal','connective','respiratory'].includes(p.system)||p.system==='respiratory')return p;
+  if((!registered.has(p.id)&&!identity(p))||!['skeletal','connective','respiratory'].includes(p.system)||p.system==='respiratory')return p;
   changed=true;return {...p,system:'respiratory' as const};
  });
- return changed?{...atlas,parts}:atlas;
+ return changed?{...atlas,parts,defaultHidden}:atlas;
 }
 export function laryngealDescription(p:Part):{text:string;url:string}|undefined{
+ if(p.system==='respiratory'&&!p.suppressed&&(
+  ((p.id==='FJ2773'||p.id==='FJ2795')&&p.ta98Term==='A06.2.06.001')||
+  p.id==='GAP:bd:left_cuneiform_cartilage'||p.id==='GAP:bd:right_cuneiform_cartilage')){
+  return {text:'The paired cuneiform cartilages lie in the aryepiglottic folds. Their exact positions are provisional because the folds have no separate reviewed surface in this model.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6585289/'};
+ }
  const id=identity(p);if(!id||p.system!=='respiratory')return;
  const url='https://www.ncbi.nlm.nih.gov/books/NBK538202/';
  const patch=p as CricoidPatch;
