@@ -62,6 +62,17 @@ export async function compactPagesGeometry(directory) {
    manifest.files[file.slice(directory.length+1).split(sep).join('/')]=version(bytes);
   }
  }
+ // Serve the smaller catalogue to new clients and keep the original
+ // endpoint for older clients and recovery after an interrupted download.
+ const catalogue='models/male-ta98/atlas.json';
+ if(manifest.files[catalogue]){
+  const file=resolve(directory,catalogue);
+  const bytes=await readFile(file);
+  const packed=gzipSync(bytes,{level:9});
+  if(!gunzipSync(packed).equals(bytes))throw Error('Invalid male TA98 catalogue gzip');
+  await replace(file+'.gz',packed);
+  manifest.files[catalogue+'.gz']=version(packed);
+ }
  for (const file of rawFiles) {
   await unlink(file);
   delete manifest.files[file.slice(directory.length+1).split(sep).join('/')];

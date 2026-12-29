@@ -45,3 +45,48 @@ test('cancelled anatomy fetches and missing files do not retry',async()=>{
   await assert.rejects(loadModelBuffer('/missing.bin',16,false,new AbortController().signal),/missing\.bin/);assert.equal(requests,1);
  }finally{globalThis.fetch=original;}
 });
+
+const catalogueBuild=await build({
+ stdin:{contents:"export * from './app/asset-cache'; export * from './app/asset-url';",resolveDir:process.cwd()},
+ bundle:true,platform:'node',format:'esm',write:false,
+ define:{'import.meta.env.BASE_URL':JSON.stringify('/human-atlas/'),'import.meta.env.VITE_FEMALE_TA98_ASSETS':JSON.stringify('https://example.org/revision/public/')}
+});
+const {fetchAssetJson,assetUrl}=await import('data:text/javascript;base64,'+Buffer.from(catalogueBuild.outputFiles[0].contents).toString('base64'));
+const male=assetUrl('/models/male-ta98/atlas.json'),female=assetUrl('/models/female-ta98/atlas.json');
+test('Pages catalogues accept gzip and HTTP-decoded JSON without a second request',async t=>{
+ const atlas={parts:[{id:'part'}]},text=JSON.stringify(atlas);
+ assert.equal(male,'/human-atlas/models/male-ta98/atlas.json.gz');
+ assert.equal(female,'/human-atlas/models/female-ta98/atlas.json.gz');
+ const fetch=t.mock.method(globalThis,'fetch',async url=>new Response(url===male?gzipSync(text):text));
+ for(const url of [male,female])assert.deepEqual(await fetchAssetJson(url),atlas);
+ assert.equal(fetch.mock.callCount(),2);
+});
+test('Interrupted Pages catalogues bypass cache and load their own fallback',async t=>{
+ const calls=[];
+ const failures=[()=>{throw new TypeError('Failed to fetch');},()=>new Response('',{status:503}),
+  ()=>new Response(new ReadableStream({start(c){c.error(new TypeError('Failed to fetch'));}})),
+  ()=>new Response('{"incomplete":'),()=>new Response(gzipSync('abc').subarray(0,5))];
+ const expected=new Map([[male,'/human-atlas/models/male-ta98/atlas.json'],[female,'https://example.org/revision/public/models/female-ta98/atlas.json']]);
+ let fail;
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  calls.push([url,init.cache]);
+  if(expected.has(url))return fail();
+  return Response.json({url});
+ });
+ for(const [url,alternate] of expected)for(fail of failures){
+  calls.length=0;
+  assert.deepEqual(await fetchAssetJson(url),{url:alternate});
+  assert.deepEqual(calls,[[url,undefined],[alternate,'no-store']]);
+ }
+});
+test('Catalogue failures stop after recovery and cancellation never starts recovery',async t=>{
+ const controller=new AbortController();
+ const fetch=t.mock.method(globalThis,'fetch',async(_url,init)=>{
+  if(init.signal)controller.abort();
+  throw new TypeError('Failed to fetch');
+ });
+ await assert.rejects(fetchAssetJson(male),e=>e.message.includes(male)&&e.cause instanceof TypeError);
+ assert.equal(fetch.mock.callCount(),2);
+ await assert.rejects(fetchAssetJson(male,{signal:controller.signal}),{name:'AbortError'});
+ assert.equal(fetch.mock.callCount(),3);
+});

@@ -1,3 +1,5 @@
+import {catalogueFallback} from './asset-url';
+
 /** Large public files live in IndexedDB, never in the small localStorage quota. */
 export interface AssetManifest {schema:1;files:Record<string,{version:string;bytes:number}>}
 interface CachedFile {url:string;version:string;body:Blob|ArrayBuffer;headers:[string,string][];dependencies?:string[]}
@@ -191,13 +193,27 @@ async function readAssetJson(response:Response,url:string){
  return JSON.parse(new TextDecoder().decode(data));
 }
 export async function fetchAssetJson<T>(url:string,init:RequestInit={},message='The anatomy catalogue could not be loaded.'):Promise<T>{
- const response=await fetchAsset(url,init);
- if(!response.ok)throw new Error(message);
- try{const value=await readAssetJson(response,url) as T;abort(init.signal);return value;}
+ const fallback=catalogueFallback(url);
+ async function read(path:string,retry:boolean):Promise<T>{
+  abort(init.signal);
+  // A transfer can fail before headers, during the cache's blob read, or
+  // during decoding. A recovery request bypasses both browser caches.
+  const response=await fetchAsset(path,retry?{...init,cache:'no-store'}:init);
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const value=await readAssetJson(response,path) as T;
+  abort(init.signal);
+  return value;
+ }
+ try{return await read(url,false);}
  catch(error){
-  if(init.signal?.aborted)throw error;
-  await forgetAsset(url);if(!isCachedAsset(response))throw new Error(message);
-  const fresh=await fetchAsset(url,{...init,cache:'reload'});if(!fresh.ok)throw new Error(message);
-  try{const value=await readAssetJson(fresh,url) as T;abort(init.signal);return value;}catch(error){if(init.signal?.aborted)throw error;await forgetAsset(url);throw new Error(message);}
+  abort(init.signal);
+  await forgetAsset(url);
+  if(init.method&&init.method!=='GET')throw error;
+  try{return await read(fallback??url,true);}
+  catch(cause){
+   abort(init.signal);
+   const detail=cause instanceof Error?cause.message:String(cause);
+   throw new Error(message+' '+url+' ('+detail+')',{cause});
+  }
  }
 }
