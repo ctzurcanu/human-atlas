@@ -1,3 +1,4 @@
+import {withDuodenalTransition} from './duodenal-transition';
 import {withBodySelections} from './body-selections';
 import type {Atlas} from './anatomy';
 import metadata from './data/ta98-metadata.json';
@@ -24,5 +25,5 @@ export function withReviewedCatalogueIdentities(atlas:Atlas):Atlas{
  });
  const bloodConcepts=bloodReferenceConcepts(atlas,concepts);
  const current=changed||bloodConcepts!==concepts?{...atlas,concepts:bloodConcepts}:atlas;
- return withBodySelections(withLaryngealSystems(withImportedHandVeinIdentities(current)));
+ return withDuodenalTransition(withBodySelections(withLaryngealSystems(withImportedHandVeinIdentities(current))));
 }

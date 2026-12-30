@@ -1,0 +1,331 @@
+{
+ "bank": "5a1b39dfc3e7aedd653933c31296eef2feb3b95b115ea49138633e455083c5e5",
+ "cells": [
+  {
+   "id": "GASTRIC:male:pyloric-connection",
+   "layer": "serosa",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:serosa",
+   "offset": 120792,
+   "indexCount": 8316,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:subserosa"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:serosa"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:019:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.04036922752857208,
+     1.2083702385425568,
+     0.03630327433347702
+    ],
+    [
+     -0.02764829248189926,
+     1.2301449654623866,
+     0.05707450024783611
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:subserosa",
+   "layer": "subserosa",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:subserosa",
+   "offset": 154056,
+   "indexCount": 8316,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "GASTRIC:male:pyloric-connection"
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:longitudinal-muscle"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:subserosa"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:020:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.04031296819448471,
+     1.208426982164383,
+     0.03636065870523453
+    ],
+    [
+     -0.027673114091157913,
+     1.2300935913808644,
+     0.05703325476497412
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:longitudinal-muscle",
+   "layer": "longitudinal-muscle",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle",
+   "offset": 187320,
+   "indexCount": 8316,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:subserosa"
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:circular-muscle"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:022:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.04018641263246536,
+     1.2085546553134918,
+     0.03648977726697922
+    ],
+    [
+     -0.02772631123661995,
+     1.2299835034646094,
+     0.056944869458675385
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:circular-muscle",
+   "layer": "circular-muscle",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:circular-muscle",
+   "offset": 220584,
+   "indexCount": 11370,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:longitudinal-muscle"
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:submucosa"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:circular-muscle"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:024:014"
+    },
+    {
+     "start": 8316,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:025:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.03998953849077225,
+     1.2087531387805939,
+     0.03669062256813049
+    ],
+    [
+     -0.027839791029691696,
+     1.229748650919646,
+     0.05675631482154131
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:submucosa",
+   "layer": "submucosa",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:submucosa",
+   "offset": 266064,
+   "indexCount": 8316,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:circular-muscle"
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:muscularis-mucosae"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:submucosa"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:026:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.03960984945297241,
+     1.2091361582279205,
+     0.037077970802783966
+    ],
+    [
+     -0.028106126934289932,
+     1.2292421655729413,
+     0.05631234496831894
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:muscularis-mucosae",
+   "layer": "muscularis-mucosae",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae",
+   "offset": 299328,
+   "indexCount": 8316,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:submucosa"
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:lamina-propria"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:029:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.03931453824043274,
+     1.209434062242508,
+     0.037379249930381775
+    ],
+    [
+     -0.028206296265125275,
+     1.2290684706531465,
+     0.05614376626908779
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:lamina-propria",
+   "layer": "lamina-propria",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:lamina-propria",
+   "offset": 332592,
+   "indexCount": 8316,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:muscularis-mucosae"
+    },
+    {
+     "start": 2595,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:epithelium"
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:lamina-propria"
+    },
+    {
+     "start": 5262,
+     "count": 3054,
+     "neighbor": "GASTRIC:male:027:014"
+    }
+   ],
+   "bounds": [
+    [
+     -0.03927234560251236,
+     1.2094766199588776,
+     0.03742228448390961
+    ],
+    [
+     -0.028226330876350403,
+     1.2290337313897908,
+     0.05611005239188671
+    ]
+   ]
+  },
+  {
+   "id": "LOCAL:male:outlet:epithelium",
+   "layer": "epithelium",
+   "wall": "LOCAL:male:BOWELWALL:duodenum:epithelium",
+   "offset": 365856,
+   "indexCount": 5262,
+   "tissueDrawGroups": [
+    {
+     "start": 0,
+     "count": 2595,
+     "neighbor": "LOCAL:male:outlet:lamina-propria"
+    },
+    {
+     "start": 2595,
+     "count": 2595
+    },
+    {
+     "start": 5190,
+     "count": 72,
+     "neighbor": "LOCAL:male:BOWELWALL:duodenum:epithelium"
+    }
+   ],
+   "bounds": [
+    [
+     -0.039005160331726074,
+     1.2097460329532623,
+     0.037694863975048065
+    ],
+    [
+     -0.02833985537290573,
+     1.2288368768058717,
+     0.055918995290994644
+    ]
+   ]
+  }
+ ]
+}

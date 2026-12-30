@@ -1,4 +1,4 @@
-import {bakeWalls,bakeFlexure,restoreFlexure,flexureMetadata,flexureArrays} from './ta98-flexure.mjs';
+import {transitionMetadata,outletMetadata,bakeWalls,bakeFlexure,restoreFlexure,flexureMetadata,flexureArrays} from './ta98-flexure.mjs';
 import {bakeMalePyloricSeam,fitPyloricSeam,pyloricArrays} from './ta98-pyloric-seam.mjs';
 import {bakeJejunalWall,jejunalArrays,ilealMetadata} from './ta98-jejunal-wall.mjs';
 import {bakePancreaticInterfaces,pancreaticArrays} from './ta98-pancreatic-interfaces.mjs';
@@ -1436,7 +1436,7 @@ export async function bakeSkullRepairs(atlas,read,store){
    }
    records[id]={sourceBank:patch.bank,sourceOffsets:original,sourceTriangles:patch.triangles,sourceVertices:patch.vertices};
    // Open partitions and fascial sheets must not receive a solid section fill.
-   Object.assign(part,expectedRepairMetadata(atlas.sex,id));
+   Object.assign(part,sourceRepairMetadata(atlas.sex,id));
    verifyRepairBounds(part,arrays);
    part.vertexCount=arrays.positions.length/3;
    part.indexCount=arrays.indices.length;
@@ -1477,6 +1477,10 @@ export async function bakeSkullRepairs(atlas,read,store){
 }
 
 export function expectedRepairMetadata(sex,id){
+ return {...sourceRepairMetadata(sex,id),...(sex==='male'&&outletMetadata(id)),...transitionMetadata(sex,id)};
+}
+
+function sourceRepairMetadata(sex,id){
  const patch=changes[sex]?.[id];
  return {
   ...ilealMetadata(id),

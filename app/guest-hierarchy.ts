@@ -1,3 +1,4 @@
+import {transitionAssembly,transitionParts} from './duodenal-transition';
 import {bodyTermParts} from './body-ta98';
 import {liverCompletionTermParts,liverWholePresentationParts} from './liver-completion-controls';
 import {eyePresentationParts} from './eye-membership';
@@ -169,6 +170,12 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
     children.push({id:`SIW:${wallOrgan}:wall-assembly`,name:'Wall layers',parts:wallParts,directParts:wallParts,children:wallChildren,description:'Stored finite wall assembly, separately selectable and peelable. Regional organ representations and adjoining connectors remain outside this assembly. Local prototype: thickness, morphology and anatomy remain under review.'+(wallOrgan==='duodenum'?' External covering intervals have no established serosa/adventitia distribution.':'')});
    }
   }
+  if(wallOrgan==='duodenum'){
+   const cells=transitionParts(availableParts);
+   if(cells.length)children.push({id:transitionAssembly,name:'Pyloric transition layers',parts:cells,directParts:cells,
+    description:cells[0].coverageLimitation,children:cells.map(p=>({id:transitionAssembly+':'+p.tissueWallLayer,
+     name:p.name,parts:[p],directParts:[p],children:[],description:p.coverageLimitation}))});
+  }
   const caecocolicRegion=hierarchy.id==='ta98'?({'A05.7.02.001':'caecum','A05.7.02.007':'appendix','A05.7.03.002':'ascending','A05.7.03.004':'transverse','A05.7.03.006':'descending','A05.7.03.007':'sigmoid','A05.7.04.001':'rectum'} as Record<string,string>)[path]:undefined;
   if(caecocolicRegion){
    for(const sex of ['female','male']){
@@ -223,7 +230,7 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   // does not supersede a binding.
   const reviewedGroup=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&
    (/^A05\.(?:0\.00\.000|1\.00\.001|1\.03\.007|3\.01\.003|6\.01\.001|7\.(?:01\.00[146]|02\.00[17]|03\.00[12467]))$/.test(selectors.id??'')||
-    (atlas.sex==='male'&&selectors.id==='A06.2.09.024'))&&
+    (atlas.sex==='male'&&(selectors.id==='A05.6.02.001'||selectors.id==='A06.2.09.024')))&&
    !replacementTermParts.has(selectors.id??'')&&reviewedBody.elements.every(id=>byId.has(id))&&
    (finiteTermParts.get(selectors.id??'')??[]).every(p=>reviewedBody.elements.includes(p.id));
   // A generic alias such as “urethra” must never override a sex-specific

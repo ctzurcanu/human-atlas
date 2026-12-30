@@ -1,3 +1,4 @@
+import {transitionParts} from './duodenal-transition';
 import type {Atlas,Part} from './anatomy';
 import type {HierarchyChoice} from './hierarchy-choice';
 import {gallbladderWallPeelSteps} from './gallbladder-wall';
@@ -22,6 +23,10 @@ function coatName(key:string,parts:Part[]):string{
 }
 /** Only complete, explicitly stored wall/feature assemblies get tissue peeling. */
 export function bowelWallPeelSteps(atlas:Atlas,choice:HierarchyChoice):WallPeelStep[]|null{
+ if(choice.elements.length===8&&choice.elements.includes('GASTRIC:male:pyloric-connection')){
+  const cells=transitionParts(atlas.parts);
+  if(cells.length&&cells.every(p=>choice.elements.includes(p.id)))return cells.map(p=>({name:p.name,ids:[p.id]}));
+ }
  const spinal=spinalCordPeelSteps(atlas,choice);if(spinal)return spinal;
  const cardiac=cardiacWallPeelSteps(atlas,choice);if(cardiac)return cardiac;
  const liver=liverTissuePeelSteps(atlas,choice);if(liver)return liver;

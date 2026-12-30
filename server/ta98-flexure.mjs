@@ -6,7 +6,7 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 const load=name=>readFileSync(new URL('../geometry/'+name,import.meta.url));
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const widths={positions:12,normals:6,indices:4,normalSigns:1,tissueChart:6};
+const widths={positions:12,uvs:8,normals:6,indices:4,normalSigns:1,tissueChart:6};
 function fieldRepair(recipe,sex='male'){
  const fields=new Map();
  let delta;
@@ -30,12 +30,12 @@ function fieldRepair(recipe,sex='male'){
  const flexureMetadata=id=>recipe.parts[id]?.metadata??{};
  function flexureArrays(p,data,prior){
   const update=recipe.parts[p.id];
-  if(!update)return prior;
+  if(!update||!Object.keys(update.fields).length)return prior;
   const result={...prior};
   for(const [key,block] of Object.entries(update.fields)){
-   const raw=prior?.[key]?Buffer.from(prior[key].buffer):sourceField(p,data,key);
+   const raw=prior?.[key]?Buffer.from(prior[key].buffer,prior[key].byteOffset,prior[key].byteLength):sourceField(p,data,key);
    const bytes=applyField(block,raw);
-   const Type={positions:Float32Array,normals:Int16Array,normalSigns:Int8Array,indices:Uint32Array,tissueChart:Int16Array}[key];
+   const Type={positions:Float32Array,uvs:Float32Array,normals:Int16Array,normalSigns:Int8Array,indices:Uint32Array,tissueChart:Int16Array}[key];
    result[key]=new Type(bytes.buffer);
   }
   if(!result.positions)result.positions=new Float32Array(Uint8Array.from(sourceField(p,data,'positions')).buffer);
@@ -89,6 +89,7 @@ function fieldRepair(recipe,sex='male'){
     if(metadata.indexCount)previous.addedTriangles+=(metadata.indexCount-part.indexCount)/3;
     Object.assign(part,structuredClone(metadata));
    }
+   if(!offsets.size && buffers[0].equals(prior))continue;
    const data=Buffer.concat(buffers);
    const installed=hash(data);
    const packed=gzipSync(data,{level:6});
@@ -114,8 +115,25 @@ const walls={
  male:fieldRepair(JSON.parse(load('ta98-walls-male.json'))),
  female:fieldRepair(JSON.parse(load('ta98-walls-female.json')),'female'),
 };
-export function bakeWalls(atlas,read,store){
- return walls[atlas.sex].bakeFlexure(atlas,read,store);
+const outlet=fieldRepair(JSON.parse(load('ta98-outlet.json')));
+const transition={
+ male:fieldRepair(JSON.parse(load('ta98-transition-male.json'))),
+ female:fieldRepair(JSON.parse(load('ta98-transition-female.json')),'female'),
+};
+const duodenalFit={
+ male:fieldRepair(JSON.parse(load('ta98-duodenal-fit-male.json'))),
+ female:fieldRepair(JSON.parse(load('ta98-duodenal-fit-female.json')),'female'),
+};
+export const transitionMetadata=(sex,id)=>({
+ ...transition[sex].flexureMetadata(id),
+ ...duodenalFit[sex].flexureMetadata(id),
+});
+export const outletMetadata=outlet.flexureMetadata;
+export async function bakeWalls(atlas,read,store){
+ await walls[atlas.sex].bakeFlexure(atlas,read,store);
+ if(atlas.sex==='male')await outlet.bakeFlexure(atlas,read,store);
+ await transition[atlas.sex].bakeFlexure(atlas,read,store);
+ await duodenalFit[atlas.sex].bakeFlexure(atlas,read,store);
 }
 export const flexureMetadata=id=>({...passage.flexureMetadata(id),...caval.flexureMetadata(id),...pancreas.flexureMetadata(id)});
 export function flexureArrays(sex,p,data,prior){
@@ -124,9 +142,19 @@ export function flexureArrays(sex,p,data,prior){
   prior=caval.flexureArrays(p,data,prior);
   prior=pancreas.flexureArrays(p,data,prior);
  }
- return walls[sex].flexureArrays(p,data,prior);
+ prior=walls[sex].flexureArrays(p,data,prior);
+ if(sex==='male')prior=outlet.flexureArrays(p,data,prior);
+ prior=transition[sex].flexureArrays(p,data,prior);
+ // Large bowel regions share the coordinate and normal buffers. Replay
+ // the carrier fields once per chart, retaining each region's own indices.
+ const carrier=sex==='male'&&p.id.startsWith('LOCAL:male:CAECOWALL:')&&p.vertexCount===94392
+  ? {...p,id:'LOCAL:male:CAECOWALL:transverse:serosa'} : p;
+ return duodenalFit[sex].flexureArrays(carrier,data,prior);
 }
 export function restoreFlexure(atlas){
+ duodenalFit[atlas.sex].restoreFlexure(atlas);
+ transition[atlas.sex].restoreFlexure(atlas);
+ outlet.restoreFlexure(atlas);
  walls[atlas.sex].restoreFlexure(atlas);
  pancreas.restoreFlexure(atlas);
  caval.restoreFlexure(atlas);

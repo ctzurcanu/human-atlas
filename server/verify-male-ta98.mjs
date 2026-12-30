@@ -57,7 +57,11 @@ for (const [index,rows] of pairs) {
    }
   }
   const metadata=expectedRepairMetadata('male',part.id);
-  const reference=edits?{...before,...metadata,indexCount:edits.indices?.length??before.indexCount,vertexCount:edits.positions.length/3}:{...before,...metadata};
+  // The outlet stores the compatibility drawing followed by eight selectable
+  // subranges in the same index field. Verify the entire field below.
+  const outletViews=part.id==='GASTRIC:male:pyloric-connection';
+  const expectedCount=outletViews?metadata.indexCount:edits?.indices?.length??before.indexCount;
+  const reference=edits?{...before,...metadata,indexCount:expectedCount,vertexCount:edits.positions.length/3}:{...before,...metadata};
   for (const key of ['name','system','conceptId','ta98Term','ta98Kind','bounds','geometryOrigin','sectionSolid','suppressed','replacementParts','tissueDrawGroups','indexCount','vertexCount']) assert.deepEqual(part[key],reference[key],part.id);
   systemCounts.set(part.system,(systemCounts.get(part.system)??0)+1);
   const bank=atlas.chunks[part.chunk];
@@ -73,7 +77,8 @@ for (const [index,rows] of pairs) {
    assert.equal(sourceLayout[key],before[key]);
    assert.equal(key in before,key in part);
    if (!(key in part)) continue;
-   const length=(key==='indices'?part.indexCount:part.vertexCount)*width;
+   const indexWords=outletViews?edits.indices.length:part.indexCount;
+   const length=(key==='indices'?indexWords:part.vertexCount)*width;
    const target=packed.get(part.chunk).subarray(part[key],part[key]+length);
    assert.equal(target.length,length);
    const repaired=edits?.[key]??shared?.[key];

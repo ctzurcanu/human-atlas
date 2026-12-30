@@ -8,7 +8,7 @@ import {ocularPackage} from './package-ocular.mjs';
 import {DEFAULT_MODELS,MODELS,resolveAnatomy} from '../mcp/atlas-data.mjs';
 
 const modules=['body-selections','model-catalogues','guest-hierarchy','guest-choice','system-geometry','reviewed-catalogue-identities',
- 'preferred-source-representations','triangle-indices','viewer-state','body-ta98','anatomy-label-plan','virtual-anatomy','virtual-overlay','anatomical-components','anatomy-hierarchy','skull-regions','surface-feature-overlay','hepatic-connection-controls'];
+ 'preferred-source-representations','triangle-indices','viewer-state','body-ta98','anatomy-label-plan','virtual-anatomy','virtual-overlay','anatomical-components','anatomy-hierarchy','skull-regions','surface-feature-overlay','hepatic-connection-controls','bowel-wall-peeling'];
 const bundle=await build({stdin:{contents:modules.map(id=>"export * from './app/"+id+".ts';").join(''),
  resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
 const api=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
@@ -122,7 +122,7 @@ for(const [sex,minimum,collapsed] of [['male',2636,13206],['female',2795,3340]])
   }
  }
  const tract='A05.0.00.000',mouth='A05.1.00.001',tongue='A05.1.04.001';
- for(const [code,n] of [[tract,female?211:302],[mouth,female?50:95]]){
+ for(const [code,n] of [[tract,female?211:309],[mouth,female?50:95]]){
   assert.equal(directIds(code).length,n);
   assert.deepEqual(new Set(directIds(code)),new Set(nodes.get(code).parts.map(p=>p.id)),code);
  }
@@ -272,6 +272,28 @@ for(const [sex,minimum,collapsed] of [['male',2636,13206],['female',2795,3340]])
  }
  const directMembers=code=>nodes.get(code).directParts;
  const ids=code=>directMembers(code).map(p=>p.id);
+ if(sex==='male'){
+  // Selecting the whole duodenum must retain its proximal wall at the stomach.
+  assert.ok(ids('A05.6.02.001').includes('GASTRIC:male:pyloric-connection'));
+  const smallBowel=api.bodySelection(atlas,'A05.6.01.001');
+  assert.match(smallBowel.coverageLimitation,/Eight fitted wall intervals/);
+  assert.match(smallBowel.coverageLimitation,/jejunal layers/);
+  const layers=nodes.get('SIW:duodenum:transition');
+  assert.equal(layers.children.length,8);
+  assert.equal(api.bowelWallPeelSteps(atlas,api.guestNodeChoice('ta98',layers)).length,8);
+  for(const {id,indices,indexCount,tissueDrawGroups} of layers.parts){
+   assert.ok(ids('A05.6.02.001').includes(id));
+   assert.equal(atlas.systemGeometry.parts.get(id).indices,indices);
+   assert.equal(tissueDrawGroups.reduce((total,g)=>total+g.count,0),indexCount);
+   for(const group of tissueDrawGroups)if(group.neighbor){
+    const peer=atlas.systemGeometry.parts.get(group.neighbor);
+    assert.ok(peer.tissueDrawGroups.some(g=>g.neighbor===id&&g.count===group.count),id);
+   }
+  }
+  assert.deepEqual(new Set(ids('A05.6.01.001')),new Set([
+   ...['A05.6.02.001','A05.6.03.001','A05.6.04.001'].flatMap(ids)]));
+  assert.deepEqual(new Set(atlas.concepts.find(c=>c.id==='HA:small-intestine').elements),new Set(ids('A05.6.01.001')));
+ }
  const sameUnion=(whole,...codes)=>{
   const union=codes.flatMap(ids);
   assert.equal(new Set(union).size,union.length,whole+' has overlapping members');

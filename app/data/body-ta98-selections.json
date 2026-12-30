@@ -4582,7 +4582,21 @@
    "A05.6.01.008": 6,
    "A05.6.01.009": 18,
    "A05.6.01.010": 6,
-   "A05.6.02.001": 12,
+   "A05.6.02.001": [
+    "LOCAL:male:BOWELWALL:duodenum:serosa",
+    "LOCAL:male:BOWELWALL:duodenum:subserosa",
+    "LOCAL:male:BOWELWALL:duodenum:longitudinal-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:circular-muscle",
+    "LOCAL:male:BOWELWALL:duodenum:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:epithelium",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:submucosa",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:muscularis-mucosae",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds:lamina-propria",
+    "LOCAL:male:BOWELWALL:duodenum:circular-folds",
+    "GASTRIC:male:pyloric-connection"
+   ],
    "A05.6.02.002": [
     "LOCAL:male:BOWELWALL:duodenum:serosa",
     "LOCAL:male:BOWELWALL:duodenum:subserosa",

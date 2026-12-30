@@ -87,6 +87,20 @@ for(const [model,file] of Object.entries({'male-detail':'public/models/atlas-mal
   let expected=new Set((g.matches??[]).flatMap(id=>concepts.get(id)?.elements??(parts.has(id)?[id]:byName.get(id.toLowerCase())??byName.get(api.guestAnatomyAlias(id))??[])).filter(id=>parts.has(id)))
   if(bound.has(code))expected=new Set(bound.get(code).map(p=>p.id))
   if(!expected.size)expected=new Set((terms.get(code)??[]).map(p=>p.id))
+  // The twelve wall cells stop at the bulb. The whole organ also owns the
+  // transition, which must belong to the superior part and share its rim.
+  if(reviewed&&atlas.sex==='male'&&code==='A05.6.02.001'){
+   const outlet='GASTRIC:male:pyloric-connection';
+   assert.ok(concepts.get('TA98BODY:A05.6.02.002')?.elements.includes(outlet));
+   assert.equal(expected.size,12);
+   expected.add(outlet);
+   const layers=atlas.parts.filter(p=>p.tissueWallAssembly==='SIW:duodenum:transition');
+   if(layers.length){
+    assert.equal(layers.length,8);
+    for(const cell of layers)expected.add(cell.id);
+   }
+   assert.deepEqual(new Set(reviewed.elements),expected);
+  }
   // These reviewed sets own direct membership, while their descendants
   // still contribute to the full selection.
   if(reviewed&&(/^A05\.(?:0\.00\.000|1\.00\.001|1\.03\.007|3\.01\.003|6\.01\.001|7\.(?:01\.00[146]|02\.00[17]|03\.00[12467]))$/.test(code)||
