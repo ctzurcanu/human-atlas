@@ -590,13 +590,16 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    return initialCutEquations.some(equation=>{const normal=equation.normal as Point3,range=sectionRange({min:part.bounds[0] as Point3,max:part.bounds[1] as Point3},normal);return range.min<=-equation.constant+.0002&&range.max>=-equation.constant-.0002;});
   }).length);
   const hasPairedSurface=atlas.parts.some(pairedSkinPart);
+  // A saved system may span several banks. Show its main anatomy first
+  // instead of waiting behind banks containing only a few visible parts.
+  const visibleCounts=onDemand&&!initialCuts.length?chunkParts.map(indices=>indices.reduce((count,i)=>count+Number(partVisible(atlas.parts[i],latest.current,atlas.parts)),0)):null;
   const chunkOrder=chunkParts.map((_,index)=>index).sort((a,b)=>{
    const selected=(index:number)=>chunkParts[index].some(i=>initiallySelected.has(atlas.parts[i].id));
    const surface=(index:number)=>Number(chunkParts[index].some(i=>hasPairedSurface?pairedSkinPart(atlas.parts[i]):isSkinPart(atlas.parts[i])));
    const distal=(index:number)=>chunkParts[index].reduce((sum,i)=>{const c=centers[i];return sum+Math.hypot(c.x,(c.y-.9)*.55);},0)/Math.max(1,chunkParts[index].length);
    // The visible outer boundary must arrive before deeper cut geometry, even
    // when it contains fewer pieces than a neurovascular chunk.
-   return Number(selected(b))-Number(selected(a))||surface(b)-surface(a)||cutCounts[b]-cutCounts[a]||distal(b)-distal(a)||a-b;
+   return Number(selected(b))-Number(selected(a))||surface(b)-surface(a)||cutCounts[b]-cutCounts[a]||(visibleCounts?visibleCounts[b]-visibleCounts[a]:0)||distal(b)-distal(a)||a-b;
   });
   const loadChunk=async(ci:number,signal=abort.signal)=>{
    const chunk=geometryChunks[ci],compressed=!!chunk.gzip;const buffer=bundleBuffer??await loadModelBuffer(chunkUrls[ci],chunk.bytes,compressed,signal);if(disposed||signal.aborted)throw new DOMException('Aborted','AbortError');

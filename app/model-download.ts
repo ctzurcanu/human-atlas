@@ -1,3 +1,4 @@
+import {geometryFallback} from './asset-url';
 import {gunzipSync} from 'fflate';
 import {fetchModelAsset,forgetAsset,isCachedAsset,rememberDecodedModel} from './asset-cache';
 
@@ -15,11 +16,12 @@ export async function decodeModelResponse(response:Response,expectedBytes:number
 
 /** Retry a damaged cache entry or a transient fetch failure once, without resetting the view. */
 export async function loadModelBuffer(url:string,expectedBytes:number,compressed:boolean,signal:AbortSignal):Promise<ArrayBuffer>{
+ const fallback=geometryFallback(url);
  for(let attempt=0;attempt<2;attempt++){
   let cached=false;
   try{
    if(signal.aborted)throw signal.reason??new DOMException('Aborted','AbortError');
-   const response=await fetchModelAsset(url,{signal,...(attempt?{cache:'reload' as const}:{})});
+   const response=await fetchModelAsset(attempt&&fallback?fallback:url,{signal,...(attempt?{cache:'reload' as const}:{})});
    cached=response instanceof ArrayBuffer||isCachedAsset(response);
    const buffer=response instanceof ArrayBuffer?response:await decodeModelResponse(response,expectedBytes,compressed);
    if(buffer.byteLength!==expectedBytes)throw new Error('An anatomy file was incomplete. Please reload the viewer.');
@@ -32,7 +34,7 @@ export async function loadModelBuffer(url:string,expectedBytes:number,compressed
    // Fetch rejects with TypeError in Chromium/WebKit and NetworkError in Firefox.
    // A body stream can fail after the headers, so decoding belongs in this retry too.
    const network=error instanceof TypeError||error instanceof Error&&error.name==='NetworkError';
-   if(!attempt&&(cached||network))continue;
+   if(!attempt&&(fallback||cached||network))continue;
    throw new Error(`Could not load anatomy geometry: ${url} (${error instanceof Error?error.message:String(error)})`,{cause:error});
   }
  }

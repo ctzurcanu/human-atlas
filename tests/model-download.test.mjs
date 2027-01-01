@@ -47,11 +47,28 @@ test('cancelled anatomy fetches and missing files do not retry',async()=>{
 });
 
 const catalogueBuild=await build({
- stdin:{contents:"export * from './app/asset-cache'; export * from './app/asset-url';",resolveDir:process.cwd()},
+ stdin:{contents:"export * from './app/asset-cache'; export * from './app/asset-url';export * from './app/model-download';",resolveDir:process.cwd()},
  bundle:true,platform:'node',format:'esm',write:false,
  define:{'import.meta.env.BASE_URL':JSON.stringify('/human-atlas/'),'import.meta.env.VITE_FEMALE_TA98_ASSETS':JSON.stringify('https://example.org/revision/public/')}
 });
-const {fetchAssetJson,assetUrl}=await import('data:text/javascript;base64,'+Buffer.from(catalogueBuild.outputFiles[0].contents).toString('base64'));
+const {fetchAssetJson,assetUrl,loadModelBuffer:pagesBuffer}=await import('data:text/javascript;base64,'+Buffer.from(catalogueBuild.outputFiles[0].contents).toString('base64'));
+test('female Pages geometry loads locally and recovers from an unavailable bank at the pinned revision',async t=>{
+ const path='models/female-ta98/geometry/digestive-df027acc87b7c73c.bin.gz';
+ const local=assetUrl('/'+path),remote='https://example.org/revision/public/'+path;
+ assert.equal(local,'/human-atlas/'+path);
+ assert.equal(assetUrl('/models/female-ta98/textures/a.png'),'/human-atlas/models/female-ta98/textures/a.png');
+ assert.equal(assetUrl('/models/brain-ta98/geometry/b.bin.gz'),'https://example.org/revision/public/models/brain-ta98/geometry/b.bin.gz');
+ const bytes=Buffer.from('geometry'),calls=[];
+ const fetch=t.mock.method(globalThis,'fetch',async url=>{
+  calls.push(url);
+  return url===local?new Response('',{status:404}):new Response(gzipSync(bytes));
+ });
+ assert.deepEqual(Buffer.from(await pagesBuffer(local,bytes.length,true,new AbortController().signal)),bytes);
+ assert.deepEqual(calls,[local,remote]);
+ fetch.mock.mockImplementation(async()=>new Response(gzipSync(bytes)));
+ assert.deepEqual(Buffer.from(await pagesBuffer(local,bytes.length,true,new AbortController().signal)),bytes);
+ assert.equal(fetch.mock.callCount(),3);
+});
 const male=assetUrl('/models/male-ta98/atlas.json'),female=assetUrl('/models/female-ta98/atlas.json');
 test('Pages catalogues accept gzip and HTTP-decoded JSON without a second request',async t=>{
  const atlas={parts:[{id:'part'}]},text=JSON.stringify(atlas);
