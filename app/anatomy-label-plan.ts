@@ -108,6 +108,10 @@ export function selectedAnatomyLabels(atlas:Atlas,selected:string[],choice:Hiera
   if(isSurfaceOnly(part)){result.push({id:part.id,name:structureLabelName(part.name),members:[id],components:[]});continue;}
   // Several selected declared subdivisions of one whole are separate named items, not one merged label.
   const decl=concepts.get(part.conceptId)?.componentElements;
+  // A disjoint range on a shared shell has its own name when isolated.
+  if(part.sectionClosureParts&&decl?.includes(id)&&part.sectionClosureParts.every(peer=>peer===id||!ids.has(peer))){
+   result.push({id:part.id,name:structureLabelName(part.name),members:[id],components:[]});continue;
+  }
   if(decl?.includes(id)&&decl.filter(c=>ids.has(c)).length>1){result.push({id:part.id,name:structureLabelName(part.name),members:[id],components:[]});continue;}
   const whole0=concepts.get(part.conceptId),decl0=whole0?.componentElements;
   if(decl0&&!decl0.includes(id)&&decl0.filter(c=>ids.has(c)).length>1)continue;   // the whole itself is shown, labelled through its subdivisions

@@ -272,6 +272,11 @@ export function repairArrays(part,bytes,patch){
   assert.equal(patch.fasciaSeam140.result,patch.fasciaReturn146.source);
   applyContactFit(part,arrays,patch.fasciaReturn146);
  }
+ if(patch.fasciaMedial190){
+  assert.match(part.id,/^BDF:female:human_20_female_fascia-(left|right)_buccopharyngeal_fascia_ID$/);
+  assert.equal(patch.fasciaReturn146.result,patch.fasciaMedial190.source);
+  applyContactFit(part,arrays,patch.fasciaMedial190);
+ }
  if(patch.upperPassage110){
   assert.equal(part.id,'BDF:female:human_20_female_muscular_system-right_middle_pharyngeal_constrictor_ID');
   assert.ok(patch.middlePassage97);
@@ -1597,7 +1602,7 @@ function beforeFlexureArrays(sex,part,bytes){
   const jejunal=jejunalArrays(part,bytes);
   if(jejunal)return jejunal;
  }
- if(sex==='male'&&changes.male[posteriorCusp]&&cuspPeers.includes(part.id)){
+ if(sex==='male'&&cuspPeers.includes(part.id)){
   // Source verification compares complete buffers, including unused slots.
   const shared=changes.male[posteriorCusp];
   assert.ok(shared.posteriorCusp);

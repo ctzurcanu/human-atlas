@@ -1,4 +1,5 @@
 import {transitionAssembly,transitionParts} from './duodenal-transition';
+import reviewedSources from './data/body-ta98-selections.json';
 import {bodyTermParts} from './body-ta98';
 import {liverCompletionTermParts,liverWholePresentationParts} from './liver-completion-controls';
 import {eyePresentationParts} from './eye-membership';
@@ -57,6 +58,31 @@ export function parseGuestHierarchy(value:unknown):GuestHierarchy{
  const nodes=value.nodes.map(node=>parseNode(node,0));
  if(nodes.filter(node=>node.unmapped).length>1)throw new Error('Only one unmapped branch is allowed.');
  return {schema:'human-atlas-hierarchy/v1',id:value.id,name:value.name.trim(),...(value.source?{source:value.source as string}:{}),nodes};
+}
+
+// A renal papilla is the apex of its pyramid. Keep the canonical papilla
+// selection and parent unchanged. Pair only reciprocal interfaces in the
+// same stored kidney. The letters identify source pieces, not TA98 segments.
+function renalPyramidGroups(renal:NonNullable<ReturnType<typeof renalWallRegistry>>):ResolvedGuestNode[]{
+ const groups:ResolvedGuestNode[]=[];
+ for(const {definition,parts} of renal.assemblies){
+  const side=definition.side,pairs:ResolvedGuestNode[]=[];
+  const tips=new Map(parts.filter(p=>p.tissueWallLayer==='papilla'&&p.ta98Term==='A08.1.01.027').map(p=>[p.id,p]));
+  for(const body of parts.filter(p=>p.tissueWallLayer==='pyramid'&&p.ta98Term==='A08.1.01.029')){
+   const key=body.id.replace(':pyramid:',':papilla:'),tip=tips.get(key);
+   const face=body.tissueDrawGroups?.find(g=>g.neighbor===key);
+   if(!tip||!face?.count||!tip.tissueDrawGroups?.some(g=>g.neighbor===body.id&&g.count===face.count))return [];
+   tips.delete(key);
+   const members=[body,tip];
+   pairs.push({id:body.id+':with-papilla',name:body.name,parts:members,directParts:members,children:[],
+    description:'Includes the adjoining papillary tip. The source letter identifies a modeled pyramid. Its boundary remains provisional.'});
+  }
+  if(pairs.length!==11||tips.size)return [];
+  const members=pairs.flatMap(c=>c.parts);
+  groups.push({id:`RENALDETAIL:${renal.marker.sex}:${side}:pyramids`,name:`Renal pyramids (${side})`,
+   parts:members,directParts:members,children:pairs,showAnatomyLeaves:false});
+ }
+ return groups;
 }
 
 const resolvedCache=new WeakMap<Atlas,WeakMap<GuestHierarchy,Map<string,ResolvedGuestNode[]>>>();
@@ -131,9 +157,25 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
  // reference id that names the host body's part (atlas.hierarchyAliases, written by its build).
  const aliased=(key:string):Part[]=>(atlas.hierarchyAliases?.[key]??[]).flatMap(id=>{const c=concepts.get(id);return c?c.elements.flatMap(e=>byId.has(e)?[byId.get(e)!]:[]):byId.has(id)?[byId.get(id)!]:[];});
  const graph=new Map(hierarchy.nodes.map(node=>[node.id,node])),memo=new Map<string,ResolvedGuestNode>(),directCache=new Map<GuestNode,Part[]>();
+ // The shared source graph puts the bilateral pampiniform plexus under
+ // the right ovarian vein. Display the pair alongside the sex-specific
+ // veins in the common branch, keeping the imported graph immutable.
+ if(hierarchy.id==='ta98'&&atlas.sex&&atlas.delivery?.sourceAtlasSha256===reviewedSources[atlas.sex].source){
+  const cava=graph.get('A12.3.09.001'),ovarian=graph.get('A12.3.09.014F'),plexus='A12.3.09.015';
+  const sibling=cava?.childIds?.indexOf('A12.3.09.014M')??-1;
+  if(cava?.childIds&&sibling>=0&&ovarian?.childIds?.includes(plexus)&&graph.has(plexus)&&!cava.childIds.includes(plexus)){
+   const children=[...cava.childIds];
+   children.splice(sibling+1,0,plexus);
+   graph.set(cava.id,{...cava,childIds:children});
+   graph.set(ovarian.id,{...ovarian,childIds:ovarian.childIds.filter(id=>id!==plexus)});
+  }
+ }
  const resolve=(node:GuestNode,path:string):ResolvedGuestNode=>{
   const cached=memo.get(path);if(cached)return cached;
   const children=hierarchy.schema==='human-atlas-hierarchy/v2'?(node.childIds??[]).map(id=>resolve(graph.get(id)!,id)):(node.children??[]).map((child,index)=>resolve(child,`${path}/${index}`));
+  if(renal&&path==='A08.1.01.029'&&renal.marker.schema==='renal-local-layers-v2'){
+   children.push(...renalPyramidGroups(renal));
+  }
   if(suprarenal&&path==='A11.5.00.001'){
    const capsules=suprarenal.glands.map(g=>g.parts.find(p=>p.tissueWallLayer==='capsule')!);
    children.unshift({id:`SUPRARENAL:${suprarenal.marker.sex}:capsule-assembly`,name:'Fibrous capsule',parts:capsules,directParts:capsules,
@@ -220,7 +262,14 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   // Reviewed A01–A04 and nail sets own their membership. Re-expanding children
   // would put the duplicate landmark overlays and unrelated matches back.
   const reviewedBody=hierarchy.id==='ta98'?concepts.get('TA98BODY:'+selectors.id):undefined;
-  const explicit=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&
+  // A direct skeletal, joint or muscle source can be one surface among its descendants.
+  // Preserve those child selections separately from the direct code.
+  const sourceWithChildren=reviewedBody&&atlas.sex&&(
+   Object.hasOwn(reviewedSources[atlas.sex].skeletal,selectors.id??'')||
+   Object.hasOwn(reviewedSources[atlas.sex].articular,selectors.id??'')||
+   Object.hasOwn(reviewedSources[atlas.sex].muscular,selectors.id??'')
+  );
+  const explicit=!sourceWithChildren&&reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&
    (/^(?:A0[1-4]\.|A16\.0\.01\.00[19]$)/.test(selectors.id??'')||
     atlas.sex==='female'&&selectors.id==='A05.3.01.103')
    &&!replacementTermParts.has(selectors.id??'')&&!finiteTermParts.has(selectors.id??'')
@@ -229,15 +278,33 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   // extend a finite selection only if it includes every stored member and
   // does not supersede a binding.
   const reviewedGroup=reviewedBody?.ta98Kind==='exact'&&reviewedBody.ta98Term===selectors.id&&
-   (/^A05\.(?:0\.00\.000|1\.00\.001|1\.03\.007|3\.01\.003|6\.01\.001|7\.(?:01\.00[146]|02\.00[17]|03\.00[12467]))$/.test(selectors.id??'')||
-    (atlas.sex==='male'&&(selectors.id==='A05.6.02.001'||selectors.id==='A06.2.09.024')))&&
+   (sourceWithChildren||/^A05\.(?:0\.00\.000|1\.00\.001|1\.03\.007|3\.01\.003|6\.01\.001|7\.(?:01\.00[146]|02\.00[17]|03\.00[12467]))$/.test(selectors.id??'')||
+    (atlas.sex==='male'&&(selectors.id==='A05.6.02.001'||selectors.id==='A06.2.09.024'))||selectors.id==='A06.4.01.002'||selectors.id==='A07.1.02.001'||selectors.id==='A08.0.00.000'||
+    selectors.id==='A09.1.03.001'||
+    selectors.id==='A11.0.00.000'||selectors.id==='A11.1.00.001'||selectors.id==='A11.1.00.006'||selectors.id==='A11.2.00.001'||
+    ((selectors.id??'')==='A12.0.00.000'||(atlas.sex==='female'&&/^A12\.(?:2\.(?:09\.041|12\.(?:002|050))|3\.(?:05\.021|11\.019))$/.test(selectors.id??'')))||
+    (selectors.id??'').startsWith('A14.')||(selectors.id??'').startsWith('A15.')||(selectors.id??'').startsWith('A16.')||
+    /^A13\.(?:0\.00\.000|3\.(?:00\.(?:028|032)|01\.011|02\.(?:005|006|010)|03\.042|05\.007))$/.test(selectors.id??'')||
+    /^A06\.(?:0\.00\.000|1\.01\.00[16]|[234]\.01\.001|5\.(?:01\.(?:00[123]|01[789]|020)|02\.(?:00[1269]|015|020)))$/.test(selectors.id??''))&&
    !replacementTermParts.has(selectors.id??'')&&reviewedBody.elements.every(id=>byId.has(id))&&
    (finiteTermParts.get(selectors.id??'')??[]).every(p=>reviewedBody.elements.includes(p.id));
   // A generic alias such as “urethra” must never override a sex-specific
   // TA98 entity, even if the opposite source is the only name match.
   const incompatible=hierarchy.id==='ta98'&&atlas.sex&&/^A\d{2}\.\d\.\d{2}\.\d{3}[FM]$/.test(selectors.id??'')&&
    selectors.id?.endsWith(atlas.sex==='male'?'F':'M');
-  let directParts=incompatible?[]:directCache.get(selectors);
+  // The male source stores two short line markers as skin-coloured
+  // triangles. Keep the named source IDs available outside the TA98 tree.
+  const virtualLine=hierarchy.id==='ta98'&&selectors.id==='A01.2.00.019'&&atlas.sex==='male'&&
+   concepts.has('TA98BODY:A01.2.01.000');
+  // The male medial malleolus markers are skin patches, retained in
+  // the ankle region. Neither patch defines a separate tibial surface.
+  const skinMarker=hierarchy.id==='ta98'&&selectors.id==='A02.5.06.020'&&atlas.sex==='male'&&
+   concepts.has('TA98BODY:A01.2.01.000');
+  // The imported membrane collections only contain child ligaments.
+  // Keep the children selectable without claiming a complete sheet.
+  const ligamentOnly=hierarchy.id==='ta98'&&atlas.sex&&atlas.delivery?.sourceAtlasSha256===reviewedSources[atlas.sex].source&&
+   (atlas.sex==='male'&&selectors.id==='A06.2.02.013'||atlas.sex==='female'&&selectors.id==='A06.2.09.022');
+  let directParts=incompatible||virtualLine||skinMarker||ligamentOnly?[]:directCache.get(selectors);
   if(!directParts&&(explicit||reviewedGroup)){
    directParts=reviewedBody.elements.map(id=>byId.get(id)!);
    directCache.set(selectors,directParts);
@@ -268,7 +335,9 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   const eyeTerm=hierarchy.id==='ta98'&&selectors.id?.startsWith('A15.2.')&&atlas.hierarchyAliases?.['A15.2.00.001']?.[0]==='TA:A15.2.00.001';
   const eyeDescription=eyeTerm&&directParts.length===1?directParts[0].description:undefined;
   const fromBody=directParts.length&&directParts===bodyTerms?.get(selectors.id??'');
-  const currentDescription=reviewedBody&&directParts.length?[(node.description??'').split('\n')[0],reviewedBody.coverageLimitation].filter(Boolean).join('\n'):fromBody?[(node.description??'').split('\n')[0],
+  const currentDescription=ligamentOnly?[(node.description??'').split('\n')[0],
+   'Only the child ligaments are shown. The membrane sheet remains unverified.'].filter(Boolean).join('\n')
+   :reviewedBody&&directParts.length&&!cricoidReplacement?[(node.description??'').split('\n')[0],reviewedBody.coverageLimitation].filter(Boolean).join('\n'):fromBody?[(node.description??'').split('\n')[0],
    `Mapped by TA98 catalogue identity to ${directParts.length} selectable ${directParts.length===1?'part':'parts'}.`,
    ...new Set(directParts.map(p=>p.coverageLimitation).filter(Boolean))].filter(Boolean).join('\n')
    :eyeTerm?[(node.description??'').split('\n')[0],
@@ -301,7 +370,8 @@ export function resolveGuestHierarchy(atlas:Atlas,hierarchy:GuestHierarchy,view=
   // The named TA98 choice already selects the complete tissue region. Its
   // segment fragments are storage/sectioning pieces, not more anatomy rows.
   const skullFeature=reviewedBody&&/^A02\.1\.(07|15)\./.test(selectors.id??'');
-  const showAnatomyLeaves=skullFeature||spinalTerms.has(selectors.id??'')?false:undefined;
+  const pairedPyramids=path==='A08.1.01.029'&&children.some(c=>c.id.startsWith('RENALDETAIL:'));
+  const showAnatomyLeaves=pairedPyramids||skullFeature||spinalTerms.has(selectors.id??'')?false:undefined;
   const result={id:path,name:node.name,synonyms:node.synonyms,description:cardiacDescription,source:node.source,extension:node.extension,links:node.links,parts,directParts,children,itemCount,showAnatomyLeaves};memo.set(path,result);return result;
  };
  if(hierarchy.schema==='human-atlas-hierarchy/v2'){

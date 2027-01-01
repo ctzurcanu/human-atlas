@@ -1,3 +1,4 @@
+import {withRectusIntersections} from './rectus-intersections';
 import {withBodyLaterality} from './body-laterality';
 import type {Atlas, Part} from './anatomy';
 
@@ -16,6 +17,6 @@ export function withSystemGeometry(atlas:PackagedAtlas):Atlas {
   if (!pose || !sourceGeometry.chunks[pose.chunk] || !model.chunks[part.chunk]) throw Error('Incomplete system geometry for ' + part.id);
   return {...part, ...pose};
  });
- return {...model, parts, chunks:sourceGeometry.chunks,
-  systemGeometry:{chunks:model.chunks, parts:new Map(model.parts.map(p => [p.id, p]))}};
+ return withRectusIntersections({...model, parts, chunks:sourceGeometry.chunks,
+  systemGeometry:{chunks:model.chunks, parts:new Map(model.parts.map(p => [p.id, p]))}});
 }

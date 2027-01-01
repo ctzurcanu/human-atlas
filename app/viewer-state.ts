@@ -109,8 +109,11 @@ function replacementIds(atlas:Atlas,ids:string[]){
 }
 export function resolveSelection(atlas:Atlas,terms:string[]){
  return replacementIds(atlas,terms.flatMap(term=>{
-  const eye=detailedEyeConcept(atlas,term)?.elements??eyeSelectionForTerm(atlas,term);if(eye)return eye;
+  // Detailed ocular models own their codes. On the standard bodies,
+  // use the reviewed TA98 eye and keep the literal Eye query intact.
+  const detailed=detailedEyeConcept(atlas,term);if(detailed)return detailed.elements;
   const body=bodySelection(atlas,term);if(body)return body.elements;
+  const eye=eyeSelectionForTerm(atlas,term);if(eye)return eye;
   const sourceName=term.startsWith('DETAIL:')?term.slice(7):term;
   const concept=atlas.concepts.find(c=>c.id===term||c.id==='DETAIL:'+term||c.id==='ZA:'+sourceName||c.name.toLowerCase()===sourceName.toLowerCase())
    ??permanentToothAlias(atlas.concepts,sourceName);

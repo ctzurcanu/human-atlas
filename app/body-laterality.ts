@@ -1,11 +1,14 @@
 import type {Atlas,Part} from './anatomy';
 
-// These named pairs include vessels with small midline crossings. Pin
+// These paired courses can cross the midline. Pin
 // their source sizes and check both extent centres before applying a swap.
 const vesselPairs:Record<string,[number,number,number,number]>={
  'BDM:male:human_20_male_cardiovascular_system-left_middle_anorectal_veins_ID':[360,2100,360,2100],
  'BDF:female:human_20_female_cardiovascular_system-left_inferior_labial_artery_ID':[224,1296,224,1296],
  'BDF:female:human_20_female_lymphatic_system-left_superficial_anterior_lymphatic_vessels_of_neck_ID':[1373,7329,1370,7311],
+ // Both epigastric courses end beside the opposite labelled nodes.
+ // The right course crosses the midline along its upper portion.
+ 'BDF:female:human_20_female_lymphatic_system-left_inferior_epigastric_lymphatic_vessels_ID':[402,2232,402,2232],
  'BDF:female:human_20_female_lymphatic_system-left_superficial_inguinal_lymphatic_vessels_ID':[83667,497088,83667,497088],
 };
 const pairs={
