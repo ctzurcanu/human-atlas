@@ -13,3 +13,10 @@ for(const {gzip,gzipBytes,sha256} of chunks){
  if((await stat(source)).size!==gzipBytes)throw Error('Incomplete bank '+name);
  await copyFile(source,'public'+gzip);
 }
+
+// This index belongs to the viewer build. Existing catalogue fingerprints,
+// geometry offsets and full-bank downloads remain stable across releases.
+const {packCompanions}=await import('./pack-system-companions.mjs');
+const packs=await packCompanions(directory);
+const {writeFile}=await import('node:fs/promises');
+await writeFile('app/system-companions-data.json',JSON.stringify(packs));

@@ -107,3 +107,19 @@ test('Catalogue failures stop after recovery and cancellation never starts recov
  await assert.rejects(fetchAssetJson(male,{signal:controller.signal}),{name:'AbortError'});
  assert.equal(fetch.mock.callCount(),3);
 });
+
+test('compact delivery preserves a unique owner when expanding a saved system',async()=>{
+ const bundle=await build({entryPoints:['app/system-companions.ts'],bundle:true,platform:'node',format:'esm',write:false});
+ const {sceneBanks}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+ const source='/models/female-ta98/geometry/old.bin.gz';
+ const atlas={sex:'female',delivery:{mode:'on-demand'},chunks:[{gzip:source}],parts:[{id:'one',chunk:0},{id:'two',chunk:0}]};
+ const pack={source,url:'/small',bytes:12,layouts:{one:{positions:0}}};
+ const partial=sceneBanks(atlas,p=>p.id==='one',[pack]);
+ assert.deepEqual(partial.chunkParts,[[1],[0]]);
+ assert.equal(partial.compact.get(1).original,0);
+ assert.equal(partial.compact.get(1).layouts.one.positions,0);
+ assert.equal(atlas.chunks.length,1);
+ for(const [model,visible] of [[atlas,()=>true],[{...atlas,sex:'male'},()=>false],[{...atlas,chunks:[{gzip:'/other'}]},p=>p.id==='one']]){
+  assert.deepEqual(sceneBanks(model,visible,[pack]).chunkParts,[[0,1]]);
+ }
+});

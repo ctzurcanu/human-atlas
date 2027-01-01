@@ -1,3 +1,4 @@
+import {sceneBanks} from './system-companions';
 import {skullSurfaceFeatures} from './skull-regions';
 import {createVirtualOverlay} from './virtual-overlay';
 import {surfaceCompanions,surfaceHidden} from './surface-companion';
@@ -424,8 +425,24 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     return (part.material&&(atlas.materials?.[part.material]||hepaticSurfaceFinish(part))?`source:${part.system}:${part.material}${part.system==='integumentary'&&!isSkinPart(part)?':internal':''}${innerFace?`:${innerFace}`:''}${spleen?':spleen':''}${darkEyeInterior(part)?':black-eye-interior':''}${colonicTaeniaFinish(part)?':colonic-smooth-muscle':''}${hepaticSurfaceFinish(part)?':hepatic-gross-surface':''}`:part.tissue==='tendon'||part.tissue==='cartilage'?part.tissue:part.system==='integumentary'&&!isSkinPart(part)?'integumentary:internal':part.system)+organRenderPoseKey(part);
   };
   for(const part of atlas.parts){if(part.suppressed)continue;const key=materialKeyFor(part);if(!materialSpecs.has(key)&&organRenderPoseKey(part))materialSpecs.set(key,{system:part.system,skinSensitive:isSkinPart(part),innerFace:innerFaceFor(part),pose:part});}
-  const mats=new Map([...materialSpecs].map(([key,{system,source,skinSensitive,innerFace,pose}])=>[key,materialFor(system,false,source,skinSensitive,innerFace,pose)])),ghostMats=new Map([...materialSpecs].map(([key,{system,source,skinSensitive,innerFace,pose}])=>[key,materialFor(system,true,source,skinSensitive,innerFace,pose)]));
-  const tongueFibreUniforms=[...mats.values(),...ghostMats.values()].flatMap(m=>m.userData.tongueFibreWeights?[m.userData.tongueFibreWeights as {value:T.Vector2}]:[]);let lastTongueFibreKey='';
+  // Wait for a bank before requesting any of its materials or textures.
+  const mats=new Map<string,T.MeshStandardMaterial>(),ghostMats=new Map<string,T.MeshStandardMaterial>();
+  const tongueFibreUniforms:{value:T.Vector2}[]=[];
+  let lastTongueFibreKey='',selectionStencil=false;
+  const prepareMaterial=(key:string)=>{
+   if(mats.has(key))return;
+   const spec=materialSpecs.get(key);if(!spec)return;
+   const {system,source,skinSensitive,innerFace,pose}=spec;
+   for(const ghost of [false,true]){
+    const material=materialFor(system,ghost,source,skinSensitive,innerFace,pose);
+    material.stencilWrite=selectionStencil;material.stencilRef=1;
+    material.stencilFunc=ghost?T.NotEqualStencilFunc:T.AlwaysStencilFunc;
+    material.stencilZPass=ghost?T.KeepStencilOp:T.ReplaceStencilOp;
+    const uniform=material.userData.tongueFibreWeights;
+    if(uniform){uniform.value.set(...tongueFibreRef.current);tongueFibreUniforms.push(uniform);}
+    (ghost?ghostMats:mats).set(key,material);
+   }
+  };
   // Cut patterns use plane coordinates, so source meshes need no UVs. Keep
   // them on cap geometry; a cut texture must never stain the exterior mesh.
   const capPalette:Record<string,number>={muscular:0xB0605A,cardiac:0xAE3239,skeletal:0xCBA286,arterial:0xC8393F,venous:0x466FBA,nervous:0xE7C55C,lymphatic:0x7FB894,connective:0xB7B4AB,fascia:0xBEA99C,serosa:0xBC8B82,adipose:0xD8BE91,cartilage:0x86AEBD,tendon:0xC3B79B,lung:0xD99DA3,liver:0xA85A62,spleen:0xCBA85E,cns:0xC4BBB2,organ:0xB98580,integumentary:0xBBAA9F,attachments:0x8E5049};
@@ -567,9 +584,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
   const cameraValues=()=>captureFrame(camera,controls.target,viewBounds,currentArea);
   controls.addEventListener('end',()=>cameraCallback.current?.(cameraValues()));
   let loaded=0,lastReportedProgress=0;
-  const geometryChunks=atlas.systemGeometry?.chunks??atlas.chunks;
-  const chunkParts=Array.from({length:geometryChunks.length},()=>[] as number[]);
-  atlas.parts.forEach((part,index)=>chunkParts[atlas.systemGeometry?.parts.get(part.id)?.chunk??part.chunk].push(index));
+  const {geometryChunks,chunkParts,compact}=sceneBanks(atlas,part=>partVisible(part,latest.current,atlas.parts));
   const chunkUrls=geometryChunks.map(chunk=>assetUrl(chunk.gzip??chunk.url));
   const chunkSizes=geometryChunks.map(chunk=>chunk.bytes),chunkOffsets:number[]=[];let chunkTotal=0;
   for(const size of chunkSizes){chunkOffsets.push(chunkTotal);chunkTotal+=size;}
@@ -602,7 +617,17 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    return Number(selected(b))-Number(selected(a))||surface(b)-surface(a)||cutCounts[b]-cutCounts[a]||(visibleCounts?visibleCounts[b]-visibleCounts[a]:0)||distal(b)-distal(a)||a-b;
   });
   const loadChunk=async(ci:number,signal=abort.signal)=>{
-   const chunk=geometryChunks[ci],compressed=!!chunk.gzip;const buffer=bundleBuffer??await loadModelBuffer(chunkUrls[ci],chunk.bytes,compressed,signal);if(disposed||signal.aborted)throw new DOMException('Aborted','AbortError');
+   const chunk=geometryChunks[ci];
+   let subset=compact.get(ci),buffer:ArrayBuffer;
+   try{
+    buffer=bundleBuffer??await loadModelBuffer(chunkUrls[ci],chunk.bytes,!!chunk.gzip,signal);
+   }catch(error){
+    if(!subset||disposed||signal.aborted)throw error;
+    const full=geometryChunks[subset.original];
+    buffer=await loadModelBuffer(chunkUrls[subset.original],full.bytes,!!full.gzip,signal);
+    subset=undefined;
+   }
+   if(disposed||signal.aborted)throw new DOMException('Aborted','AbortError');
    if(!bundleBuffer)cachedBuffers[ci]=buffer;
    const offset=bundleBuffer?chunkOffsets[ci]:0;
    const groups=new Map<string,T.BufferGeometry[]>(),sharedAttributes=new Map<string,T.BufferAttribute>();
@@ -616,7 +641,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     if(p.suppressed)continue;
     const volume=liverSectionGeometry(atlas,p,buffer,offset,sharedAttribute);
     if(volume){sectionVolumes.set(i,volume);for(const geometry of [volume.geometry,...volume.exclusions]){geometries.push(geometry);if(onDemand)owned.push(geometry);}}
-    const layout=atlas.systemGeometry?.parts.get(p.id)??p;
+    const layout=subset?.layouts[p.id]??atlas.systemGeometry?.parts.get(p.id)??p;
     const positions=new Float32Array(buffer,offset+layout.positions,p.vertexCount*3),geometryScale=p.geometryScale??1;
     if(!Number.isFinite(geometryScale)||geometryScale<=0)throw new Error('Invalid anatomy geometry scale.');
     const scaledPositions=()=>geometryScale===1?positions:positions.map(x=>x*geometryScale);
@@ -656,7 +681,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
     if(atlas.materials?.[p.material??'']?.screenLine){const centreline=screenLinePicker(pick);geometries.push(centreline);if(onDemand)owned.push(centreline);}
     g.userData.atlasPartIndex=i;
     if(onDemand)owned.push(g);
-    const materialKey=materialKeyFor(p);
+    const materialKey=materialKeyFor(p);prepareMaterial(materialKey);
     if(p.hairField){
      const display=metricHairGeometry(p.hairField,hairBuffers.get(i)!,i);geometries.push(display);if(onDemand)owned.push(display);
      const material=mats.get(materialKey)!,ghostMaterial=ghostMats.get(materialKey)!;const mesh=new T.Mesh(display,material),ghost=new T.Mesh(display,ghostMaterial);
@@ -1102,7 +1127,7 @@ export default function AnatomyScene({cameraNavigation=0,labelChoice,onSelectLab
    if(pendingAnchors)drawnLabelFrame='';
    appendAnatomyLabelCallouts(labelLayer,placements,(id,components)=>showLabelComponentsRef.current?.(components,items.find(item=>item.id===id)?.choice),id=>{const item=items.find(item=>item.id===id);if(item)selectLabelRef.current?.(anatomyLabelChoice(item));});
   };
-  const clock=new T.Clock();let lastExtent=-1,lastCamera:number[]|undefined=restart?latest.current.camera:undefined,lastFocus=restart?latest.current.focus??0:0,lastRotationKey='',selectionStencil=false,lastRemotePose:ScenePose|null=null,lastComparisonPose:ScenePose|null=null,panelsAnimating=false;
+  const clock=new T.Clock();let lastExtent=-1,lastCamera:number[]|undefined=restart?latest.current.camera:undefined,lastFocus=restart?latest.current.focus??0:0,lastRotationKey='',lastRemotePose:ScenePose|null=null,lastComparisonPose:ScenePose|null=null,panelsAnimating=false;
   const animate=(now=performance.now())=>{
    if(disposed)return;const presenting=renderer.xr.isPresenting;if(!presenting)frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),requested=latest.current;if(!presenting)attachPreview();
    const fibreWeights=tongueFibreRef.current,fibreKey=fibreWeights.join(',');if(fibreKey!==lastTongueFibreKey){for(const uniform of tongueFibreUniforms)uniform.value.set(...fibreWeights);lastTongueFibreKey=fibreKey;if(tongueFibreUniforms.length)dirty=true;}
