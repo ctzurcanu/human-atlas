@@ -135,10 +135,17 @@ const pharynx={
  male:fieldRepair(JSON.parse(load('ta98-pharynx-male.json'))),
  female:fieldRepair(JSON.parse(load('ta98-pharynx-female.json')),'female'),
 };
+// Apply the paired pharyngeal wall and neighbouring cervical surfaces
+// together, retaining the original pharyngeal repair as the donor.
+const cervical={
+ male:fieldRepair(JSON.parse(load('ta98-pharyngeal-interfaces-male.json'))),
+ female:fieldRepair(JSON.parse(load('ta98-pharyngeal-interfaces-female.json')),'female'),
+};
 export const transitionMetadata=(sex,id)=>({
  ...transition[sex].flexureMetadata(id),
  ...duodenalFit[sex].flexureMetadata(id),
  ...pharynx[sex].flexureMetadata(id),
+ ...cervical[sex].flexureMetadata(id),
 });
 export const outletMetadata=outlet.flexureMetadata;
 export async function bakeWalls(atlas,read,store){
@@ -147,6 +154,7 @@ export async function bakeWalls(atlas,read,store){
  await transition[atlas.sex].bakeFlexure(atlas,read,store);
  await duodenalFit[atlas.sex].bakeFlexure(atlas,read,store);
  await pharynx[atlas.sex].bakeFlexure(atlas,read,store);
+ await cervical[atlas.sex].bakeFlexure(atlas,read,store);
 }
 export const flexureMetadata=id=>({...passage.flexureMetadata(id),...caval.flexureMetadata(id),...pancreas.flexureMetadata(id)});
 export function flexureArrays(sex,p,data,prior){
@@ -163,9 +171,11 @@ export function flexureArrays(sex,p,data,prior){
  const carrier=sex==='male'&&p.id.startsWith('LOCAL:male:CAECOWALL:')&&p.vertexCount===94392
   ? {...p,id:'LOCAL:male:CAECOWALL:transverse:serosa'} : p;
  prior=duodenalFit[sex].flexureArrays(carrier,data,prior);
- return pharynx[sex].flexureArrays(p,data,prior);
+ prior=pharynx[sex].flexureArrays(p,data,prior);
+ return cervical[sex].flexureArrays(p,data,prior);
 }
 export function restoreFlexure(atlas){
+ cervical[atlas.sex].restoreFlexure(atlas);
  pharynx[atlas.sex].restoreFlexure(atlas);
  duodenalFit[atlas.sex].restoreFlexure(atlas);
  transition[atlas.sex].restoreFlexure(atlas);
