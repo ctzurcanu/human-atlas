@@ -52,7 +52,12 @@ function fieldRepair(recipe,sex='male'){
   }
   for(const part of atlas.parts){
    const row=old.parts[part.id];
-   if(row)Object.assign(part,structuredClone(row));
+   if(row){
+    for(const key of Object.keys(recipe.parts[part.id].metadata)){
+     if(!Object.hasOwn(row,key))delete part[key];
+    }
+    Object.assign(part,structuredClone(row));
+   }
   }
   atlas.triangles-=old.addedTriangles;
  }
@@ -70,7 +75,7 @@ function fieldRepair(recipe,sex='male'){
    for(const part of parts.filter(p=>p.chunk===index)){
     const {metadata,fields}=recipe.parts[part.id];
     const keys=new Set([...Object.keys(metadata),...Object.keys(fields)]);
-    previous.parts[part.id]=Object.fromEntries([...keys].map(k=>[k,part[k]]));
+    previous.parts[part.id]=Object.fromEntries([...keys].filter(k=>Object.hasOwn(part,k)).map(k=>[k,part[k]]));
     for(const [key,block] of Object.entries(fields)){
      const input=sourceField(part,prior,key);
      const data=applyField(block,input);
@@ -124,9 +129,16 @@ const duodenalFit={
  male:fieldRepair(JSON.parse(load('ta98-duodenal-fit-male.json'))),
  female:fieldRepair(JSON.parse(load('ta98-duodenal-fit-female.json')),'female'),
 };
+// Apply the pharyngeal surfaces after the abdominal fit has fixed
+// the oesophageal frame. The paired plans use the published bank offsets.
+const pharynx={
+ male:fieldRepair(JSON.parse(load('ta98-pharynx-male.json'))),
+ female:fieldRepair(JSON.parse(load('ta98-pharynx-female.json')),'female'),
+};
 export const transitionMetadata=(sex,id)=>({
  ...transition[sex].flexureMetadata(id),
  ...duodenalFit[sex].flexureMetadata(id),
+ ...pharynx[sex].flexureMetadata(id),
 });
 export const outletMetadata=outlet.flexureMetadata;
 export async function bakeWalls(atlas,read,store){
@@ -134,6 +146,7 @@ export async function bakeWalls(atlas,read,store){
  if(atlas.sex==='male')await outlet.bakeFlexure(atlas,read,store);
  await transition[atlas.sex].bakeFlexure(atlas,read,store);
  await duodenalFit[atlas.sex].bakeFlexure(atlas,read,store);
+ await pharynx[atlas.sex].bakeFlexure(atlas,read,store);
 }
 export const flexureMetadata=id=>({...passage.flexureMetadata(id),...caval.flexureMetadata(id),...pancreas.flexureMetadata(id)});
 export function flexureArrays(sex,p,data,prior){
@@ -149,9 +162,11 @@ export function flexureArrays(sex,p,data,prior){
  // the carrier fields once per chart, retaining each region's own indices.
  const carrier=sex==='male'&&p.id.startsWith('LOCAL:male:CAECOWALL:')&&p.vertexCount===94392
   ? {...p,id:'LOCAL:male:CAECOWALL:transverse:serosa'} : p;
- return duodenalFit[sex].flexureArrays(carrier,data,prior);
+ prior=duodenalFit[sex].flexureArrays(carrier,data,prior);
+ return pharynx[sex].flexureArrays(p,data,prior);
 }
 export function restoreFlexure(atlas){
+ pharynx[atlas.sex].restoreFlexure(atlas);
  duodenalFit[atlas.sex].restoreFlexure(atlas);
  transition[atlas.sex].restoreFlexure(atlas);
  outlet.restoreFlexure(atlas);
